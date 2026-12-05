@@ -85,7 +85,35 @@ async function refreshMentees(){
   }
 }async function createMentee(){const name=$('newMenteeName').value.trim();if(name.length<2)return alert('Informe o nome do mentorado.');const {data,error}=await sb.rpc('create_mentee',{p_name:name});if(error)return alert('Erro ao criar: '+error.message);$('newMenteeName').value='';$('newMenteeCode').classList.remove('hidden');$('newMenteeCode').innerHTML='<b>Entregue este código ao mentorado agora. Ele não será exibido novamente:</b><div style="word-break:break-all;margin-top:6px">'+esc(data.invite_code)+'</div><button class="btn secondary" style="margin-top:8px" onclick="copyMenteeCode()">Copiar código</button>';window.__lastMenteeCode=data.invite_code;await refreshMentees();await selectMentee(data.participant_id);alert('Mentorado criado. Guarde o código de acesso.')}
 function copyMenteeCode(){if(window.__lastMenteeCode)navigator.clipboard.writeText(window.__lastMenteeCode)}
-async function selectMentee(id){const {data,error}=await sb.from('program_state').select('data').eq('participant_id',id).single();if(error)return alert('Não foi possível abrir: '+error.message);participantId=id;db=data.data||{};localStorage.setItem(KEY,JSON.stringify(db));const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'{}');saved.participantId=id;localStorage.setItem(KEY+'_connection',JSON.stringify(saved));render();setStatus('Acompanhando mentorado selecionado · sincronização ativa')}
+async function selectMentee(id){
+  if(!sb){setStatus('Conexão indisponível. Reconecte como mentor.');return alert('A conexão com o Supabase não está ativa. Reconecte usando o código do mentor.')}
+  if(!id){return alert('Identificador do mentorado inválido.')}
+  const buttons=[...$('menteeList').querySelectorAll('button')];
+  buttons.forEach(b=>{if(b.textContent==='Abrir acompanhamento'){b.disabled=true;b.textContent='Abrindo…'}});
+  setStatus('Carregando acompanhamento…');
+  try{
+    const {data,error}=await sb.from('program_state').select('data').eq('participant_id',id).maybeSingle();
+    if(error)throw error;
+    participantId=id;
+    db=(data&&data.data&&typeof data.data==='object')?data.data:{days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};
+    localStorage.setItem(KEY,JSON.stringify(db));
+    const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'{}');
+    saved.participantId=id;saved.role='mentor';
+    localStorage.setItem(KEY+'_connection',JSON.stringify(saved));
+    if(!data){const {error:saveError}=await sb.from('program_state').upsert({participant_id:id,data:db,updated_at:new Date().toISOString()},{onConflict:'participant_id'});if(saveError)throw saveError}
+    render();
+    setStatus('Acompanhamento aberto · sincronização ativa');
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.querySelector('nav button[data-tab="hoje"]').classList.add('active');
+    $('hoje').classList.add('active');
+  }catch(e){
+    setStatus('Falha ao abrir acompanhamento: '+(e.message||'erro'));
+    alert('Não foi possível abrir o acompanhamento. '+(e.message||'Verifique a conexão e as permissões no Supabase.'));
+  }finally{
+    buttons.forEach(b=>{if(b.textContent==='Abrindo…'){b.disabled=false;b.textContent='Abrir acompanhamento'}});
+  }
+}
 async function removeMentee(id,name){if(!confirm('Excluir '+name+' e TODOS os registros associados? Esta ação não pode ser desfeita.'))return;const {error}=await sb.rpc('delete_mentee',{p_participant_id:id});if(error)return alert('Erro ao excluir: '+error.message);const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'{}');if(saved.participantId===id){participantId=null;db={days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};localStorage.setItem(KEY,JSON.stringify(db));delete saved.participantId;localStorage.setItem(KEY+'_connection',JSON.stringify(saved));render()}await refreshMentees();alert('Mentorado e dados associados excluídos.')}
 async function connectApp(){const code=$('inviteCode').value.trim();if(!code)return alert('Informe o código de acesso.');$('connectBtn').disabled=true;setStatus('Conectando…');try{if(!window.supabase)throw new Error('Biblioteca Supabase não carregou. Verifique a conexão.');sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);let {data:authData,error:authError}=await sb.auth.getSession();if(authError)throw authError;if(!authData.session){const a=await sb.auth.signInAnonymously();if(a.error)throw a.error}const joined=await sb.rpc('join_program',{p_code:code});if(joined.error)throw joined.error;const result=joined.data;if(!result||!result.role)throw new Error('Código não reconhecido ou retorno inválido.');participantId=result.role==='mentor'?null:result.participant_id;if(result.role==='mentee'&&!participantId)throw new Error('Código de participante sem vínculo válido.');if(participantId){const remote=await sb.from('program_state').select('data').eq('participant_id',participantId).maybeSingle();if(remote.error)throw remote.error;if(remote.data&&remote.data.data){db=remote.data.data;localStorage.setItem(KEY,JSON.stringify(db));render()}else{db={days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};await syncToCloud()}}localStorage.setItem(KEY+'_connection',JSON.stringify({participantId,role:result.role}));$('inviteCode').value='';$('connectBox').style.background='#e2e8dd';setStatus(result.role==='mentor'?'Conectado como mentor · selecione um mentorado':'Conectado como participante · sincronização ativa');$('connectBtn').textContent='Conectado';await refreshMentees();}catch(e){participantId=null;setStatus('Não foi possível conectar: '+(e.message||'erro'));alert('Falha ao conectar. '+(e.message||''))}finally{$('connectBtn').disabled=false}}
 function dayData(){return db.days[day]||{}}
