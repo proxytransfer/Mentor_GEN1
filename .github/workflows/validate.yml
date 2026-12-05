@@ -1,0 +1,62 @@
+name: Validate app
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.capture = False
+                  self.external = False
+                  self.parts = []
+                  self.current = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script":
+                      self.capture = True
+                      self.external = dict(attrs).get("src") is not None
+                      self.current = []
+              def handle_data(self, data):
+                  if self.capture and not self.external:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.capture:
+                      if not self.external:
+                          self.parts.append("".join(self.current))
+                      self.capture = False
+          parser = Scripts()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          if not parser.parts:
+              raise SystemExit("No inline script found")
+          Path("/tmp/app-inline.js").write_text("\\n".join(parser.parts), encoding="utf-8")
+          PY
+          node --check /tmp/app-inline.js
+      - name: Check required multi-mentee SQL objects
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          sql = Path("supabase/migrations/202612050001_nivel2_shared_sync.sql").read_text(encoding="utf-8")
+          required = ["create table if not exists public.program_participants",
+                      "create or replace function public.join_program",
+                      "create or replace function public.list_mentees",
+                      "create or replace function public.create_mentee",
+                      "create or replace function public.delete_mentee",
+                      "enable row level security"]
+          missing = [item for item in required if item not in sql]
+          if missing:
+              raise SystemExit("Missing SQL objects: " + ", ".join(missing))
+          print("Required multi-mentee SQL objects found.")
+          PY
