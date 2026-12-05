@@ -1,27 +1,48 @@
 # Gessica Marques | Nível 2
 
-Aplicativo mobile-first de acompanhamento de alimentação, treino, cardio, recuperação e evolução, com sincronização compartilhada entre participante e mentor.
+Aplicativo mobile-first de acompanhamento de alimentação, treino, cardio, recuperação e evolução, preparado para uma conta de mentor gerenciar vários mentorados.
 
 ## Stack
 - Frontend estático: HTML, CSS e JavaScript.
 - Backend: Supabase Auth (sessão anônima), PostgreSQL, RPC e Row Level Security.
 - Persistência local: `localStorage`, com sincronização remota após conectar.
 
-## Configuração inicial
-1. No Supabase do projeto `veuweoomdwycpgxmarjy`, abra **SQL Editor**.
-2. Execute integralmente `supabase/migrations/202612050001_nivel2_shared_sync.sql`.
-3. Em **Authentication → Providers → Anonymous**, habilite sign-ins anônimos.
-4. Publique o conteúdo deste repositório como site estático (por exemplo, GitHub Pages ou outro host estático).
-5. Abra o app nos dois aparelhos e use os códigos de acesso correspondentes. O app mantém os dados locais e sincroniza a estrutura completa do acompanhamento no registro `program_state`.
+## Configuração inicial do Supabase
+1. Abra o projeto `veuweoomdwycpgxmarjy` no Supabase.
+2. Entre em **SQL Editor → New query**.
+3. Abra `supabase/migrations/202612050001_nivel2_shared_sync.sql` neste repositório, copie o arquivo inteiro e cole no editor.
+4. Execute uma única vez.
+5. Em **Authentication → Providers → Anonymous**, habilite sign-ins anônimos.
+6. Publique o frontend como site estático depois de concluir a integração do painel de mentorados.
 
-## Códigos
-Os códigos em texto puro são entregues ao responsável pelo programa fora do repositório. O banco armazena somente seus hashes SHA-256.
+**Importante:** não execute a versão antiga da migration single-participant. A migration atual substitui o modelo de participante único por uma relação mentor → múltiplos mentorados.
 
-## Dados e privacidade
-O acesso ao estado do programa exige sessão autenticada e vínculo criado por `join_program`. As tabelas de convites e vínculos não têm leitura direta para usuários do app. As políticas RLS limitam leitura e gravação ao participante autorizado.
+## Modelo multi-mentorado incluído no banco
+- Um mentor pode ter vários participantes, sem limite artificial definido por SQL.
+- Cada participante tem identificador, histórico e estado JSONB independentes.
+- Códigos de acesso são individuais; o banco armazena somente SHA-256.
+- RPCs: `join_program`, `list_mentees`, `create_mentee` e `delete_mentee`.
+- A criação gera um código individual para o novo mentorado, retornado uma única vez pela RPC.
+- A exclusão remove participante, registros, vínculos e convites associados por cascata.
+- RLS limita o acesso ao mentor responsável e ao próprio participante.
 
-## Limitações desta entrega
-- O frontend usa a biblioteca Supabase JS v2 por CDN; requer conexão com a internet.
-- A migration precisa ser executada no projeto Supabase antes da sincronização funcionar.
-- A publicação do site estático ainda precisa ser habilitada no GitHub/host.
-- A sincronização atual grava o documento completo do programa como JSONB; não há resolução sofisticada de conflitos entre alterações simultâneas.
+## Códigos iniciais
+Os códigos iniciais do mentor e da Gessica permanecem válidos. Não publique códigos em texto puro em repositórios ou documentação pública.
+
+## Plano e capacidade
+A aplicação não impõe um teto de quantidade de mentorados. No Supabase Free, a capacidade prática depende do consumo de banco, tráfego e demais cotas do projeto. O banco usa JSONB por participante; monitore o uso em **Project → Usage**.
+
+## Estado real desta entrega
+- [x] Estrutura SQL multi-mentorado versionada no GitHub.
+- [x] Funções SQL para listar, criar e excluir mentorados.
+- [x] Separação de dados por participante e políticas RLS.
+- [ ] Executar a migration no projeto Supabase.
+- [ ] Habilitar autenticação anônima.
+- [ ] Integrar as RPCs ao painel visual do mentor no frontend.
+- [ ] Testar dois participantes e duas sessões em aparelhos distintos.
+- [ ] Publicar o site estático.
+
+## Limitações conhecidas
+- A migration precisa ser executada antes da sincronização remota.
+- O painel visual de gestão de mentorados ainda precisa ser conectado às RPCs.
+- A sincronização atual grava o documento completo do participante como JSONB; não há resolução sofisticada de conflitos entre alterações simultâneas.
