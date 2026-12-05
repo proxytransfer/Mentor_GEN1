@@ -2,6 +2,7 @@
 -- Execute SOMENTE esta migration no SQL Editor do Supabase.
 -- Plano Free: sem limite artificial de mentorados. Limite prático: recursos do projeto.
 
+create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
 
 create table if not exists public.program_mentors (
