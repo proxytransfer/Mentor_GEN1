@@ -69,12 +69,12 @@ grant select, insert, update on public.program_state to authenticated;
 create or replace function public.is_program_member(p_participant_id uuid)
 returns boolean language sql stable security definer
 set search_path = public
-as $
+as $member$
   select exists (
     select 1 from public.program_memberships m
     where m.user_id = auth.uid() and m.participant_id = p_participant_id
   );
-$;
+$member$;
 revoke all on function public.is_program_member(uuid) from public, anon;
 grant execute on function public.is_program_member(uuid) to authenticated;
 
