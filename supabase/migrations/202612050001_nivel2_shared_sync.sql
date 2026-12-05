@@ -88,4 +88,5 @@ drop policy if exists state_update_member on public.program_state;
 create policy state_update_member on public.program_state for update to authenticated
 using (public.is_program_member(program_state.participant_id))
 with check (public.is_program_member(program_state.participant_id));
+revoke all on function public.join_program(text) from public, anon;
 grant execute on function public.join_program(text) to authenticated;
