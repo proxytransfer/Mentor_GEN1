@@ -35,6 +35,14 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 <div class="card"><h2>Avaliação alimentar inicial</h2><p class="muted">Preencha com o consumo habitual, considerando uma semana representativa. Registre quantidades e horários reais. Esta avaliação cria a linha de base; não é uma meta nem uma dieta prescrita.</p><div id="baselineQuestionnaire"></div><div class="actions"><button class="btn" onclick="saveFoodAssessment()">Salvar avaliação inicial</button></div><div id="assessmentStatus" class="muted"></div></div>
 <div class="card"><h2>Check-in alimentar diário</h2><p class="muted">Registre como a alimentação aconteceu hoje. Os alimentos e quantidades detalhados ficam no registro de refeições abaixo.</p><div id="dailyFoodQuestionnaire"></div><div class="actions"><button class="btn" onclick="saveDailyFoodCheckin()">Salvar check-in de hoje</button></div></div>
 <div class="card" id="mealEngineCard"><h2>Planejamento alimentar · 6 semanas</h2><p class="muted">Gera um rascunho semanal a partir da avaliação, dos alimentos registrados e das metas configuradas pelo mentor. O mentor revisa e aprova antes de disponibilizar ao participante.</p><div class="grid"><div class="field"><label>Semana atual</label><select id="planWeek"><option value="1">Semana 1</option><option value="2">Semana 2</option><option value="3">Semana 3</option><option value="4">Semana 4</option><option value="5">Semana 5</option><option value="6">Semana 6</option></select></div><div class="field"><label>Refeições por dia</label><input id="planMeals" type="number" min="1" max="8" value="3"></div><div class="field"><label>Peso atual (kg)</label><input id="planWeight" type="number" min="30" max="300" step=".1"></div><div class="field"><label>Meta de proteína definida pelo profissional (g/dia)</label><input id="planProtein" type="number" min="1" max="500" step="1" placeholder="Obrigatória para gerar"></div></div><div class="grid"><div class="field"><label>Preferência de jejum</label><select id="fastingProfile"><option value="none">Não deseja fazer jejum</option><option value="new">Não pratica, mas deseja iniciar</option><option value="experienced">Já pratica jejum</option></select></div><div class="field"><label>Interpretação do limite de gordura (semana 3+)</label><select id="fatRatioMode"><option value="">Definir antes de gerar</option><option value="protein_ratio">35 g de gordura para cada 100 g de proteína nutricional</option><option value="combined_weight">Gordura = 35% do peso combinado proteína + gordura</option></select></div></div><label class="check"><input type="checkbox" id="fastingSafetyReviewed"> Mentor revisou contraindicações e autorizou avaliar jejum individualmente</label><div class="hint">Jejum é opcional. Não gerar recomendação de jejum quando houver contraindicação ou avaliação pendente. Interromper diante de sintomas relevantes e encaminhar para avaliação profissional.</div><div class="actions"><button class="btn" onclick="generateMealPlan()">Gerar rascunho semanal</button><button class="btn secondary" onclick="approveMealPlan()">Aprovar plano</button></div><div id="mealPlanOutput"></div></div>
+<div class="card"><h2>Base nutricional e calculadora de porções</h2>
+<p class="muted">Selecione um alimento da base, informe o peso comestível em gramas e confira os nutrientes calculados. Valores de referência por 100 g; preparações e marcas podem variar.</p>
+<div class="grid"><div class="field"><label>Buscar alimento</label><input id="nutritionSearch" placeholder="Ex.: patinho, ovo, banana"></div><div class="field"><label>Alimento da base</label><select id="nutritionFoodSelect"></select></div><div class="field"><label>Porção comestível (g)</label><input id="nutritionGrams" type="number" min="1" max="3000" step="1" value="100"></div><div class="field"><label>Refeição</label><select id="nutritionMealType"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Ceia</option></select></div></div>
+<div id="nutritionPreview" class="hint">Selecione um alimento para calcular a porção.</div>
+<div class="actions"><button class="btn" onclick="addNutritionPortion()">Adicionar porção ao diário</button></div>
+<details><summary>Cadastrar alimento personalizado</summary><p class="muted">Use os valores do rótulo ou de uma fonte identificada. Informe os nutrientes por 100 g de parte comestível.</p>
+<div class="grid"><div class="field"><label>Nome</label><input id="customFoodName"></div><div class="field"><label>Grupo</label><select id="customFoodGroup"><option value="animal_protein">Proteína animal</option><option value="animal_fat">Gordura animal</option><option value="fruit">Fruta</option><option value="other">Outro</option></select></div><div class="field"><label>Energia (kcal/100 g)</label><input id="customFoodKcal" type="number" min="0" step=".1"></div><div class="field"><label>Proteína (g/100 g)</label><input id="customFoodProtein" type="number" min="0" step=".1"></div><div class="field"><label>Carboidratos (g/100 g)</label><input id="customFoodCarbs" type="number" min="0" step=".1"></div><div class="field"><label>Gorduras (g/100 g)</label><input id="customFoodFat" type="number" min="0" step=".1"></div><div class="field"><label>Fibras (g/100 g)</label><input id="customFoodFiber" type="number" min="0" step=".1"></div></div>
+<div class="field"><label>Fonte / marca / observação</label><input id="customFoodSource" placeholder="Ex.: rótulo da marca, data da consulta"></div><button class="btn secondary" onclick="saveCustomNutritionFood()">Salvar alimento personalizado</button></details></div>
 <div class="card"><h2>Adicionar alimento</h2><div class="field"><label>Refeição</label><select id="mealType"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Ceia</option></select></div><div class="field"><label>Alimento</label><input id="foodName" placeholder="Ex.: ovos mexidos, arroz, feijão..."></div><div class="grid"><div class="field"><label>Quantidade / porção</label><input id="foodQty" placeholder="Ex.: 2 unidades, 100 g"></div><div class="field"><label>Proteína (g, se souber)</label><input id="foodProtein" type="number" min="0" step=".1"></div><div class="field"><label>Carboidratos totais (g)</label><input id="foodCarbs" type="number" min="0" step=".1" value="0"></div><div class="field"><label>Açúcar adicionado (g)</label><input id="foodSugar" type="number" min="0" step=".1" value="0"></div><div class="field"><label>Gordura total (g)</label><input id="foodFat" type="number" min="0" step=".1" value="0"></div><div class="field"><label>Frutas (g)</label><input id="foodFruit" type="number" min="0" step=".1" value="0"></div><div class="field"><label>Carboidrato refinado (g) · histórico</label><input id="foodRefined" type="number" min="0" step=".1" value="0"></div></div><label class="check"><input id="foodFiber" type="checkbox"> Fonte de fibras (fruta, leguminosa, vegetal ou integral)</label><div class="actions"><button class="btn" onclick="addFood()">Adicionar alimento</button></div></div>
 <div class="card"><h2>Resumo de hoje</h2><div class="statgrid"><div class="stat"><strong id="sumProtein">0</strong><span>proteína (g)</span></div><div class="stat"><strong id="sumSugar">0</strong><span>açúcar adicionado (g)</span></div><div class="stat"><strong id="sumRefined">0</strong><span>carboidratos totais (g)</span></div></div><div id="foodList"></div></div>
 <div class="card"><h2>Linha de base e metas</h2><p class="muted">Registre a média habitual inicial antes de comparar reduções. Se não souber, acompanhe alguns dias e use uma estimativa identificada como estimativa.</p><div class="grid"><div class="field"><label>Carboidratos totais — base (g/dia)</label><input id="baseCarbs" type="number" min="0" step=".1"></div><div class="field"><label>Proteína habitual — base (g/dia)</label><input id="baseProtein" type="number" min="0" step=".1"></div><div class="field"><label>Açúcar adicionado — base (g/dia)</label><input id="baseSugar" type="number" min="0" step=".1"></div><div class="field"><label>Carboidrato refinado — legado (g/dia)</label><input id="baseRefined" type="number" min="0" step=".1"></div></div><div id="targets" class="hint"></div><button class="btn secondary" onclick="saveBaseline()">Salvar linha de base</button></div>
@@ -196,16 +204,67 @@ function dayData(){return db.days[day]||{}}
 function num(id){return Number($(id).value)||0}
 function init(){ $('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(''+b.dataset.tab).classList.add('active');render()});const d=dayData();['water','strength','cardio','vegetables','waterCups','weight','dayNotes'].forEach(k=>{if($(k))$(k).type==='checkbox'?$(k).checked=!!d[k]:$(k).value=d[k]??''});const r=db.recovery[day]||{};['sleepHours','sleepQuality','energy','recovery'].forEach(k=>$(k).value=r[k]??'');$('baseSugar').value=db.baseline.sugar??'';$('baseRefined').value=db.baseline.refined??'';render()}
 function saveDay(){let d={...dayData()};['water','strength','cardio','vegetables'].forEach(k=>d[k]=$(k).checked);['waterCups','weight','dayNotes'].forEach(k=>d[k]=$(k).value);db.days[day]=d;persist();alert('Registro diário salvo.')}
-function addFood(){let name=$('foodName').value.trim();if(!name)return alert('Informe o alimento.');(db.foods[day]??=[]).push({meal:$('mealType').value,name,qty:$('foodQty').value,protein:num('foodProtein'),sugar:num('foodSugar'),refined:num('foodRefined'),fiber:$('foodFiber').checked});['foodName','foodQty','foodProtein'].forEach(k=>$(k).value='');$('foodSugar').value='0';$('foodRefined').value='0';$('foodFiber').checked=false;persist()}
-function saveBaseline(){db.baseline={sugar:num('baseSugar'),refined:num('baseRefined')};persist()}
+const NUTRITION_DB_VERSION='TACO-4e-curated-1';
+const nutritionCatalog=[
+{id:'taco-410',name:'Frango, peito, sem pele, grelhado',group:'animal_protein',kcal:159,protein:32,fat:2.5,carbs:0,fiber:0,source:'TACO 4ª ed., alimento 410'},
+{id:'taco-377',name:'Carne bovina, patinho sem gordura, grelhado',group:'animal_protein',kcal:219,protein:35.9,fat:7.3,carbs:0,fiber:0,source:'TACO 4ª ed., alimento 377'},
+{id:'taco-370',name:'Carne bovina, miolo de alcatra sem gordura, grelhado',group:'animal_protein',kcal:241,protein:31.9,fat:11.6,carbs:0,fiber:0,source:'TACO 4ª ed., alimento 370'},
+{id:'taco-317',name:'Salmão sem pele, fresco, grelhado',group:'animal_protein',kcal:243,protein:26.1,fat:14.5,carbs:0,fiber:0,source:'TACO 4ª ed., alimento 317'},
+{id:'taco-318',name:'Sardinha assada',group:'animal_protein',kcal:164,protein:32.2,fat:3,carbs:0,fiber:0,source:'TACO 4ª ed., alimento 318'},
+{id:'taco-488',name:'Ovo de galinha inteiro, cozido',group:'animal_protein',kcal:146,protein:13.3,fat:9.5,carbs:0.6,fiber:0,source:'TACO 4ª ed., alimento 488'},
+{id:'taco-261',name:'Manteiga com sal',group:'animal_fat',kcal:726,protein:0.4,fat:82.4,carbs:0.1,fiber:0,source:'TACO 4ª ed., alimento 261'},
+{id:'taco-3',name:'Arroz tipo 1, cozido',group:'other',kcal:128,protein:2.5,fat:0.2,carbs:28.1,fiber:1.6,source:'TACO 4ª ed., alimento 3'},
+{id:'taco-561',name:'Feijão carioca, cozido',group:'other',kcal:76,protein:4.8,fat:0.5,carbs:13.6,fiber:8.5,source:'TACO 4ª ed., alimento 561'},
+{id:'taco-182',name:'Banana prata, crua',group:'fruit',kcal:98,protein:1.3,fat:0.1,carbs:26,fiber:2,source:'TACO 4ª ed., alimento 182'},
+{id:'taco-222',name:'Maçã Fuji com casca, crua',group:'fruit',kcal:56,protein:0.3,fat:0,carbs:15.2,fiber:1.3,source:'TACO 4ª ed., alimento 222'},
+{id:'taco-225',name:'Mamão Formosa, cru',group:'fruit',kcal:45,protein:0.8,fat:0.1,carbs:11.6,fiber:1.8,source:'TACO 4ª ed., alimento 225'},
+{id:'taco-226',name:'Mamão Papaia, cru',group:'fruit',kcal:40,protein:0.5,fat:0.1,carbs:10.4,fiber:1,source:'TACO 4ª ed., alimento 226'}
+];
+function allNutritionFoods(){return [...nutritionCatalog,...(db.customNutritionFoods||[])];}
+function getNutritionFood(id){return allNutritionFoods().find(x=>x.id===id);}
+function nutritionForPortion(food,grams){const k=grams/100;return {kcal:food.kcal*k,protein:food.protein*k,carbs:food.carbs*k,fat:food.fat*k,fiber:food.fiber*k};}
+function renderNutritionOptions(){
+ const select=$('nutritionFoodSelect');if(!select)return;
+ const q=($('nutritionSearch').value||'').trim().toLocaleLowerCase('pt-BR');
+ const foods=allNutritionFoods().filter(x=>!q||x.name.toLocaleLowerCase('pt-BR').includes(q));
+ const previous=select.value;
+ select.innerHTML=foods.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' · '+esc(x.source||'personalizado')+'</option>').join('');
+ if(foods.some(x=>x.id===previous))select.value=previous;
+ renderNutritionPreview();
+}
+function renderNutritionPreview(){
+ const root=$('nutritionPreview');if(!root)return;
+ const food=getNutritionFood($('nutritionFoodSelect').value),grams=Number($('nutritionGrams').value);
+ if(!food||!Number.isFinite(grams)||grams<=0){root.textContent='Selecione um alimento e informe uma porção válida em gramas.';return}
+ const n=nutritionForPortion(food,grams);
+ root.innerHTML='<b>'+esc(food.name)+'</b> · '+grams.toFixed(0)+' g<br>Energia: '+n.kcal.toFixed(1)+' kcal · Proteína: '+n.protein.toFixed(1)+' g · Carboidratos: '+n.carbs.toFixed(1)+' g · Gorduras: '+n.fat.toFixed(1)+' g · Fibras: '+n.fiber.toFixed(1)+' g<br><span class="muted">Fonte: '+esc(food.source||'Cadastro personalizado')+'. Açúcar adicionado não é inferido pela tabela de composição.</span>';
+}
+function addNutritionPortion(){
+ const food=getNutritionFood($('nutritionFoodSelect').value),grams=Number($('nutritionGrams').value);
+ if(!food||!Number.isFinite(grams)||grams<=0||grams>3000)return alert('Selecione alimento e porção válida entre 1 e 3000 g.');
+ const n=nutritionForPortion(food,grams);
+ (db.foods[day]??=[]).push({meal:$('nutritionMealType').value,name:food.name,qty:grams+' g',portionGrams:grams,nutritionFoodId:food.id,nutritionSource:food.source||'Cadastro personalizado',nutritionDbVersion:NUTRITION_DB_VERSION,nutritionBasis:'per_100g',kcal:n.kcal,protein:n.protein,carbsTotal:n.carbs,sugar:null,fat:n.fat,fiberGrams:n.fiber,fruitGrams:food.group==='fruit'?grams:0,refined:0,fiberSource:true});
+ persist();alert('Porção calculada e adicionada ao diário.');
+}
+function saveCustomNutritionFood(){
+ const name=$('customFoodName').value.trim(),ids=['customFoodKcal','customFoodProtein','customFoodCarbs','customFoodFat','customFoodFiber'];
+ const values=ids.map(id=>Number($(id).value));
+ if(!name||ids.some(id=>$(id).value.trim()==='')||values.some(x=>!Number.isFinite(x)||x<0)||values[1]>100||values[2]>100||values[3]>100||values[4]>100)return alert('Preencha nome e todos os valores nutricionais válidos por 100 g.');
+ if(values[2]+values[1]+values[3]+values[4]>110)return alert('Confira os valores: a soma de macros e fibras parece inconsistente para 100 g.');
+ db.customNutritionFoods=db.customNutritionFoods||[];
+ const food={id:'custom-'+Date.now(),name,group:$('customFoodGroup').value,kcal:values[0],protein:values[1],carbs:values[2],fat:values[3],fiber:values[4],source:$('customFoodSource').value.trim()||'Cadastro manual'};
+ db.customNutritionFoods.push(food);persist();$('customFoodName').value='';renderNutritionOptions();$('nutritionFoodSelect').value=food.id;renderNutritionPreview();alert('Alimento personalizado salvo neste perfil.');
+}
+function addFood(){let name=$('foodName').value.trim();if(!name)return alert('Informe o alimento.');(db.foods[day]??=[]).push({meal:$('mealType').value,name,qty:$('foodQty').value,protein:num('foodProtein'),carbsTotal:num('foodCarbs'),sugar:num('foodSugar'),fat:num('foodFat'),fruitGrams:num('foodFruit'),refined:num('foodRefined'),fiber:$('foodFiber').checked,kcal:null});['foodName','foodQty','foodProtein','foodCarbs'].forEach(k=>$(k).value='');['foodSugar','foodFat','foodFruit','foodRefined'].forEach(k=>$(k).value='0');$('foodFiber').checked=false;persist()}
+function saveBaseline(){db.baseline=db.baseline||{};db.baseline.sugar=num('baseSugar');db.baseline.refined=num('baseRefined');db.baseline.carbsTotal=num('baseCarbs');db.baseline.protein=num('baseProtein');persist()}
 function addWorkout(){let ex=$('exercise').value.trim();if(!ex)return alert('Informe o exercício.');(db.workouts[day]??=[]).push({group:$('workoutName').value,exercise:ex,sets:$('sets').value,load:num('load'),note:$('workoutNote').value});['exercise','sets','load','workoutNote'].forEach(k=>$(k).value='');persist()}
 function addCardio(){let min=num('cardioMin');if(!min)return alert('Informe a duração.');(db.cardios[day]??=[]).push({type:$('cardioType').value,min,km:num('cardioKm'),intensity:$('cardioIntensity').value});$('cardioMin').value='';$('cardioKm').value='';persist()}
 function saveRecovery(){db.recovery[day]={sleepHours:$('sleepHours').value,sleepQuality:$('sleepQuality').value,energy:$('energy').value,recovery:$('recovery').value};persist();alert('Recuperação salva.')}
 function saveMentorNote(){let t=$('mentorNote').value.trim();if(!t)return;(db.mentorNotes??=[]).unshift({date:day,text:t});$('mentorNote').value='';persist()}
 function fmt(d){return new Date(d+'T12:00:00').toLocaleDateString('pt-BR')}
-function sumFoods(){let a=db.foods[day]||[];return {p:a.reduce((s,x)=>s+x.protein,0),s:a.reduce((s,x)=>s+x.sugar,0),r:a.reduce((s,x)=>s+x.refined,0)}}
-function render(){let f=db.foods[day]||[],s=sumFoods(),w=db.workouts[day]||[],c=db.cardios[day]||[],r=db.recovery[day]||{};$('stMeals').textContent=f.length;$('stTrain').textContent=w.length?'Sim':'—';$('stSleep').textContent=r.sleepHours?r.sleepHours+' h':'—';$('sumProtein').textContent=s.p.toFixed(1);$('sumSugar').textContent=s.s.toFixed(1);$('sumRefined').textContent=s.r.toFixed(1);
-$('foodList').innerHTML=f.map(x=>`<div class="entry"><b>${esc(x.name)}</b> <span class="tag">${esc(x.meal)}</span><div class="muted">${esc(x.qty||'')} · proteína ${x.protein} g · açúcar adicionado ${x.sugar} g · refinados ${x.refined} g ${x.fiber?'· fibras':''}</div></div>`).join('')||'<p class="muted">Nenhum alimento registrado hoje.</p>';
+function sumFoods(){let a=db.foods[day]||[];return {p:a.reduce((s,x)=>s+Number(x.protein||0),0),s:a.reduce((s,x)=>s+Number(x.sugar||0),0),c:a.reduce((s,x)=>s+Number(x.carbsTotal||0),0),fat:a.reduce((s,x)=>s+Number(x.fat||0),0),fiber:a.reduce((s,x)=>s+Number(x.fiber||0),0),kcal:a.reduce((s,x)=>s+Number(x.kcal||0),0),fruit:a.reduce((s,x)=>s+Number(x.fruitGrams||0),0),legacy:a.filter(x=>x.carbsTotal==null).length}}
+function render(){let f=db.foods[day]||[],s=sumFoods(),w=db.workouts[day]||[],c=db.cardios[day]||[],r=db.recovery[day]||{};$('stMeals').textContent=f.length;$('stTrain').textContent=w.length?'Sim':'—';$('stSleep').textContent=r.sleepHours?r.sleepHours+' h':'—';$('sumProtein').textContent=s.p.toFixed(1);$('sumSugar').textContent=s.s.toFixed(1);$('sumRefined').textContent=s.c.toFixed(1);
+$('foodList').innerHTML=f.map(x=>`<div class="entry"><b>${esc(x.name)}</b> <span class="tag">${esc(x.meal)}</span><div class="muted">${esc(x.qty||'')} · proteína ${Number(x.protein||0).toFixed(1)} g · carboidratos ${x.carbsTotal==null?'não informados':Number(x.carbsTotal).toFixed(1)+' g'} · gorduras ${Number(x.fat||0).toFixed(1)} g · kcal ${x.kcal==null?'—':Number(x.kcal).toFixed(0)} · açúcar adicionado ${x.sugar==null?'não informado':Number(x.sugar).toFixed(1)+' g'} · fibras ${Number(x.fiberGrams)||(typeof x.fiber==='number'?Number(x.fiber):0)} g</div></div>`).join('')||'<p class="muted">Nenhum alimento registrado hoje.</p>';
 $('workoutList').innerHTML=w.map(x=>`<div class="entry"><b>${esc(x.exercise)}</b> · ${esc(x.sets)} · ${x.load} kg <div class="muted">${esc(x.group)} ${esc(x.note)}</div></div>`).join('');
 $('cardioList').innerHTML=c.map(x=>`<div class="entry"><b>${esc(x.type)}</b> · ${x.min} min · ${x.km||'—'} km · ${esc(x.intensity)}</div>`).join('');
 let b=db.baseline,ts=b.sugar!=null?b.sugar*.5:null,tr=b.refined!=null?b.refined*.5:null;$('targets').innerHTML=`Meta diária calculada: açúcar adicionado <b>${ts==null?'defina a base':ts.toFixed(1)+' g'}</b>; carboidrato refinado <b>${tr==null?'defina a base':tr.toFixed(1)+' g'}</b>. Cada categoria tem sua própria linha de base e redução de 50%.`;
@@ -267,15 +326,13 @@ function fatTarget(proteinG,mode,week){
  return null;
 }
 function preferredProteinFoods(){
- const all=Object.values(db.foods||{}).flat();
- const logged=all.filter(x=>Number(x.protein)>0).map(x=>({name:x.name,qty:x.qty||'porção habitual registrada',protein:Number(x.protein)}));
- const unique=[...new Map(logged.map(x=>[x.name.toLowerCase(),x])).values()];
- if(unique.length)return unique;
- const a=db.foodAssessment||{};
- const text=[a.meat,a.chicken,a.dinner,a.snacks,a.proteinPreferences].filter(Boolean).join(' ');
- const candidates=['carne bovina','frango','peixe','ovos','carne suína'];
- const matched=candidates.filter(n=>text.toLowerCase().includes(n.split(' ')[0]));
- return (matched.length?matched:candidates).map(name=>({name,qty:'porção a definir pelo mentor',protein:null}));
+ const logged=Object.values(db.foods||{}).flat().map(x=>x.nutritionFoodId).filter(Boolean);
+ return allNutritionFoods().filter(x=>x.group==='animal_protein'&&Number(x.protein)>0).sort((a,b)=>Number(logged.includes(b.id))-Number(logged.includes(a.id)));
+}
+function mealFoodSuggestion(food,proteinTargetG){
+ const grams=Math.ceil((proteinTargetG/(food.protein/100))/5)*5;
+ const n=nutritionForPortion(food,grams);
+ return {foodId:food.id,name:food.name,portionGrams:grams,qty:grams+' g',proteinG:n.protein,carbsG:n.carbs,fatG:n.fat,fiberG:n.fiber,kcal:n.kcal,source:food.source||'Cadastro personalizado'};
 }
 function generateMealPlan(){
  const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
@@ -291,7 +348,7 @@ function generateMealPlan(){
  const proteinTargetG=progressiveProteinTarget(settings);
  const foods=preferredProteinFoods(),mealNames=[fastingHours(settings)?'Quebra do jejum · refeição proteica':'Primeira refeição','Almoço','Lanche / refeição intermediária','Jantar','Ceia','Refeição 6','Refeição 7','Refeição 8'];
  const dailyProteinPerMeal=proteinTargetG/settings.meals;
- const days=Array.from({length:7},(_,d)=>({day:['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][d],meals:Array.from({length:settings.meals},(_,i)=>({name:mealNames[i],proteinTargetG:Number(dailyProteinPerMeal.toFixed(1)),carbsTargetG:targets.carbsG==null?null:Number((targets.carbsG/settings.meals).toFixed(1)),sugarTargetG:targets.sugarG==null?null:Number((targets.sugarG/settings.meals).toFixed(1)),suggestions:[foods[(d+i)%foods.length],foods[(d+i+1)%foods.length]].filter((x,j,a)=>a.findIndex(y=>y.name===x.name)===j)}))}));
+ const days=Array.from({length:7},(_,d)=>({day:['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][d],meals:Array.from({length:settings.meals},(_,i)=>({name:mealNames[i],proteinTargetG:Number(dailyProteinPerMeal.toFixed(1)),carbsTargetG:targets.carbsG==null?null:Number((targets.carbsG/settings.meals).toFixed(1)),sugarTargetG:targets.sugarG==null?null:Number((targets.sugarG/settings.meals).toFixed(1)),suggestions:[foods[(d+i)%foods.length],foods[(d+i+1)%foods.length]].filter((x,j,a)=>a.findIndex(y=>y.id===x.id)===j).map(x=>mealFoodSuggestion(x,dailyProteinPerMeal))}))}));
  const prior=db.mealPlans&&db.mealPlans[settings.week];
  if(prior){db.mealPlanHistory=db.mealPlanHistory||[];db.mealPlanHistory.push(prior)}
  const plan={week:settings.week,generatedAt:new Date().toISOString(),status:'draft',settings,targets,fastingHours:fastingHours(settings),progressiveProteinTargetG:proteinTargetG,fatTargetG:settings.week>=3?fatTarget(proteinTargetG,settings.fatRatioMode,settings.week):null,days};
@@ -313,8 +370,8 @@ function renderMealPlanUI(){
  if(!plan){root.innerHTML='<p class="muted">Nenhum rascunho gerado para esta semana.</p>';return}
  const t=plan.targets;
  root.innerHTML='<div class="hint"><b>Semana '+plan.week+' · '+(plan.status==='approved'?'Aprovado':'Rascunho aguardando aprovação')+'</b><br>Carboidratos totais: '+(t.carbsG==null?'linha de base ausente':t.carbsG.toFixed(1)+' g/dia')+' · Açúcar adicionado: '+(t.sugarG==null?'base não informada':t.sugarG.toFixed(1)+' g/dia')+' · Frutas: máximo '+t.fruitMaxG+' g/dia<br>Proteína progressiva: '+plan.progressiveProteinTargetG.toFixed(1)+' g/dia · meta por refeição: '+(plan.progressiveProteinTargetG/plan.settings.meals).toFixed(1)+' g<br>Jejum: '+(plan.fastingHours?plan.fastingHours+' horas (limite do perfil)':'não incluído')+' · Gordura animal: '+(plan.fatTargetG==null?'sem meta automática nesta fase ou proporção não definida':plan.fatTargetG.toFixed(1)+' g/dia como teto calculado')+'</div>'+
- plan.days.map(d=>'<div class="entry"><b>'+d.day+'</b>'+d.meals.map(m=>'<div class="muted" style="margin:7px 0"><b>'+m.name+'</b> · proteína '+m.proteinTargetG+' g · carboidratos até '+(m.carbsTargetG==null?'sem base':m.carbsTargetG+' g')+' · açúcar até '+(m.sugarTargetG==null?'sem base':m.sugarTargetG+' g')+'<br>Sugestões: '+m.suggestions.map(x=>esc(x.name)+' ('+esc(x.qty)+')').join(' ou ')+'</div>').join('')+'</div>').join('')+
- '<p class="muted">Gerado em '+new Date(plan.generatedAt).toLocaleString('pt-BR')+'. As sugestões usam alimentos já registrados ou preferências informadas. Porções e nutrientes precisam ser conferidos pelo profissional; o aplicativo não inventa composição nutricional a partir de texto livre.</p>';
+ plan.days.map(d=>'<div class="entry"><b>'+d.day+'</b>'+d.meals.map(m=>'<div class="muted" style="margin:7px 0"><b>'+esc(m.name)+'</b> · proteína '+m.proteinTargetG+' g · carboidratos até '+(m.carbsTargetG==null?'sem base':m.carbsTargetG+' g')+' · açúcar até '+(m.sugarTargetG==null?'sem base':m.sugarTargetG+' g')+'<br>Opções: '+(m.suggestions||[]).map(x=>x.portionGrams!=null?esc(x.name)+' ('+x.portionGrams+' g; '+Number(x.proteinG||0).toFixed(1)+' g proteína; '+Number(x.carbsG||0).toFixed(1)+' g carboidratos; '+Number(x.fatG||0).toFixed(1)+' g gordura; '+Number(x.kcal||0).toFixed(0)+' kcal)':esc(x.name)+' ('+esc(x.qty||'porção a revisar')+')').join(' OU ')+'</div>').join('')+'</div>').join('')+
+ '<p class="muted">Gerado em '+new Date(plan.generatedAt).toLocaleString('pt-BR')+'. As opções usam a base nutricional e priorizam alimentos já registrados no perfil. Cada opção apresenta a porção calculada para atingir a meta proteica daquela refeição; são alternativas, não itens para somar. Os valores variam conforme corte, preparo, marca e parte comestível.</p>';
 }
 function saveBaselineWithEngine(){
  db.baseline=db.baseline||{};
@@ -331,16 +388,17 @@ function addFoodWithEngine(){
 }
 function sumFoodsWithEngine(){
  const a=db.foods[day]||[];
- return {p:a.reduce((s,x)=>s+(Number(x.protein)||0),0),s:a.reduce((s,x)=>s+(Number(x.sugar)||0),0),r:a.reduce((s,x)=>s+(Number(x.refined)||0),0),c:a.reduce((s,x)=>s+(Number(x.carbsTotal)||0),0),fat:a.reduce((s,x)=>s+(Number(x.fat)||0),0),fruit:a.reduce((s,x)=>s+(Number(x.fruitGrams)||0),0)};
+ return {p:a.reduce((s,x)=>s+(Number(x.protein)||0),0),s:a.reduce((s,x)=>s+(Number(x.sugar)||0),0),r:a.reduce((s,x)=>s+(Number(x.refined)||0),0),c:a.reduce((s,x)=>s+(Number(x.carbsTotal)||0),0),fat:a.reduce((s,x)=>s+(Number(x.fat)||0),0),fiber:a.reduce((s,x)=>s+(Number(x.fiberGrams)||(typeof x.fiber==='number'?Number(x.fiber):0)),0),kcal:a.reduce((s,x)=>s+(Number(x.kcal)||0),0),fruit:a.reduce((s,x)=>s+(Number(x.fruitGrams)||0),0),legacy:a.filter(x=>x.carbsTotal==null).length,sugarUnknown:a.filter(x=>x.sugar==null).length};
 }
 const legacyRender=render;
 render=function(){
  legacyRender();renderMealPlanUI();
  const totals=sumFoods();
  $('sumRefined').textContent=totals.c.toFixed(1);
+ $('sumSugar').textContent=totals.sugarUnknown?'parcial':totals.s.toFixed(1);
  const targetBox=$('targets');
  if(targetBox){const week=Number($('planWeek').value)||1,phase=phaseTargets(week);targetBox.textContent='Semana '+week+': carboidratos totais até '+(phase.carbsG==null?'defina a linha de base':phase.carbsG.toFixed(1)+' g/dia')+'; açúcar adicionado até '+(phase.sugarG==null?'defina a linha de base':phase.sugarG.toFixed(1)+' g/dia')+'; frutas até 200 g/dia. Os percentuais são calculados sobre a linha de base original.';}
- const list=$('foodList');if(list){const phase=phaseTargets(Number($('planWeek').value)||1);const carbStatus=phase.carbsG==null?'base de carboidratos não definida':(totals.c<=phase.carbsG?'dentro da meta de carboidratos':'acima da meta de carboidratos');const fruitStatus=totals.fruit<=200?'dentro do limite de frutas':'acima do limite de frutas';const summary=document.createElement('div');summary.className='hint';summary.textContent='Hoje: carboidratos totais '+totals.c.toFixed(1)+' g ('+carbStatus+') · gordura '+totals.fat.toFixed(1)+' g · frutas '+totals.fruit.toFixed(1)+' g ('+fruitStatus+').';list.append(summary);}
+ const list=$('foodList');if(list){const phase=phaseTargets(Number($('planWeek').value)||1);const carbStatus=phase.carbsG==null?'base de carboidratos não definida':(totals.c<=phase.carbsG?'dentro da meta de carboidratos':'acima da meta de carboidratos');const fruitStatus=totals.fruit<=200?'dentro do limite de frutas':'acima do limite de frutas';const summary=document.createElement('div');summary.className='hint';summary.textContent='Hoje: '+totals.kcal.toFixed(0)+' kcal · proteína '+totals.p.toFixed(1)+' g · carboidratos '+totals.c.toFixed(1)+' g ('+carbStatus+') · gordura '+totals.fat.toFixed(1)+' g · fibras '+totals.fiber.toFixed(1)+' g · frutas '+totals.fruit.toFixed(1)+' g ('+fruitStatus+').'+(totals.legacy?' '+totals.legacy+' registro(s) antigo(s) sem carboidratos totais estruturados.':'');list.append(summary);}
 };
 saveBaseline=saveBaselineWithEngine;
 addFood=addFoodWithEngine;
@@ -360,6 +418,10 @@ if(db.mealPlanSettings){
 }
 ['planWeek','planMeals','planWeight','planProtein','fastingProfile','fatRatioMode','fastingSafetyReviewed'].forEach(id=>$(id).addEventListener('change',()=>{db.mealPlanSettings=readPlanSettings();db.currentPlanWeek=Number($('planWeek').value);localStorage.setItem(KEY,JSON.stringify(db));}));
 renderMealPlanUI();
+renderNutritionOptions();
+$('nutritionSearch').addEventListener('input',renderNutritionOptions);
+$('nutritionFoodSelect').addEventListener('change',renderNutritionPreview);
+$('nutritionGrams').addEventListener('input',renderNutritionPreview);
 loadMealPlanSettings();
 
 init();resumeConnection().then(()=>refreshMentees());
