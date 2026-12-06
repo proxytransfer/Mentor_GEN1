@@ -75,13 +75,11 @@ async function refreshMentees(){
   if(!sb)return;
   const box=$('menteeManager');
   if(!box)return;
-  const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
-  if(!saved||saved.role!=='mentor'){box.classList.add('hidden');return}
-  box.classList.remove('hidden');
   const list=$('menteeList');
-  list.replaceChildren();
   const {data,error}=await sb.rpc('list_mentees');
-  if(error){list.textContent='Não foi possível carregar: '+error.message;return}
+  if(error){box.classList.add('hidden');return}
+  box.classList.remove('hidden');
+  list.replaceChildren();
   const items=Array.isArray(data)?data:[];
   if(!items.length){list.textContent='Nenhum mentorado cadastrado.';return}
   for(const p of items){
@@ -89,7 +87,7 @@ async function refreshMentees(){
     const title=document.createElement('b');title.textContent=p.name||'Sem nome';
     const status=document.createElement('span');status.className='tag';status.textContent=p.status||'active';
     const actions=document.createElement('div');actions.className='actions';
-    const open=document.createElement('button');open.className='btn secondary';open.textContent='Abrir acompanhamento';
+    const open=document.createElement('button');open.className='btn secondary';open.textContent='Acompanhar perfil';
     open.addEventListener('click',()=>selectMentee(p.id,p.name||'Mentorado'));
     const remove=document.createElement('button');remove.className='btn danger';remove.textContent='Excluir';
     remove.addEventListener('click',()=>removeMentee(p.id,p.name||'este mentorado'));
@@ -101,7 +99,7 @@ async function selectMentee(id,displayName){
   if(!sb){setStatus('Conexão indisponível. Reconecte como mentor.');return alert('A conexão com o Supabase não está ativa. Reconecte usando o código do mentor.')}
   if(!id){return alert('Identificador do mentorado inválido.')}
   const buttons=[...$('menteeList').querySelectorAll('button')];
-  buttons.forEach(b=>{if(b.textContent==='Abrir acompanhamento'){b.disabled=true;b.textContent='Abrindo…'}});
+  buttons.forEach(b=>{if(b.textContent==='Acompanhar perfil'){b.disabled=true;b.textContent='Abrindo…'}});
   setStatus('Carregando acompanhamento…');
   try{
     const {data,error}=await sb.from('program_state').select('data').eq('participant_id',id).maybeSingle();
@@ -125,7 +123,7 @@ async function selectMentee(id,displayName){
     setStatus('Falha ao abrir acompanhamento: '+(e.message||'erro'));
     alert('Não foi possível abrir o acompanhamento. '+(e.message||'Verifique a conexão e as permissões no Supabase.'));
   }finally{
-    buttons.forEach(b=>{if(b.textContent==='Abrindo…'){b.disabled=false;b.textContent='Abrir acompanhamento'}});
+    buttons.forEach(b=>{if(b.textContent==='Abrindo…'){b.disabled=false;b.textContent='Acompanhar perfil'}});
   }
 }
 async function removeMentee(id,name){if(!confirm('Excluir '+name+' e TODOS os registros associados? Esta ação não pode ser desfeita.'))return;const {error}=await sb.rpc('delete_mentee',{p_participant_id:id});if(error)return alert('Erro ao excluir: '+error.message);const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'{}');if(saved.participantId===id){participantId=null;db={days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};localStorage.setItem(KEY,JSON.stringify(db));delete saved.participantId;localStorage.setItem(KEY+'_connection',JSON.stringify(saved));render()}await refreshMentees();alert('Mentorado e dados associados excluídos.')}
