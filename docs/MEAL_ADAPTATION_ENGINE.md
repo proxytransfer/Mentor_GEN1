@@ -47,3 +47,27 @@ A aplicação não converte descrições livres como “um bife médio” em com
 Novos dados: baseline.carbsTotal, baseline.protein, campos de alimento carbsTotal/fat/fruitGrams, mealPlanSettings, mealPlans e mealPlanHistory.
 
 Os campos existentes (baseline.refined, food.refined, questionários, registros diários, treinos, recuperação, notas e sincronização) são mantidos.
+## Base nutricional e calculadora de porções
+
+- Catálogo embarcado e versionado em NUTRITION_DB_VERSION, sem dependência de serviço externo em tempo de execução.
+- Valores de referência por 100 g de parte comestível, escalados linearmente: nutriente da porção = valor por 100 g × gramas / 100.
+- O catálogo inicial contém 13 itens, identificados pelo número do alimento na TACO 4ª edição revisada e ampliada (NEPA/UNICAMP, 2011).
+- Campos: energia (kcal), proteína, carboidratos da tabela, lipídeos e fibra alimentar.
+- O açúcar adicionado não é inferido da composição natural. É mantido como campo separado; quando não informado, a interface o apresenta como desconhecido/parcial, não como zero confirmado.
+- Registros antigos permanecem intactos. Alimentos anteriores sem carbsTotal são identificados como legado sem carboidratos totais estruturados; o campo histórico refined não é reinterpretado como carboidratos totais.
+- Alimentos personalizados ficam em customNutritionFoods no JSON do participante e são sincronizados pela persistência existente.
+- A base é curada e não é uma cópia integral dos 597 alimentos TACO. Próxima expansão pode importar o conjunto completo com metadados de origem e versão.
+
+### Fontes de composição
+
+- TACO 4ª edição revisada e ampliada, NEPA/UNICAMP (2011): https://nepa.unicamp.br/wp-content/uploads/sites/27/2023/10/taco_4_edicao_ampliada_e_revisada.pdf
+- Página oficial NEPA/UNICAMP: https://nepa.unicamp.br/tabela-brasileira-de-composicao-de-alimentos-4a-edicao/
+- A TBCA/USP explica a distinção entre carboidratos totais (incluem fibra) e disponíveis (excluem fibra): https://fcf.usp.br/tbca/
+
+### Casos de cálculo de referência
+
+- Frango grelhado, 150 g: 238,5 kcal; 48,0 g proteína; 3,75 g lipídeos; 0 g carboidratos.
+- Banana prata, 100 g: 98 kcal; 1,3 g proteína; 26,0 g carboidratos; 0,1 g lipídeos; 2,0 g fibras.
+- Patinho grelhado, 150 g: 328,5 kcal; 53,85 g proteína; 10,95 g lipídeos; 0 g carboidratos.
+
+Os cálculos são proporcionais aos valores da tabela. O peso informado deve corresponder à parte comestível e ao estado de preparo descrito no alimento (cru/cozido/grelhado).
