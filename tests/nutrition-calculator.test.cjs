@@ -5,6 +5,11 @@ const vm = require('node:vm');
 
 const html = fs.readFileSync('index.html', 'utf8');
 function extractFunction(name) {
+  if (name === 'nutritionForPortion') {
+    const line = html.match(/function nutritionForPortion\\([^\\n]+/);
+    assert.ok(line, 'Function nutritionForPortion must exist');
+    return line[0];
+  }
   const re = new RegExp('function ' + name + '\\([\\s\\S]*?\\n\\}', 'm');
   const match = html.match(re);
   assert.ok(match, 'Function ' + name + ' must exist in index.html');
@@ -33,7 +38,7 @@ test('calculates a 5 g-rounded portion for meal protein target', () => {
   const result = mealFoodSuggestion({id:'chicken',name:'Chicken',protein:32,kcal:159,carbs:0,fat:2.5,fiber:0},30);
   assert.equal(result.portionGrams,95);
   assert.equal(result.proteinG,30.4);
-  assert.equal(result.kcal,151.05);
+  assert.ok(Math.abs(result.kcal-151.05)<1e-9);
 });
 
 test('catalog includes 13 sourced TACO entries', () => {
