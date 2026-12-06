@@ -28,16 +28,17 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 <div class="card"><h2>Registro rápido</h2><div class="checks">
 <label class="check"><input type="checkbox" id="water"> Hidratação acompanhada</label><label class="check"><input type="checkbox" id="strength"> Musculação</label><label class="check"><input type="checkbox" id="cardio"> Cardio</label><label class="check"><input type="checkbox" id="vegetables"> Frutas ou vegetais</label>
 </div><div class="grid"><div class="field"><label>Água (copos)</label><input id="waterCups" type="number" min="0" max="30"></div><div class="field"><label>Peso (kg) — opcional</label><input id="weight" type="number" step=".1" min="30" max="300"></div></div><div class="field"><label>Como foi seu dia?</label><textarea id="dayNotes" placeholder="Energia, dificuldades, conquistas..."></textarea></div><button class="btn" onclick="saveDay()">Salvar dia</button></div>
-<div class="card"><h2>Direção do Nível 2</h2><div class="hint">A meta alimentar é reduzir separadamente em 50% os açúcares adicionados e os carboidratos refinados, comparando com sua linha de base. Não significa cortar todos os carboidratos.</div></div>
+<div class="card"><h2>Adaptação alimentar · 6 semanas</h2><div class="hint">Metas calculadas sobre o consumo habitual inicial: semanas 1–2 até 50% dos carboidratos totais e do açúcar adicionado; semanas 3–4 até 25%; semanas 5–6 até 10%. Frutas: máximo de 200 g por dia desde o início. Proteínas animais são priorizadas e a meta proteica é ajustada progressivamente com supervisão profissional.</div></div>
 </section>
 <section class="panel" id="alimentacao">
 <div class="date">Alimentação</div><p class="muted">Registro de refeições e acompanhamento nutricional.</p>
 <div class="card"><h2>Avaliação alimentar inicial</h2><p class="muted">Preencha com o consumo habitual, considerando uma semana representativa. Registre quantidades e horários reais. Esta avaliação cria a linha de base; não é uma meta nem uma dieta prescrita.</p><div id="baselineQuestionnaire"></div><div class="actions"><button class="btn" onclick="saveFoodAssessment()">Salvar avaliação inicial</button></div><div id="assessmentStatus" class="muted"></div></div>
 <div class="card"><h2>Check-in alimentar diário</h2><p class="muted">Registre como a alimentação aconteceu hoje. Os alimentos e quantidades detalhados ficam no registro de refeições abaixo.</p><div id="dailyFoodQuestionnaire"></div><div class="actions"><button class="btn" onclick="saveDailyFoodCheckin()">Salvar check-in de hoje</button></div></div>
-<div class="card"><h2>Adicionar alimento</h2><div class="field"><label>Refeição</label><select id="mealType"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Ceia</option></select></div><div class="field"><label>Alimento</label><input id="foodName" placeholder="Ex.: ovos mexidos, arroz, feijão..."></div><div class="grid"><div class="field"><label>Quantidade / porção</label><input id="foodQty" placeholder="Ex.: 2 unidades, 100 g"></div><div class="field"><label>Proteína (g, se souber)</label><input id="foodProtein" type="number" min="0" step=".1"></div><div class="field"><label>Açúcar adicionado (g)</label><input id="foodSugar" type="number" min="0" step=".1" value="0"></div><div class="field"><label>Carboidrato refinado (g)</label><input id="foodRefined" type="number" min="0" step=".1" value="0"></div></div><label class="check"><input id="foodFiber" type="checkbox"> Fonte de fibras (fruta, leguminosa, vegetal ou integral)</label><div class="actions"><button class="btn" onclick="addFood()">Adicionar alimento</button></div></div>
+<div class="card" id="mealEngineCard"><h2>Planejamento alimentar · 6 semanas</h2><p class="muted">Gera um rascunho semanal a partir da avaliação, dos alimentos registrados e das metas configuradas pelo mentor. O mentor revisa e aprova antes de disponibilizar ao participante.</p><div class="grid"><div class="field"><label>Semana atual</label><select id="planWeek"><option value="1">Semana 1</option><option value="2">Semana 2</option><option value="3">Semana 3</option><option value="4">Semana 4</option><option value="5">Semana 5</option><option value="6">Semana 6</option></select></div><div class="field"><label>Refeições por dia</label><input id="planMeals" type="number" min="1" max="8" value="3"></div><div class="field"><label>Peso atual (kg)</label><input id="planWeight" type="number" min="30" max="300" step=".1"></div><div class="field"><label>Meta de proteína definida pelo profissional (g/dia)</label><input id="planProtein" type="number" min="1" max="500" step="1" placeholder="Obrigatória para gerar"></div></div><div class="grid"><div class="field"><label>Preferência de jejum</label><select id="fastingProfile"><option value="none">Não deseja fazer jejum</option><option value="new">Não pratica, mas deseja iniciar</option><option value="experienced">Já pratica jejum</option></select></div><div class="field"><label>Interpretação do limite de gordura (semana 3+)</label><select id="fatRatioMode"><option value="">Definir antes de gerar</option><option value="protein_ratio">35 g de gordura para cada 100 g de proteína nutricional</option><option value="combined_weight">Gordura = 35% do peso combinado proteína + gordura</option></select></div></div><label class="check"><input type="checkbox" id="fastingSafetyReviewed"> Mentor revisou contraindicações e autorizou avaliar jejum individualmente</label><div class="hint">Jejum é opcional. Não gerar recomendação de jejum quando houver contraindicação ou avaliação pendente. Interromper diante de sintomas relevantes e encaminhar para avaliação profissional.</div><div class="actions"><button class="btn" onclick="generateMealPlan()">Gerar rascunho semanal</button><button class="btn secondary" onclick="approveMealPlan()">Aprovar plano</button></div><div id="mealPlanOutput"></div></div>
+<div class="card"><h2>Adicionar alimento</h2><div class="field"><label>Refeição</label><select id="mealType"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Ceia</option></select></div><div class="field"><label>Alimento</label><input id="foodName" placeholder="Ex.: ovos mexidos, arroz, feijão..."></div><div class="grid"><div class="field"><label>Quantidade / porção</label><input id="foodQty" placeholder="Ex.: 2 unidades, 100 g"></div><div class="field"><label>Proteína (g, se souber)</label><input id="foodProtein" type="number" min="0" step=".1"></div><div class="field"><label>Carboidratos totais (g)</label><input id="foodCarbs" type="number" min="0" step=".1" value="0"></div><div class="field"><label>Açúcar adicionado (g)</label><input id="foodSugar" type="number" min="0" step=".1" value="0"></div><div class="field"><label>Gordura total (g)</label><input id="foodFat" type="number" min="0" step=".1" value="0"></div><div class="field"><label>Frutas (g)</label><input id="foodFruit" type="number" min="0" step=".1" value="0"></div><div class="field"><label>Carboidrato refinado (g) · histórico</label><input id="foodRefined" type="number" min="0" step=".1" value="0"></div></div><label class="check"><input id="foodFiber" type="checkbox"> Fonte de fibras (fruta, leguminosa, vegetal ou integral)</label><div class="actions"><button class="btn" onclick="addFood()">Adicionar alimento</button></div></div>
 <div class="card"><h2>Resumo de hoje</h2><div class="statgrid"><div class="stat"><strong id="sumProtein">0</strong><span>proteína (g)</span></div><div class="stat"><strong id="sumSugar">0</strong><span>açúcar adicionado (g)</span></div><div class="stat"><strong id="sumRefined">0</strong><span>refinados (g)</span></div></div><div id="foodList"></div></div>
-<div class="card"><h2>Linha de base e metas</h2><p class="muted">Registre a média habitual inicial antes de comparar reduções. Se não souber, acompanhe alguns dias e use uma estimativa identificada como estimativa.</p><div class="grid"><div class="field"><label>Açúcar adicionado — base (g/dia)</label><input id="baseSugar" type="number" min="0" step=".1"></div><div class="field"><label>Carboidrato refinado — base (g/dia)</label><input id="baseRefined" type="number" min="0" step=".1"></div></div><div id="targets" class="hint"></div><button class="btn secondary" onclick="saveBaseline()">Salvar linha de base</button></div>
-<div class="hint">Prioridade proteica: alimentos naturais como ovos, frango, carnes, peixes, leite e derivados pouco processados. Manter frutas, feijão, lentilha, verduras, legumes e outras fontes de fibras.</div>
+<div class="card"><h2>Linha de base e metas</h2><p class="muted">Registre a média habitual inicial antes de comparar reduções. Se não souber, acompanhe alguns dias e use uma estimativa identificada como estimativa.</p><div class="grid"><div class="field"><label>Carboidratos totais — base (g/dia)</label><input id="baseCarbs" type="number" min="0" step=".1"></div><div class="field"><label>Proteína habitual — base (g/dia)</label><input id="baseProtein" type="number" min="0" step=".1"></div><div class="field"><label>Açúcar adicionado — base (g/dia)</label><input id="baseSugar" type="number" min="0" step=".1"></div><div class="field"><label>Carboidrato refinado — legado (g/dia)</label><input id="baseRefined" type="number" min="0" step=".1"></div></div><div id="targets" class="hint"></div><button class="btn secondary" onclick="saveBaseline()">Salvar linha de base</button></div>
+<div class="hint">Prioridade do protocolo: proteínas de origem animal, frutas limitadas a 200 g/dia e redução progressiva de carboidratos totais. O acompanhamento registra os alimentos e nutrientes reais, sem presumir composição nutricional a partir de descrições vagas.</div>
 </section>
 <section class="panel" id="treino">
 <div class="date">Treino & cardio</div><p class="muted">Registre o que foi realizado, sem transformar o acompanhamento em cobrança.</p>
@@ -61,7 +62,7 @@ function persist(){localStorage.setItem(KEY,JSON.stringify(db));render();if(part
 async function syncToCloud(){if(!sb||!participantId||syncing)return;syncing=true;setStatus('Sincronizando…');try{const {error}=await sb.from('program_state').upsert({participant_id:participantId,data:db,updated_at:new Date().toISOString()},{onConflict:'participant_id'});if(error)throw error;setStatus('Sincronizado · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))}catch(e){setStatus('Falha na sincronização: '+(e.message||'erro'))}finally{syncing=false}}
 function setStatus(t){$('syncStatus').textContent=t}
 function setProfileName(name){const n=(name||'').trim()||'Acompanhamento';$('profileName').textContent=n;document.title=n+' | Nível 2';$('profileSubtitle').textContent='NÍVEL 2 · Acompanhamento individual';}
-async function resumeConnection(){try{const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');if(!saved||!window.supabase)return;sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data,error}=await sb.auth.getSession();if(error||!data.session)return;if(saved.role==='mentor'){participantId=saved.participantId||null;if(participantId){const remote=await sb.from('program_state').select('data').eq('participant_id',participantId).maybeSingle();if(remote.error)throw remote.error;if(remote.data&&remote.data.data){db=remote.data.data;localStorage.setItem(KEY,JSON.stringify(db));render()}if(saved.displayName)setProfileName(saved.displayName)}else{setProfileName('Selecione um mentorado')} $('connectBtn').textContent='Conectado';setStatus(participantId?'Acompanhamento de '+(saved.displayName||'mentorado')+' · conectado':'Conectado como mentor · selecione um mentorado');await refreshMentees();return}if(!saved.participantId)return;participantId=saved.participantId;const remote=await sb.from('program_state').select('data').eq('participant_id',participantId).maybeSingle();if(remote.error)throw remote.error;if(remote.data&&remote.data.data){db=remote.data.data;localStorage.setItem(KEY,JSON.stringify(db));render()}$('connectBtn').textContent='Conectado';setStatus('Conectado como participante · sincronização ativa')}catch(e){participantId=null;setStatus('Sessão salva, mas a sincronização falhou: '+(e.message||'erro'))}}
+async function resumeConnection(){try{const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');if(!saved||!window.supabase)return;sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data,error}=await sb.auth.getSession();if(error||!data.session)return;if(saved.role==='mentor'){participantId=saved.participantId||null;if(participantId){const remote=await sb.from('program_state').select('data').eq('participant_id',participantId).maybeSingle();if(remote.error)throw remote.error;if(remote.data&&remote.data.data){db=remote.data.data;if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();localStorage.setItem(KEY,JSON.stringify(db));render()}if(saved.displayName)setProfileName(saved.displayName)}else{setProfileName('Selecione um mentorado')} $('connectBtn').textContent='Conectado';setStatus(participantId?'Acompanhamento de '+(saved.displayName||'mentorado')+' · conectado':'Conectado como mentor · selecione um mentorado');await refreshMentees();return}if(!saved.participantId)return;participantId=saved.participantId;const remote=await sb.from('program_state').select('data').eq('participant_id',participantId).maybeSingle();if(remote.error)throw remote.error;if(remote.data&&remote.data.data){db=remote.data.data;localStorage.setItem(KEY,JSON.stringify(db));render()}$('connectBtn').textContent='Conectado';setStatus('Conectado como participante · sincronização ativa')}catch(e){participantId=null;setStatus('Sessão salva, mas a sincronização falhou: '+(e.message||'erro'))}}
 async function refreshMentees(){
   if(!sb)return;
   const box=$('menteeManager');
@@ -99,6 +100,7 @@ async function selectMentee(id,displayName){
     if(error)throw error;
     participantId=id;
     db=(data&&data.data&&typeof data.data==='object')?data.data:{days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};
+    if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();
     localStorage.setItem(KEY,JSON.stringify(db));
     const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'{}');
     saved.participantId=id;saved.role='mentor';saved.displayName=displayName||saved.displayName||'Mentorado';
@@ -119,7 +121,7 @@ async function selectMentee(id,displayName){
   }
 }
 async function removeMentee(id,name){if(!confirm('Excluir '+name+' e TODOS os registros associados? Esta ação não pode ser desfeita.'))return;const {error}=await sb.rpc('delete_mentee',{p_participant_id:id});if(error)return alert('Erro ao excluir: '+error.message);const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'{}');if(saved.participantId===id){participantId=null;db={days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};localStorage.setItem(KEY,JSON.stringify(db));delete saved.participantId;localStorage.setItem(KEY+'_connection',JSON.stringify(saved));render()}await refreshMentees();alert('Mentorado e dados associados excluídos.')}
-async function connectApp(){const code=$('inviteCode').value.trim();if(!code)return alert('Informe o código de acesso.');$('connectBtn').disabled=true;setStatus('Conectando…');try{if(!window.supabase)throw new Error('Biblioteca Supabase não carregou. Verifique a conexão.');sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);let {data:authData,error:authError}=await sb.auth.getSession();if(authError)throw authError;if(!authData.session){const a=await sb.auth.signInAnonymously();if(a.error)throw a.error}const joined=await sb.rpc('join_program',{p_code:code});if(joined.error)throw joined.error;const result=joined.data;if(!result||!result.role)throw new Error('Código não reconhecido ou retorno inválido.');participantId=result.role==='mentor'?null:result.participant_id;if(result.role==='mentee'&&!participantId)throw new Error('Código de participante sem vínculo válido.');if(participantId){const remote=await sb.from('program_state').select('data').eq('participant_id',participantId).maybeSingle();if(remote.error)throw remote.error;if(remote.data&&remote.data.data){db=remote.data.data;localStorage.setItem(KEY,JSON.stringify(db));render()}else{db={days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};await syncToCloud()}}localStorage.setItem(KEY+'_connection',JSON.stringify({participantId,role:result.role,displayName:result.role==='mentee'?'Gessica Marques':null}));if(result.role==='mentee')setProfileName('Gessica Marques');else setProfileName('Selecione um mentorado');$('inviteCode').value='';$('connectBox').style.background='#e2e8dd';setStatus(result.role==='mentor'?'Conectado como mentor · selecione um mentorado':'Conectado como participante · sincronização ativa');$('connectBtn').textContent='Conectado';await refreshMentees();}catch(e){participantId=null;setStatus('Não foi possível conectar: '+(e.message||'erro'));alert('Falha ao conectar. '+(e.message||''))}finally{$('connectBtn').disabled=false}}
+async function connectApp(){const code=$('inviteCode').value.trim();if(!code)return alert('Informe o código de acesso.');$('connectBtn').disabled=true;setStatus('Conectando…');try{if(!window.supabase)throw new Error('Biblioteca Supabase não carregou. Verifique a conexão.');sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);let {data:authData,error:authError}=await sb.auth.getSession();if(authError)throw authError;if(!authData.session){const a=await sb.auth.signInAnonymously();if(a.error)throw a.error}const joined=await sb.rpc('join_program',{p_code:code});if(joined.error)throw joined.error;const result=joined.data;if(!result||!result.role)throw new Error('Código não reconhecido ou retorno inválido.');participantId=result.role==='mentor'?null:result.participant_id;if(result.role==='mentee'&&!participantId)throw new Error('Código de participante sem vínculo válido.');if(participantId){const remote=await sb.from('program_state').select('data').eq('participant_id',participantId).maybeSingle();if(remote.error)throw remote.error;if(remote.data&&remote.data.data){db=remote.data.data;if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();localStorage.setItem(KEY,JSON.stringify(db));render()}else{db={days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();await syncToCloud()}}localStorage.setItem(KEY+'_connection',JSON.stringify({participantId,role:result.role,displayName:result.role==='mentee'?'Gessica Marques':null}));if(result.role==='mentee')setProfileName('Gessica Marques');else setProfileName('Selecione um mentorado');$('inviteCode').value='';$('connectBox').style.background='#e2e8dd';setStatus(result.role==='mentor'?'Conectado como mentor · selecione um mentorado':'Conectado como participante · sincronização ativa');$('connectBtn').textContent='Conectado';await refreshMentees();}catch(e){participantId=null;setStatus('Não foi possível conectar: '+(e.message||'erro'));alert('Falha ao conectar. '+(e.message||''))}finally{$('connectBtn').disabled=false}}
 const baselineQuestions=[
 ["meals","1. Quantas refeições você faz por dia e em quais horários?"],
 ["intervals","2. Quanto tempo costuma passar entre uma refeição e outra?"],
@@ -150,7 +152,9 @@ const extraFoodQuestions=[
 ["brands","Quais marcas/produtos industrializados consome? Se possível, informar porção e açúcar/carboidratos do rótulo."],
 ["preparation","Como prepara os alimentos? Frito, cozido, assado ou grelhado? Usa óleo, manteiga, margarina ou molhos? Quanto?"],
 ["weekend","Como muda a alimentação em sábados, domingos, folgas e refeições fora de casa?"],
-["variability","O consumo muda conforme trabalho, ansiedade, eventos, disponibilidade ou rotina? Explique."]
+["variability","O consumo muda conforme trabalho, ansiedade, eventos, disponibilidade ou rotina? Explique."],
+["fruitIntake","Quais frutas consome, em quais quantidades e horários? Informe gramas aproximadas por dia."],
+["proteinPreferences","Quais proteínas animais prefere (carne bovina, frango, peixe, ovos etc.)? Quais não aceita?"]
 ];
 const dailyFoodQuestions=[
 ["mealTimes","Horários e refeições realizadas hoje (café, almoço, lanches, jantar e ceia)."],
@@ -213,5 +217,149 @@ $('mentorNotes').innerHTML=(db.mentorNotes||[]).map(n=>`<div class="entry"><b>${
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gessica-nivel2-dados.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.days||!x.foods)throw 0;db=x;persist();alert('Dados importados.')}catch{alert('Arquivo inválido.')}};r.readAsText(file)}
+
+/* Mentor_GEN1 · meal adaptation engine v1 */
+function loadMealPlanSettings(){
+ const s=db.mealPlanSettings||{};
+ $('planWeek').value=String(db.currentPlanWeek||1);
+ $('planMeals').value=s.meals||3;
+ $('planWeight').value=s.weightKg||'';
+ $('planProtein').value=s.proteinTargetG||'';
+ $('fastingProfile').value=s.fastingProfile||'none';
+ $('fatRatioMode').value=s.fatRatioMode||'';
+ $('fastingSafetyReviewed').checked=!!s.fastingSafetyReviewed;
+ $('baseCarbs').value=db.baseline&&db.baseline.carbsTotal||'';
+ $('baseProtein').value=db.baseline&&db.baseline.protein||'';
+ $('baseSugar').value=db.baseline&&db.baseline.sugar||'';
+}
+function readPlanSettings(){
+ return {
+  week:Number($('planWeek').value)||1,
+  meals:Math.max(1,Math.min(8,Number($('planMeals').value)||3)),
+  weightKg:Number($('planWeight').value)||0,
+  proteinTargetG:Number($('planProtein').value)||0,
+  fastingProfile:$('fastingProfile').value,
+  fastingSafetyReviewed:$('fastingSafetyReviewed').checked,
+  fatRatioMode:$('fatRatioMode').value
+ };
+}
+function phaseTargets(week){
+ const factor=week<=2?.50:week<=4?.25:.10;
+ const base=Number(db.baseline.carbsTotal)||0;
+ const sugarBase=Number(db.baseline.sugar)||0;
+ return {factor,carbsG:base?base*factor:null,sugarG:sugarBase?sugarBase*factor:null,fruitMaxG:200};
+}
+function fastingHours(settings){
+ if(settings.fastingProfile==='experienced')return settings.week===1?12:15;
+ if(settings.fastingProfile==='new')return settings.week===1?8:10;
+ return 0;
+}
+function progressiveProteinTarget(settings){
+ const baseline=Number(db.baseline.protein)||0;
+ if(!baseline||!settings.proteinTargetG)return null;
+ return baseline+(settings.proteinTargetG-baseline)*(settings.week/6);
+}
+function fatTarget(proteinG,mode,week){
+ if(!proteinG||!mode)return null;
+ const progression=Math.max(0,Math.min(1,(week-2)/4));
+ if(mode==='protein_ratio')return proteinG*.35*progression;
+ if(mode==='combined_weight')return proteinG*.35/.65*progression;
+ return null;
+}
+function preferredProteinFoods(){
+ const all=Object.values(db.foods||{}).flat();
+ const logged=all.filter(x=>Number(x.protein)>0).map(x=>({name:x.name,qty:x.qty||'porção habitual registrada',protein:Number(x.protein)}));
+ const unique=[...new Map(logged.map(x=>[x.name.toLowerCase(),x])).values()];
+ if(unique.length)return unique;
+ const a=db.foodAssessment||{};
+ const text=[a.meat,a.chicken,a.dinner,a.snacks,a.proteinPreferences].filter(Boolean).join(' ');
+ const candidates=['carne bovina','frango','peixe','ovos','carne suína'];
+ const matched=candidates.filter(n=>text.toLowerCase().includes(n.split(' ')[0]));
+ return (matched.length?matched:candidates).map(name=>({name,qty:'porção a definir pelo mentor',protein:null}));
+}
+function generateMealPlan(){
+ const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ if(connection&&connection.role==='mentee')return alert('O planejamento e a aprovação são realizados pelo mentor.');
+ const settings=readPlanSettings(),targets=phaseTargets(settings.week);
+ if(!db.foodAssessment||!db.foodAssessmentSavedAt)return alert('Salve primeiro a avaliação alimentar inicial.');
+ if(!targets.carbsG)return alert('Informe e salve a linha de base de carboidratos totais em gramas por dia.');
+ if(!settings.proteinTargetG)return alert('Informe a meta final diária de proteína definida pelo profissional responsável.');
+ if(!Number(db.baseline.protein))return alert('Informe e salve a linha de base de proteína habitual em gramas por dia.');
+ if(settings.proteinTargetG<Number(db.baseline.protein))return alert('A meta final de proteína deve ser igual ou superior à linha de base para esta progressão.');
+ if(settings.week>=3&&!settings.fatRatioMode)return alert('Defina como interpretar o limite de 35% de gordura antes de gerar a partir da semana 3.');
+ if(settings.fastingProfile!=='none'&&!settings.fastingSafetyReviewed)return alert('A avaliação de segurança do jejum precisa ser revisada pelo mentor antes de incluir uma janela de jejum.');
+ const proteinTargetG=progressiveProteinTarget(settings);
+ const foods=preferredProteinFoods(),mealNames=['Primeira refeição','Almoço','Lanche / refeição intermediária','Jantar','Ceia','Refeição 6','Refeição 7','Refeição 8'];
+ const dailyProteinPerMeal=proteinTargetG/settings.meals;
+ const days=Array.from({length:7},(_,d)=>({day:['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][d],meals:Array.from({length:settings.meals},(_,i)=>({name:mealNames[i],proteinTargetG:Number(dailyProteinPerMeal.toFixed(1)),carbsTargetG:targets.carbsG==null?null:Number((targets.carbsG/settings.meals).toFixed(1)),sugarTargetG:targets.sugarG==null?null:Number((targets.sugarG/settings.meals).toFixed(1)),suggestions:[foods[(d+i)%foods.length],foods[(d+i+1)%foods.length]].filter((x,j,a)=>a.findIndex(y=>y.name===x.name)===j)}))}));
+ const prior=db.mealPlans&&db.mealPlans[settings.week];
+ if(prior){db.mealPlanHistory=db.mealPlanHistory||[];db.mealPlanHistory.push(prior)}
+ const plan={week:settings.week,generatedAt:new Date().toISOString(),status:'draft',settings,targets,fastingHours:fastingHours(settings),progressiveProteinTargetG:proteinTargetG,fatTargetG:settings.week>=3?fatTarget(proteinTargetG,settings.fatRatioMode,settings.week):null,days};
+ db.mealPlanSettings=settings;db.currentPlanWeek=settings.week;
+ db.mealPlans=db.mealPlans||{};db.mealPlans[settings.week]=plan;persist();renderMealPlanUI();
+}
+function approveMealPlan(){
+ const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ if(connection&&connection.role==='mentee')return alert('Somente o mentor pode aprovar o planejamento.');
+ const week=Number($('planWeek').value)||1,plan=db.mealPlans&&db.mealPlans[week];
+ if(!plan)return alert('Gere o rascunho da semana antes de aprovar.');
+ plan.status='approved';plan.approvedAt=new Date().toISOString();plan.approvedBy='mentor';persist();renderMealPlanUI();
+}
+function renderMealPlanUI(){
+ const root=$('mealPlanOutput');if(!root)return;
+ const week=Number($('planWeek').value)||1,plan=db.mealPlans&&db.mealPlans[week];
+ const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ if(connection&&connection.role==='mentee'&&(!plan||plan.status!=='approved')){root.innerHTML='<p class="muted">O mentor ainda não disponibilizou o planejamento desta semana.</p>';return}
+ if(!plan){root.innerHTML='<p class="muted">Nenhum rascunho gerado para esta semana.</p>';return}
+ const t=plan.targets;
+ root.innerHTML='<div class="hint"><b>Semana '+plan.week+' · '+(plan.status==='approved'?'Aprovado':'Rascunho aguardando aprovação')+'</b><br>Carboidratos totais: '+(t.carbsG==null?'linha de base ausente':t.carbsG.toFixed(1)+' g/dia')+' · Açúcar adicionado: '+(t.sugarG==null?'base não informada':t.sugarG.toFixed(1)+' g/dia')+' · Frutas: máximo '+t.fruitMaxG+' g/dia<br>Proteína progressiva: '+plan.progressiveProteinTargetG.toFixed(1)+' g/dia · meta por refeição: '+(plan.progressiveProteinTargetG/plan.settings.meals).toFixed(1)+' g<br>Jejum: '+(plan.fastingHours?plan.fastingHours+' horas (limite do perfil)':'não incluído')+' · Gordura animal: '+(plan.fatTargetG==null?'sem meta automática nesta fase ou proporção não definida':plan.fatTargetG.toFixed(1)+' g/dia como teto calculado')+'</div>'+
+ plan.days.map(d=>'<div class="entry"><b>'+d.day+'</b>'+d.meals.map(m=>'<div class="muted" style="margin:7px 0"><b>'+m.name+'</b> · proteína '+m.proteinTargetG+' g · carboidratos até '+(m.carbsTargetG==null?'sem base':m.carbsTargetG+' g')+' · açúcar até '+(m.sugarTargetG==null?'sem base':m.sugarTargetG+' g')+'<br>Sugestões: '+m.suggestions.map(x=>esc(x.name)+' ('+esc(x.qty)+')').join(' ou ')+'</div>').join('')+'</div>').join('')+
+ '<p class="muted">Gerado em '+new Date(plan.generatedAt).toLocaleString('pt-BR')+'. As sugestões usam alimentos já registrados ou preferências informadas. Porções e nutrientes precisam ser conferidos pelo profissional; o aplicativo não inventa composição nutricional a partir de texto livre.</p>';
+}
+function saveBaselineWithEngine(){
+ db.baseline=db.baseline||{};
+ db.baseline.sugar=num('baseSugar');
+ db.baseline.refined=num('baseRefined');
+ db.baseline.protein=num('baseProtein');
+ db.baseline.carbsTotal=num('baseCarbs');
+ persist();
+}
+function addFoodWithEngine(){
+ const name=$('foodName').value.trim();if(!name)return alert('Informe o alimento.');
+ (db.foods[day]??=[]).push({meal:$('mealType').value,name,qty:$('foodQty').value,protein:num('foodProtein'),carbsTotal:num('foodCarbs'),sugar:num('foodSugar'),fat:num('foodFat'),fruitGrams:num('foodFruit'),refined:num('foodRefined'),fiber:$('foodFiber').checked});
+ ['foodName','foodQty','foodProtein'].forEach(k=>$(k).value='');['foodSugar','foodCarbs','foodFat','foodFruit','foodRefined'].forEach(k=>$(k).value='0');$('foodFiber').checked=false;persist();
+}
+function sumFoodsWithEngine(){
+ const a=db.foods[day]||[];
+ return {p:a.reduce((s,x)=>s+(Number(x.protein)||0),0),s:a.reduce((s,x)=>s+(Number(x.sugar)||0),0),r:a.reduce((s,x)=>s+(Number(x.refined)||0),0),c:a.reduce((s,x)=>s+(Number(x.carbsTotal)||0),0),fat:a.reduce((s,x)=>s+(Number(x.fat)||0),0),fruit:a.reduce((s,x)=>s+(Number(x.fruitGrams)||0),0)};
+}
+const legacyRender=render;
+render=function(){
+ legacyRender();renderMealPlanUI();
+ const totals=sumFoods();
+ const targetBox=$('targets');
+ if(targetBox){const week=Number($('planWeek').value)||1,phase=phaseTargets(week);targetBox.textContent='Semana '+week+': carboidratos totais até '+(phase.carbsG==null?'defina a linha de base':phase.carbsG.toFixed(1)+' g/dia')+'; açúcar adicionado até '+(phase.sugarG==null?'defina a linha de base':phase.sugarG.toFixed(1)+' g/dia')+'; frutas até 200 g/dia. Os percentuais são calculados sobre a linha de base original.';}
+ const list=$('foodList');if(list){const phase=phaseTargets(Number($('planWeek').value)||1);const carbStatus=phase.carbsG==null?'base de carboidratos não definida':(totals.c<=phase.carbsG?'dentro da meta de carboidratos':'acima da meta de carboidratos');const fruitStatus=totals.fruit<=200?'dentro do limite de frutas':'acima do limite de frutas';const summary=document.createElement('div');summary.className='hint';summary.textContent='Hoje: carboidratos totais '+totals.c.toFixed(1)+' g ('+carbStatus+') · gordura '+totals.fat.toFixed(1)+' g · frutas '+totals.fruit.toFixed(1)+' g ('+fruitStatus+').';list.append(summary);}
+};
+saveBaseline=saveBaselineWithEngine;
+addFood=addFoodWithEngine;
+sumFoods=sumFoodsWithEngine;
+$('planWeek').addEventListener('change',renderMealPlanUI);
+$('fastingProfile').addEventListener('change',()=>{const p=readPlanSettings();$('mealPlanOutput').dataset.fastingHours=String(fastingHours(p));});
+$('baseCarbs').value=db.baseline.carbsTotal??'';
+$('baseProtein').value=db.baseline.protein??'';
+$('planWeek').value=String(db.currentPlanWeek||1);
+if(db.mealPlanSettings){
+ $('planMeals').value=db.mealPlanSettings.meals||3;
+ $('planWeight').value=db.mealPlanSettings.weightKg||'';
+ $('planProtein').value=db.mealPlanSettings.proteinTargetG||'';
+ $('fastingProfile').value=db.mealPlanSettings.fastingProfile||'none';
+ $('fatRatioMode').value=db.mealPlanSettings.fatRatioMode||'';
+ $('fastingSafetyReviewed').checked=!!db.mealPlanSettings.fastingSafetyReviewed;
+}
+['planWeek','planMeals','planWeight','planProtein','fastingProfile','fatRatioMode','fastingSafetyReviewed'].forEach(id=>$(id).addEventListener('change',()=>{db.mealPlanSettings=readPlanSettings();db.currentPlanWeek=Number($('planWeek').value);localStorage.setItem(KEY,JSON.stringify(db));}));
+renderMealPlanUI();
+loadMealPlanSettings();
+
 init();resumeConnection().then(()=>refreshMentees());
 </script></body></html>
