@@ -32,6 +32,8 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 </section>
 <section class="panel" id="alimentacao">
 <div class="date">Alimentação</div><p class="muted">Registro de refeições e acompanhamento nutricional.</p>
+<div class="card"><h2>Avaliação alimentar inicial</h2><p class="muted">Preencha com o consumo habitual, considerando uma semana representativa. Registre quantidades e horários reais. Esta avaliação cria a linha de base; não é uma meta nem uma dieta prescrita.</p><div id="baselineQuestionnaire"></div><div class="actions"><button class="btn" onclick="saveFoodAssessment()">Salvar avaliação inicial</button></div><div id="assessmentStatus" class="muted"></div></div>
+<div class="card"><h2>Check-in alimentar diário</h2><p class="muted">Registre como a alimentação aconteceu hoje. Os alimentos e quantidades detalhados ficam no registro de refeições abaixo.</p><div id="dailyFoodQuestionnaire"></div><div class="actions"><button class="btn" onclick="saveDailyFoodCheckin()">Salvar check-in de hoje</button></div></div>
 <div class="card"><h2>Adicionar alimento</h2><div class="field"><label>Refeição</label><select id="mealType"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Ceia</option></select></div><div class="field"><label>Alimento</label><input id="foodName" placeholder="Ex.: ovos mexidos, arroz, feijão..."></div><div class="grid"><div class="field"><label>Quantidade / porção</label><input id="foodQty" placeholder="Ex.: 2 unidades, 100 g"></div><div class="field"><label>Proteína (g, se souber)</label><input id="foodProtein" type="number" min="0" step=".1"></div><div class="field"><label>Açúcar adicionado (g)</label><input id="foodSugar" type="number" min="0" step=".1" value="0"></div><div class="field"><label>Carboidrato refinado (g)</label><input id="foodRefined" type="number" min="0" step=".1" value="0"></div></div><label class="check"><input id="foodFiber" type="checkbox"> Fonte de fibras (fruta, leguminosa, vegetal ou integral)</label><div class="actions"><button class="btn" onclick="addFood()">Adicionar alimento</button></div></div>
 <div class="card"><h2>Resumo de hoje</h2><div class="statgrid"><div class="stat"><strong id="sumProtein">0</strong><span>proteína (g)</span></div><div class="stat"><strong id="sumSugar">0</strong><span>açúcar adicionado (g)</span></div><div class="stat"><strong id="sumRefined">0</strong><span>refinados (g)</span></div></div><div id="foodList"></div></div>
 <div class="card"><h2>Linha de base e metas</h2><p class="muted">Registre a média habitual inicial antes de comparar reduções. Se não souber, acompanhe alguns dias e use uma estimativa identificada como estimativa.</p><div class="grid"><div class="field"><label>Açúcar adicionado — base (g/dia)</label><input id="baseSugar" type="number" min="0" step=".1"></div><div class="field"><label>Carboidrato refinado — base (g/dia)</label><input id="baseRefined" type="number" min="0" step=".1"></div></div><div id="targets" class="hint"></div><button class="btn secondary" onclick="saveBaseline()">Salvar linha de base</button></div>
@@ -118,6 +120,74 @@ async function selectMentee(id,displayName){
 }
 async function removeMentee(id,name){if(!confirm('Excluir '+name+' e TODOS os registros associados? Esta ação não pode ser desfeita.'))return;const {error}=await sb.rpc('delete_mentee',{p_participant_id:id});if(error)return alert('Erro ao excluir: '+error.message);const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'{}');if(saved.participantId===id){participantId=null;db={days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};localStorage.setItem(KEY,JSON.stringify(db));delete saved.participantId;localStorage.setItem(KEY+'_connection',JSON.stringify(saved));render()}await refreshMentees();alert('Mentorado e dados associados excluídos.')}
 async function connectApp(){const code=$('inviteCode').value.trim();if(!code)return alert('Informe o código de acesso.');$('connectBtn').disabled=true;setStatus('Conectando…');try{if(!window.supabase)throw new Error('Biblioteca Supabase não carregou. Verifique a conexão.');sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);let {data:authData,error:authError}=await sb.auth.getSession();if(authError)throw authError;if(!authData.session){const a=await sb.auth.signInAnonymously();if(a.error)throw a.error}const joined=await sb.rpc('join_program',{p_code:code});if(joined.error)throw joined.error;const result=joined.data;if(!result||!result.role)throw new Error('Código não reconhecido ou retorno inválido.');participantId=result.role==='mentor'?null:result.participant_id;if(result.role==='mentee'&&!participantId)throw new Error('Código de participante sem vínculo válido.');if(participantId){const remote=await sb.from('program_state').select('data').eq('participant_id',participantId).maybeSingle();if(remote.error)throw remote.error;if(remote.data&&remote.data.data){db=remote.data.data;localStorage.setItem(KEY,JSON.stringify(db));render()}else{db={days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};await syncToCloud()}}localStorage.setItem(KEY+'_connection',JSON.stringify({participantId,role:result.role,displayName:result.role==='mentee'?'Gessica Marques':null}));if(result.role==='mentee')setProfileName('Gessica Marques');else setProfileName('Selecione um mentorado');$('inviteCode').value='';$('connectBox').style.background='#e2e8dd';setStatus(result.role==='mentor'?'Conectado como mentor · selecione um mentorado':'Conectado como participante · sincronização ativa');$('connectBtn').textContent='Conectado';await refreshMentees();}catch(e){participantId=null;setStatus('Não foi possível conectar: '+(e.message||'erro'));alert('Falha ao conectar. '+(e.message||''))}finally{$('connectBtn').disabled=false}}
+const baselineQuestions=[
+["meals","1. Quantas refeições você faz por dia e em quais horários?"],
+["intervals","2. Quanto tempo costuma passar entre uma refeição e outra?"],
+["firstMeal","3. Ao acordar, quantas horas até a primeira refeição? Sente fome nesse período? Nota de 0 a 10."],
+["breadSlices","4. No café da manhã, quantas fatias de pão de forma (aprox. 25 g cada)?"],
+["frenchBread","5. Ou quantos pães franceses (aprox. 50 g cada)?"],
+["breakfastSides","6. Quantas colheres de sopa de acompanhamentos (aprox. 15 g cada)? Quais?"],
+["rice","7. No almoço, quantas escumadeiras de arroz (aprox. 80 g cada)?"],
+["beans","8. No almoço, quantas conchas médias de feijão (aprox. 80 g cada)?"],
+["pasta","9. Quantas escumadeiras/colheres de servir de macarrão (aprox. 100 g cada)?"],
+["meat","10. Quantos bifes médios (100 g) ou pedaços de carne (80 g)?"],
+["chicken","11. Quantas coxas de frango (120 g com osso; cerca de 80 g aproveitáveis)?"],
+["repeatLunch","12. Repete alguma preparação no almoço? Qual quantidade e quantas vezes?"],
+["dinner","13. No jantar, quais alimentos e quantidades? Use as referências de porção apresentadas."],
+["snacks","14. Faz lanches? Quais horários, alimentos e quantidades?"],
+["grazing","15. Quantas vezes por semana belisca ou come fora dos horários? O que e quanto?"],
+["hunger","16. Nota de fome antes das principais refeições (0 a 10)."],
+["satiety","17. Nota de saciedade depois das principais refeições (0 a 10)."],
+["eatingSpeed","18. Come rápido, em pé, vendo TV ou usando celular? Quanto dura cada refeição?"],
+["water","19. Quantos copos de água por dia? Referência: 200 ml por copo."],
+["beverages","20. Café, chá, refrigerante, suco ou bebida alcoólica: quantidade e horários."]
+];
+const extraFoodQuestions=[
+["addedSugar","Açúcar adicionado: quantas colheres de chá/sopa coloca em café, chá, leite ou sucos? Quantas vezes ao dia?"],
+["sweetDrinks","Bebidas adoçadas, achocolatado, refrigerante e suco industrializado: tipo, volume e frequência."],
+["sweets","Doces, sobremesas, chocolate, mel, geleias e açúcar usado em receitas: tipo, porção e frequência semanal."],
+["refinedProducts","Bolos, biscoitos, bolachas, salgados, pão, massas e farinha refinada: tipo, porção e frequência."],
+["brands","Quais marcas/produtos industrializados consome? Se possível, informar porção e açúcar/carboidratos do rótulo."],
+["preparation","Como prepara os alimentos? Frito, cozido, assado ou grelhado? Usa óleo, manteiga, margarina ou molhos? Quanto?"],
+["weekend","Como muda a alimentação em sábados, domingos, folgas e refeições fora de casa?"],
+["variability","O consumo muda conforme trabalho, ansiedade, eventos, disponibilidade ou rotina? Explique."]
+];
+const dailyFoodQuestions=[
+["mealTimes","Horários e refeições realizadas hoje (café, almoço, lanches, jantar e ceia)."],
+["hungerBefore","Fome antes das refeições principais (0 a 10)."],
+["satietyAfter","Saciedade depois das refeições principais (0 a 10)."],
+["cravings","Teve vontade forte de doce, pão, massa ou outro alimento? O quê e em qual horário?"],
+["unplanned","Comeu ou bebeu algo fora do planejado? O quê, quanto e horário?"],
+["beveragesToday","Bebidas de hoje: água, café, chá, sucos e refrigerantes; quantidades aproximadas."],
+["context","Alguma situação alterou sua alimentação hoje? (trabalho, fome, pressa, evento, disponibilidade)."],
+["notes","Observações: digestão, desconforto, dificuldade ou facilidade para seguir a rotina."]
+];
+function renderQuestionnaire(containerId,questions,values){
+ const root=$(containerId);if(!root)return;
+ root.innerHTML=questions.map(([key,label])=>'<div class="field"><label>'+esc(label)+'</label><textarea data-question="'+key+'" placeholder="Registre a resposta...">'+esc(values[key]||'')+'</textarea></div>').join('');
+}
+function renderFoodQuestionnaires(){
+ renderQuestionnaire('baselineQuestionnaire',[...baselineQuestions,...extraFoodQuestions],db.foodAssessment||{});
+ renderQuestionnaire('dailyFoodQuestionnaire',dailyFoodQuestions,(db.dailyFoodCheckins||{})[day]||{});
+ if($('assessmentStatus'))$('assessmentStatus').textContent=db.foodAssessmentSavedAt?'Última avaliação salva em '+new Date(db.foodAssessmentSavedAt).toLocaleString('pt-BR'):'Avaliação inicial ainda não salva.';
+}
+function collectQuestionnaire(containerId,questions){
+ const root=$(containerId),out={};
+ questions.forEach(([key])=>{const el=root.querySelector('[data-question="'+key+'"]');out[key]=el?el.value.trim():''});
+ return out;
+}
+function saveFoodAssessment(){
+ db.foodAssessment=collectQuestionnaire('baselineQuestionnaire',[...baselineQuestions,...extraFoodQuestions]);
+ db.foodAssessmentSavedAt=new Date().toISOString();
+ persist();
+ alert('Avaliação alimentar inicial salva. Use estes dados para conferir a linha de base em gramas antes de definir as metas.');
+}
+function saveDailyFoodCheckin(){
+ db.dailyFoodCheckins=db.dailyFoodCheckins||{};
+ db.dailyFoodCheckins[day]=collectQuestionnaire('dailyFoodQuestionnaire',dailyFoodQuestions);
+ persist();
+ alert('Check-in alimentar de hoje salvo.');
+}
 function dayData(){return db.days[day]||{}}
 function num(id){return Number($(id).value)||0}
 function init(){ $('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(''+b.dataset.tab).classList.add('active');render()});const d=dayData();['water','strength','cardio','vegetables','waterCups','weight','dayNotes'].forEach(k=>{if($(k))$(k).type==='checkbox'?$(k).checked=!!d[k]:$(k).value=d[k]??''});const r=db.recovery[day]||{};['sleepHours','sleepQuality','energy','recovery'].forEach(k=>$(k).value=r[k]??'');$('baseSugar').value=db.baseline.sugar??'';$('baseRefined').value=db.baseline.refined??'';render()}
@@ -139,7 +209,7 @@ let dates=Object.keys(db.days).sort().reverse();$('dayHistory').innerHTML=dates.
 let weights=dates.filter(d=>db.days[d].weight).map(d=>({d,v:Number(db.days[d].weight)}));$('weightHistory').innerHTML=weights.map(x=>`<div class="entry">${fmt(x.d)} <b>${x.v.toFixed(1)} kg</b></div>`).join('')||'<p class="muted">Sem pesagens registradas.</p>';
 let totalW=Object.values(db.workouts).reduce((n,a)=>n+a.length,0),totalC=Object.values(db.cardios).reduce((n,a)=>n+a.reduce((s,x)=>s+x.min,0),0);$('evolutionStats').innerHTML=`<div class="statgrid"><div class="stat"><strong>${dates.length}</strong><span>dias registrados</span></div><div class="stat"><strong>${totalW}</strong><span>exercícios registrados</span></div><div class="stat"><strong>${totalC}</strong><span>minutos de cardio</span></div></div>`;
 $('mentorSummary').innerHTML=`<div class="statgrid"><div class="stat"><strong>${dates.length}</strong><span>dias com registro</span></div><div class="stat"><strong>${totalW}</strong><span>exercícios</span></div><div class="stat"><strong>${totalC}</strong><span>min cardio</span></div></div><p class="muted">Açúcar adicionado hoje: ${s.s.toFixed(1)} g · carboidratos refinados hoje: ${s.r.toFixed(1)} g · proteína registrada: ${s.p.toFixed(1)} g.</p>`;
-$('mentorNotes').innerHTML=(db.mentorNotes||[]).map(n=>`<div class="entry"><b>${fmt(n.date)}</b><div>${esc(n.text)}</div></div>`).join('')}
+$('mentorNotes').innerHTML=(db.mentorNotes||[]).map(n=>`<div class="entry"><b>${fmt(n.date)}</b><div>${esc(n.text)}</div></div>`).join('');renderFoodQuestionnaires()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gessica-nivel2-dados.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.days||!x.foods)throw 0;db=x;persist();alert('Dados importados.')}catch{alert('Arquivo inválido.')}};r.readAsText(file)}
