@@ -293,6 +293,7 @@ function generateMealPlan(){
  const prior=db.mealPlans&&db.mealPlans[settings.week];
  if(prior){db.mealPlanHistory=db.mealPlanHistory||[];db.mealPlanHistory.push(prior)}
  const plan={week:settings.week,generatedAt:new Date().toISOString(),status:'draft',settings,targets,fastingHours:fastingHours(settings),progressiveProteinTargetG:proteinTargetG,fatTargetG:settings.week>=3?fatTarget(proteinTargetG,settings.fatRatioMode,settings.week):null,days};
+ db.mealPlanSettings=settings;db.currentPlanWeek=settings.week;
  db.mealPlans=db.mealPlans||{};db.mealPlans[settings.week]=plan;persist();renderMealPlanUI();
 }
 function approveMealPlan(){
@@ -305,7 +306,7 @@ function renderMealPlanUI(){
  const week=Number($('planWeek').value)||1,plan=db.mealPlans&&db.mealPlans[week];
  if(!plan){root.innerHTML='<p class="muted">Nenhum rascunho gerado para esta semana.</p>';return}
  const t=plan.targets;
- root.innerHTML='<div class="hint"><b>Semana '+plan.week+' · '+(plan.status==='approved'?'Aprovado':'Rascunho aguardando aprovação')+'</b><br>Carboidratos totais: '+(t.carbsG==null?'linha de base ausente':t.carbsG.toFixed(1)+' g/dia')+' · Açúcar adicionado: '+(t.sugarG==null?'base não informada':t.sugarG.toFixed(1)+' g/dia')+' · Frutas: máximo '+t.fruitMaxG+' g/dia<br>Proteína progressiva: '+plan.progressiveProteinTargetG.toFixed(1)+' g/dia · meta por refeição: '+(plan.settings.proteinTargetG/plan.settings.meals).toFixed(1)+' g<br>Jejum: '+(plan.fastingHours?plan.fastingHours+' horas (limite do perfil)':'não incluído')+' · Gordura animal: '+(plan.fatTargetG==null?'sem meta automática nesta fase ou proporção não definida':plan.fatTargetG.toFixed(1)+' g/dia como teto calculado')+'</div>'+
+ root.innerHTML='<div class="hint"><b>Semana '+plan.week+' · '+(plan.status==='approved'?'Aprovado':'Rascunho aguardando aprovação')+'</b><br>Carboidratos totais: '+(t.carbsG==null?'linha de base ausente':t.carbsG.toFixed(1)+' g/dia')+' · Açúcar adicionado: '+(t.sugarG==null?'base não informada':t.sugarG.toFixed(1)+' g/dia')+' · Frutas: máximo '+t.fruitMaxG+' g/dia<br>Proteína progressiva: '+plan.progressiveProteinTargetG.toFixed(1)+' g/dia · meta por refeição: '+(plan.progressiveProteinTargetG/plan.settings.meals).toFixed(1)+' g<br>Jejum: '+(plan.fastingHours?plan.fastingHours+' horas (limite do perfil)':'não incluído')+' · Gordura animal: '+(plan.fatTargetG==null?'sem meta automática nesta fase ou proporção não definida':plan.fatTargetG.toFixed(1)+' g/dia como teto calculado')+'</div>'+
  plan.days.map(d=>'<div class="entry"><b>'+d.day+'</b>'+d.meals.map(m=>'<div class="muted" style="margin:7px 0"><b>'+m.name+'</b> · alvo de proteína '+m.proteinTargetG+' g<br>Sugestões: '+m.suggestions.map(x=>x.name+' ('+x.qty+')').join(' ou ')+'</div>').join('')+'</div>').join('')+
  '<p class="muted">Gerado em '+new Date(plan.generatedAt).toLocaleString('pt-BR')+'. As sugestões usam alimentos já registrados ou preferências informadas. Porções e nutrientes precisam ser conferidos pelo profissional; o aplicativo não inventa composição nutricional a partir de texto livre.</p>';
 }
@@ -332,7 +333,7 @@ render=function(){
  const totals=sumFoods();
  const targetBox=$('targets');
  if(targetBox){const week=Number($('planWeek').value)||1,phase=phaseTargets(week);targetBox.textContent='Semana '+week+': carboidratos totais até '+(phase.carbsG==null?'defina a linha de base':phase.carbsG.toFixed(1)+' g/dia')+'; açúcar adicionado até '+(phase.sugarG==null?'defina a linha de base':phase.sugarG.toFixed(1)+' g/dia')+'; frutas até 200 g/dia. Os percentuais são calculados sobre a linha de base original.';}
- const list=$('foodList');if(list){const summary=document.createElement('div');summary.className='hint';summary.textContent='Hoje: carboidratos totais '+totals.c.toFixed(1)+' g · gordura '+totals.fat.toFixed(1)+' g · frutas '+totals.fruit.toFixed(1)+' g.';list.append(summary);}
+ const list=$('foodList');if(list){const phase=phaseTargets(Number($('planWeek').value)||1);const carbStatus=phase.carbsG==null?'base de carboidratos não definida':(totals.c<=phase.carbsG?'dentro da meta de carboidratos':'acima da meta de carboidratos');const fruitStatus=totals.fruit<=200?'dentro do limite de frutas':'acima do limite de frutas';const summary=document.createElement('div');summary.className='hint';summary.textContent='Hoje: carboidratos totais '+totals.c.toFixed(1)+' g ('+carbStatus+') · gordura '+totals.fat.toFixed(1)+' g · frutas '+totals.fruit.toFixed(1)+' g ('+fruitStatus+').';list.append(summary);}
 };
 saveBaseline=saveBaselineWithEngine;
 addFood=addFoodWithEngine;
@@ -353,7 +354,6 @@ if(db.mealPlanSettings){
 ['planWeek','planMeals','planWeight','planProtein','fastingProfile','fatRatioMode','fastingSafetyReviewed'].forEach(id=>$(id).addEventListener('change',()=>{db.mealPlanSettings=readPlanSettings();db.currentPlanWeek=Number($('planWeek').value);localStorage.setItem(KEY,JSON.stringify(db));}));
 renderMealPlanUI();
 loadMealPlanSettings();
-['planWeek','planMeals','planWeight','planProtein','fastingProfile','fatRatioMode','fastingSafetyReviewed'].forEach(id=>$(id).addEventListener('change',()=>{db.mealPlanSettings=readPlanSettings();db.currentPlanWeek=Number($('planWeek').value);localStorage.setItem(KEY,JSON.stringify(db));}));
 
 init();resumeConnection().then(()=>refreshMentees());
 </script></body></html>
