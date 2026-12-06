@@ -278,6 +278,8 @@ function preferredProteinFoods(){
  return (matched.length?matched:candidates).map(name=>({name,qty:'porção a definir pelo mentor',protein:null}));
 }
 function generateMealPlan(){
+ const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ if(connection&&connection.role==='mentee')return alert('O planejamento e a aprovação são realizados pelo mentor.');
  const settings=readPlanSettings(),targets=phaseTargets(settings.week);
  if(!db.foodAssessment||!db.foodAssessmentSavedAt)return alert('Salve primeiro a avaliação alimentar inicial.');
  if(!targets.carbsG)return alert('Informe e salve a linha de base de carboidratos totais em gramas por dia.');
@@ -297,6 +299,8 @@ function generateMealPlan(){
  db.mealPlans=db.mealPlans||{};db.mealPlans[settings.week]=plan;persist();renderMealPlanUI();
 }
 function approveMealPlan(){
+ const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ if(connection&&connection.role==='mentee')return alert('Somente o mentor pode aprovar o planejamento.');
  const week=Number($('planWeek').value)||1,plan=db.mealPlans&&db.mealPlans[week];
  if(!plan)return alert('Gere o rascunho da semana antes de aprovar.');
  plan.status='approved';plan.approvedAt=new Date().toISOString();plan.approvedBy='mentor';persist();renderMealPlanUI();
@@ -304,10 +308,12 @@ function approveMealPlan(){
 function renderMealPlanUI(){
  const root=$('mealPlanOutput');if(!root)return;
  const week=Number($('planWeek').value)||1,plan=db.mealPlans&&db.mealPlans[week];
+ const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ if(connection&&connection.role==='mentee'&&(!plan||plan.status!=='approved')){root.innerHTML='<p class="muted">O mentor ainda não disponibilizou o planejamento desta semana.</p>';return}
  if(!plan){root.innerHTML='<p class="muted">Nenhum rascunho gerado para esta semana.</p>';return}
  const t=plan.targets;
  root.innerHTML='<div class="hint"><b>Semana '+plan.week+' · '+(plan.status==='approved'?'Aprovado':'Rascunho aguardando aprovação')+'</b><br>Carboidratos totais: '+(t.carbsG==null?'linha de base ausente':t.carbsG.toFixed(1)+' g/dia')+' · Açúcar adicionado: '+(t.sugarG==null?'base não informada':t.sugarG.toFixed(1)+' g/dia')+' · Frutas: máximo '+t.fruitMaxG+' g/dia<br>Proteína progressiva: '+plan.progressiveProteinTargetG.toFixed(1)+' g/dia · meta por refeição: '+(plan.progressiveProteinTargetG/plan.settings.meals).toFixed(1)+' g<br>Jejum: '+(plan.fastingHours?plan.fastingHours+' horas (limite do perfil)':'não incluído')+' · Gordura animal: '+(plan.fatTargetG==null?'sem meta automática nesta fase ou proporção não definida':plan.fatTargetG.toFixed(1)+' g/dia como teto calculado')+'</div>'+
- plan.days.map(d=>'<div class="entry"><b>'+d.day+'</b>'+d.meals.map(m=>'<div class="muted" style="margin:7px 0"><b>'+m.name+'</b> · alvo de proteína '+m.proteinTargetG+' g<br>Sugestões: '+m.suggestions.map(x=>x.name+' ('+x.qty+')').join(' ou ')+'</div>').join('')+'</div>').join('')+
+ plan.days.map(d=>'<div class="entry"><b>'+d.day+'</b>'+d.meals.map(m=>'<div class="muted" style="margin:7px 0"><b>'+m.name+'</b> · alvo de proteína '+m.proteinTargetG+' g<br>Sugestões: '+m.suggestions.map(x=>esc(x.name)+' ('+esc(x.qty)+')').join(' ou ')+'</div>').join('')+'</div>').join('')+
  '<p class="muted">Gerado em '+new Date(plan.generatedAt).toLocaleString('pt-BR')+'. As sugestões usam alimentos já registrados ou preferências informadas. Porções e nutrientes precisam ser conferidos pelo profissional; o aplicativo não inventa composição nutricional a partir de texto livre.</p>';
 }
 function saveBaselineWithEngine(){
