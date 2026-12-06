@@ -289,7 +289,7 @@ function generateMealPlan(){
  if(settings.week>=3&&!settings.fatRatioMode)return alert('Defina como interpretar o limite de 35% de gordura antes de gerar a partir da semana 3.');
  if(settings.fastingProfile!=='none'&&!settings.fastingSafetyReviewed)return alert('A avaliação de segurança do jejum precisa ser revisada pelo mentor antes de incluir uma janela de jejum.');
  const proteinTargetG=progressiveProteinTarget(settings);
- const foods=preferredProteinFoods(),mealNames=['Primeira refeição','Almoço','Lanche / refeição intermediária','Jantar','Ceia','Refeição 6','Refeição 7','Refeição 8'];
+ const foods=preferredProteinFoods(),mealNames=[fastingHours(settings)?'Quebra do jejum · refeição proteica':'Primeira refeição','Almoço','Lanche / refeição intermediária','Jantar','Ceia','Refeição 6','Refeição 7','Refeição 8'];
  const dailyProteinPerMeal=proteinTargetG/settings.meals;
  const days=Array.from({length:7},(_,d)=>({day:['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][d],meals:Array.from({length:settings.meals},(_,i)=>({name:mealNames[i],proteinTargetG:Number(dailyProteinPerMeal.toFixed(1)),carbsTargetG:targets.carbsG==null?null:Number((targets.carbsG/settings.meals).toFixed(1)),sugarTargetG:targets.sugarG==null?null:Number((targets.sugarG/settings.meals).toFixed(1)),suggestions:[foods[(d+i)%foods.length],foods[(d+i+1)%foods.length]].filter((x,j,a)=>a.findIndex(y=>y.name===x.name)===j)}))}));
  const prior=db.mealPlans&&db.mealPlans[settings.week];
