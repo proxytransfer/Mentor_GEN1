@@ -49,7 +49,10 @@ test('array merge preserves remote records and local multiplicity without repeat
   assert.deepEqual(twice, once);
 });
 
-test('resume and sync do not create a new anonymous identity', () => {
+test('only explicit invite reconnection may create a new anonymous identity', () => {
+  const invite = extractFunction('ensureInviteSession');
+  assert.match(invite, /signInAnonymously/);
+  assert.match(invite, /signOut\(\{scope:'local'\}\)/);
   const resume = extractFunction('resumeConnection');
   const sync = extractFunction('syncToCloud');
   assert.doesNotMatch(resume, /signInAnonymously/);
