@@ -12,8 +12,9 @@ Aplicativo mobile-first de acompanhamento de alimentação, treino, cardio, recu
 2. Entre em **SQL Editor → New query**.
 3. Abra `supabase/migrations/202612050001_nivel2_shared_sync.sql` neste repositório, copie o arquivo inteiro e cole no editor.
 4. Execute uma única vez.
-5. Em **Authentication → Providers → Anonymous**, habilite sign-ins anônimos.
-6. Publique o frontend como site estático depois de concluir a integração do painel de mentorados.
+5. Depois, execute a migration incremental `supabase/migrations/20261207000100_session_membership_guard.sql` para impedir que uma mesma identidade seja vinculada simultaneamente como mentor e mentorado.
+6. Em **Authentication → Providers → Anonymous**, habilite sign-ins anônimos.
+7. Publique o frontend como site estático depois de concluir a integração do painel de mentorados.
 
 **Importante:** não execute a versão antiga da migration single-participant. A migration atual substitui o modelo de participante único por uma relação mentor → múltiplos mentorados.
 

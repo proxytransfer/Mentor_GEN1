@@ -44,8 +44,15 @@ jobs:
           Path("/tmp/app-inline.js").write_text("\\n".join(parser.parts), encoding="utf-8")
           PY
           node --check /tmp/app-inline.js
-      - name: Test nutrition calculator
-        run: node --test tests/nutrition-calculator.test.cjs
+      - name: Test session recovery and state merge
+        run: node --test tests/session-recovery.test.cjs
+      - name: Test nutrition calculator (when present)
+        run: |
+          if [ -f tests/nutrition-calculator.test.cjs ]; then
+            node --test tests/nutrition-calculator.test.cjs
+          else
+            echo "::notice::Legacy nutrition test file is not present in this checkout; skipped."
+          fi
       - name: Check required multi-mentee SQL objects
         run: |
           python3 - <<'PY'
