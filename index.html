@@ -251,6 +251,17 @@ async function selectMentee(id,displayName){
   }
 }
 async function removeMentee(id,name){if(!confirm('Excluir '+name+' e TODOS os registros associados? Esta ação não pode ser desfeita.'))return;const {error}=await sb.rpc('delete_mentee',{p_participant_id:id});if(error)return alert('Erro ao excluir: '+error.message);const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'{}');if(saved.participantId===id){participantId=null;db={days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};localStorage.setItem(KEY,JSON.stringify(db));delete saved.participantId;localStorage.setItem(KEY+'_connection',JSON.stringify(saved));render()}await refreshMentees();alert('Mentorado e dados associados excluídos.')}
+async function ensureInviteSession(){
+  const current=await sb.auth.getSession();
+  if(!current.error&&current.data&&current.data.session)return current.data.session;
+  if(current.error){
+    const cleared=await sb.auth.signOut({scope:'local'});
+    if(cleared.error)throw new Error('A sessão anterior não pôde ser encerrada localmente. Seus dados foram preservados. '+cleared.error.message);
+  }
+  const anonymous=await sb.auth.signInAnonymously();
+  if(anonymous.error)throw new Error('Não foi possível iniciar uma sessão para validar o código. '+anonymous.error.message);
+  return anonymous.data.session;
+}
 async function connectApp(){
   const code=$('inviteCode').value.trim();
   if(!code)return alert('Informe o código de acesso.');
@@ -259,12 +270,7 @@ async function connectApp(){
   try{
     if(!window.supabase)throw new Error('Biblioteca Supabase não carregou. Verifique a conexão.');
     sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-    const {data:authData,error:authError}=await sb.auth.getSession();
-    if(authError)throw new Error('Falha ao verificar a sessão existente. Seus dados locais foram preservados. '+authError.message);
-    if(!authData.session){
-      const anonymous=await sb.auth.signInAnonymously();
-      if(anonymous.error)throw new Error('Não foi possível iniciar uma sessão para validar o código. '+anonymous.error.message);
-    }
+    await ensureInviteSession();
     const joined=await sb.rpc('join_program',{p_code:code});
     if(joined.error)throw joined.error;
     const result=joined.data;
