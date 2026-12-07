@@ -67,17 +67,140 @@ const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+
 let db=JSON.parse(localStorage.getItem(KEY)||'{"days":{},"foods":{},"workouts":{},"cardios":{},"recovery":{},"baseline":{},"mentorNotes":[]}');
 const $=id=>document.getElementById(id), day=today();
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));render();if(participantId){clearTimeout(syncTimer);syncTimer=setTimeout(syncToCloud,500)}}
-async function syncToCloud(){if(!sb||!participantId)return false;if(syncing){setStatus('Sincronização em andamento; aguarde a conclusão.');return false}syncing=true;setStatus('Sincronizando…');try{const {error}=await sb.from('program_state').upsert({participant_id:participantId,data:db,updated_at:new Date().toISOString()},{onConflict:'participant_id'});if(error)throw error;setStatus('Sincronizado · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));return true}catch(e){setStatus('Falha na sincronização: '+(e.message||'erro'));return false}finally{syncing=false}}
+async function syncToCloud(){
+  if(!sb||!participantId)return false;
+  if(syncing){setStatus('Sincronização em andamento; aguarde a conclusão.');return false}
+  syncing=true;setStatus('Sincronizando…');
+  try{
+    const {data:authData,error:authError}=await sb.auth.getSession();
+    if(authError)throw new Error('Não foi possível recuperar a sessão. Seus dados locais foram preservados. Reconecte usando o código de acesso. '+authError.message);
+    if(!authData.session)throw new Error('Sessão não disponível. Seus dados locais foram preservados. Reconecte usando o código de acesso.');
+    const {error}=await sb.from('program_state').upsert({participant_id:participantId,data:db,updated_at:new Date().toISOString()},{onConflict:'participant_id'});
+    if(error)throw error;
+    setStatus('Sincronizado · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
+    return true;
+  }catch(e){setStatus('Falha na sincronização: '+(e.message||'erro'));return false}
+  finally{syncing=false}
+}
+function hasParticipantData(value){
+  if(Array.isArray(value))return value.some(hasParticipantData);
+  if(value&&typeof value==='object')return Object.values(value).some(hasParticipantData);
+  return value!==null&&value!==undefined&&value!=='';
+}
+function mergeParticipantState(remoteValue,localValue){
+  const isRecord=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
+  const merge=(remote,local)=>{
+    if(Array.isArray(remote)||Array.isArray(local)){
+      const remoteItems=Array.isArray(remote)?remote:[];
+      const localItems=Array.isArray(local)?local:[];
+      const remoteCounts=new Map(),localCounts=new Map();
+      const keyOf=item=>JSON.stringify(item);
+      remoteItems.forEach(item=>{const key=keyOf(item);remoteCounts.set(key,(remoteCounts.get(key)||0)+1)});
+      const merged=remoteItems.slice();
+      localItems.forEach(item=>{
+        const key=keyOf(item),seen=(localCounts.get(key)||0)+1;
+        localCounts.set(key,seen);
+        if(seen>(remoteCounts.get(key)||0))merged.push(item);
+      });
+      return merged;
+    }
+    if(isRecord(remote)||isRecord(local)){
+      const merged={...(isRecord(remote)?remote:{})};
+      if(isRecord(local))Object.keys(local).forEach(key=>{
+        merged[key]=Object.prototype.hasOwnProperty.call(merged,key)?merge(merged[key],local[key]):local[key];
+      });
+      return merged;
+    }
+    if(local===undefined||local===null||local==='')return remote;
+    return local;
+  };
+  return merge(remoteValue,localValue);
+}
+function saveParticipantRecoverySnapshot(participantKey,localData,remoteData){
+  const recoveryKey=KEY+'_recovery_'+(participantKey||'unassigned');
+  if(localStorage.getItem(recoveryKey))return recoveryKey;
+  const snapshot={version:1,savedAt:new Date().toISOString(),participantId:participantKey||null,localData,remoteData:remoteData||null};
+  try{localStorage.setItem(recoveryKey,JSON.stringify(snapshot))}
+  catch(e){throw new Error('Não foi possível criar uma cópia de segurança local antes de mesclar os dados. Libere espaço sem limpar os dados do aplicativo e tente novamente.')}
+  return recoveryKey;
+}
+async function loadParticipantState(id,savedConnection){
+  const localSnapshot=JSON.parse(localStorage.getItem(KEY)||'{}');
+  const sameParticipant=!!(savedConnection&&savedConnection.participantId===id);
+  const remote=await sb.from('program_state').select('data').eq('participant_id',id).maybeSingle();
+  if(remote.error)throw remote.error;
+  const remoteData=remote.data&&remote.data.data&&typeof remote.data.data==='object'?remote.data.data:{};
+  let nextState=remoteData;
+  if(sameParticipant){
+    const merged=mergeParticipantState(remoteData,localSnapshot);
+    if(hasParticipantData(localSnapshot)&&JSON.stringify(merged)!==JSON.stringify(remoteData)){
+      saveParticipantRecoverySnapshot(id,localSnapshot,remoteData);
+    }
+    nextState=merged;
+  }else if(hasParticipantData(localSnapshot)){
+    saveParticipantRecoverySnapshot(savedConnection&&savedConnection.participantId,localSnapshot,null);
+  }
+  db=nextState;
+  if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();
+  localStorage.setItem(KEY,JSON.stringify(db));
+  render();
+  if(sameParticipant&&JSON.stringify(nextState)!==JSON.stringify(remoteData)){
+    const synced=await syncToCloud();
+    if(!synced)setStatus('Dados locais preservados; sincronização pendente. '+$('syncStatus').textContent);
+  }
+  return nextState;
+}
 function setStatus(t){$('syncStatus').textContent=t}
 function setProfileName(name){const n=(name||'').trim()||'Acompanhamento';$('profileName').textContent=n;document.title=n+' | Nível 2';$('profileSubtitle').textContent='NÍVEL 2 · Acompanhamento individual';}
-async function resumeConnection(){try{const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');if(!saved||!window.supabase)return;sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data,error}=await sb.auth.getSession();if(error||!data.session)return;if(saved.role==='mentor'){participantId=saved.participantId||null;if(participantId){const remote=await sb.from('program_state').select('data').eq('participant_id',participantId).maybeSingle();if(remote.error)throw remote.error;if(remote.data&&remote.data.data){db=remote.data.data;if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();localStorage.setItem(KEY,JSON.stringify(db));render()}if(saved.displayName)setProfileName(saved.displayName)}else{setProfileName('Selecione um mentorado')} $('connectBtn').textContent='Conectado';setStatus(participantId?'Acompanhamento de '+(saved.displayName||'mentorado')+' · conectado':'Conectado como mentor · selecione um mentorado');await refreshMentees();return}if(!saved.participantId)return;participantId=saved.participantId;const remote=await sb.from('program_state').select('data').eq('participant_id',participantId).maybeSingle();if(remote.error)throw remote.error;if(remote.data&&remote.data.data){db=remote.data.data;localStorage.setItem(KEY,JSON.stringify(db));render()}$('connectBtn').textContent='Conectado';setStatus('Conectado como participante · sincronização ativa')}catch(e){participantId=null;setStatus('Sessão salva, mas a sincronização falhou: '+(e.message||'erro'))}}
+async function resumeConnection(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+    if(!saved||!window.supabase)return;
+    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+    const {data,error}=await sb.auth.getSession();
+    if(error){
+      participantId=null;$('connectBtn').textContent='Reconectar';
+      setStatus('Não foi possível renovar a sessão. Os dados locais continuam preservados. Informe novamente o código de acesso. '+(error.message||''));
+      return;
+    }
+    if(!data.session){
+      participantId=null;$('connectBtn').textContent='Reconectar';
+      setStatus('Sessão encerrada ou indisponível. Os dados deste aparelho foram preservados. Informe novamente o código de acesso para restabelecer o vínculo.');
+      return;
+    }
+    if(saved.role==='mentor'){
+      participantId=saved.participantId||null;
+      if(participantId)await loadParticipantState(participantId,saved);
+      if(saved.displayName)setProfileName(saved.displayName);
+      else setProfileName('Selecione um mentorado');
+      $('connectBtn').textContent='Conectado';
+      setStatus(participantId?'Acompanhamento de '+(saved.displayName||'mentorado')+' · conectado':'Conectado como mentor · selecione um mentorado');
+      await refreshMentees();
+      return;
+    }
+    if(!saved.participantId)return;
+    participantId=saved.participantId;
+    await loadParticipantState(participantId,saved);
+    $('connectBtn').textContent='Conectado';
+    setStatus('Conectado como participante · sincronização ativa');
+  }catch(e){
+    participantId=null;$('connectBtn').textContent='Reconectar';
+    setStatus('Sessão salva, mas a recuperação/sincronização falhou. Os dados locais foram preservados: '+(e.message||'erro'));
+  }
+}
 async function refreshMentees(){
   if(!sb)return;
   const box=$('menteeManager');
   if(!box)return;
   const list=$('menteeList');
   const {data,error}=await sb.rpc('list_mentees');
-  if(error){box.classList.add('hidden');return}
+  if(error){
+    if((error.message||'').includes('Acesso exclusivo do mentor')){box.classList.add('hidden');return}
+    box.classList.remove('hidden');
+    list.textContent='Não foi possível carregar os mentorados: '+(error.message||'erro desconhecido')+'. A sessão pode ter expirado; reconecte com o código do mentor.';
+    setStatus('Falha ao listar mentorados: '+(error.message||'erro'));
+    return;
+  }
   box.classList.remove('hidden');
   list.replaceChildren();
   const items=Array.isArray(data)?data:[];
@@ -102,16 +225,17 @@ async function selectMentee(id,displayName){
   buttons.forEach(b=>{if(b.textContent==='Acompanhar perfil'){b.disabled=true;b.textContent='Abrindo…'}});
   setStatus('Carregando acompanhamento…');
   try{
-    const {data,error}=await sb.from('program_state').select('data').eq('participant_id',id).maybeSingle();
-    if(error)throw error;
-    participantId=id;
-    db=(data&&data.data&&typeof data.data==='object')?data.data:{days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};
-    if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();
-    localStorage.setItem(KEY,JSON.stringify(db));
     const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'{}');
+    const previousId=saved.participantId||null;
+    if(previousId&&previousId!==id){
+      clearTimeout(syncTimer);
+      const flushed=await syncToCloud();
+      if(!flushed)throw new Error('Há dados do perfil anterior ainda não sincronizados. Não troque de perfil até restabelecer a conexão.');
+    }
+    participantId=id;
     saved.participantId=id;saved.role='mentor';saved.displayName=displayName||saved.displayName||'Mentorado';
     localStorage.setItem(KEY+'_connection',JSON.stringify(saved));
-    if(!data){const {error:saveError}=await sb.from('program_state').upsert({participant_id:id,data:db,updated_at:new Date().toISOString()},{onConflict:'participant_id'});if(saveError)throw saveError}
+    await loadParticipantState(id,{...saved,participantId:previousId===id?id:null});
     setProfileName(saved.displayName);
     render();
     setStatus('Acompanhamento de '+saved.displayName+' aberto · sincronização ativa');
@@ -127,7 +251,48 @@ async function selectMentee(id,displayName){
   }
 }
 async function removeMentee(id,name){if(!confirm('Excluir '+name+' e TODOS os registros associados? Esta ação não pode ser desfeita.'))return;const {error}=await sb.rpc('delete_mentee',{p_participant_id:id});if(error)return alert('Erro ao excluir: '+error.message);const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'{}');if(saved.participantId===id){participantId=null;db={days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};localStorage.setItem(KEY,JSON.stringify(db));delete saved.participantId;localStorage.setItem(KEY+'_connection',JSON.stringify(saved));render()}await refreshMentees();alert('Mentorado e dados associados excluídos.')}
-async function connectApp(){const code=$('inviteCode').value.trim();if(!code)return alert('Informe o código de acesso.');$('connectBtn').disabled=true;setStatus('Conectando…');try{if(!window.supabase)throw new Error('Biblioteca Supabase não carregou. Verifique a conexão.');sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);let {data:authData,error:authError}=await sb.auth.getSession();if(authError)throw authError;if(!authData.session){const a=await sb.auth.signInAnonymously();if(a.error)throw a.error}const joined=await sb.rpc('join_program',{p_code:code});if(joined.error)throw joined.error;const result=joined.data;if(!result||!result.role)throw new Error('Código não reconhecido ou retorno inválido.');participantId=result.role==='mentor'?null:result.participant_id;if(result.role==='mentee'&&!participantId)throw new Error('Código de participante sem vínculo válido.');if(participantId){const remote=await sb.from('program_state').select('data').eq('participant_id',participantId).maybeSingle();if(remote.error)throw remote.error;if(remote.data&&remote.data.data){db=remote.data.data;if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();localStorage.setItem(KEY,JSON.stringify(db));render()}else{db={days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();await syncToCloud()}}localStorage.setItem(KEY+'_connection',JSON.stringify({participantId,role:result.role,displayName:result.role==='mentee'?'Gessica Marques':null}));if(result.role==='mentee')setProfileName('Gessica Marques');else setProfileName('Selecione um mentorado');$('inviteCode').value='';$('connectBox').style.background='#e2e8dd';setStatus(result.role==='mentor'?'Conectado como mentor · selecione um mentorado':'Conectado como participante · sincronização ativa');$('connectBtn').textContent='Conectado';await refreshMentees();}catch(e){participantId=null;setStatus('Não foi possível conectar: '+(e.message||'erro'));alert('Falha ao conectar. '+(e.message||''))}finally{$('connectBtn').disabled=false}}
+async function connectApp(){
+  const code=$('inviteCode').value.trim();
+  if(!code)return alert('Informe o código de acesso.');
+  $('connectBtn').disabled=true;setStatus('Conectando…');
+  const previousConnection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+  try{
+    if(!window.supabase)throw new Error('Biblioteca Supabase não carregou. Verifique a conexão.');
+    sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+    const {data:authData,error:authError}=await sb.auth.getSession();
+    if(authError)throw new Error('Falha ao verificar a sessão existente. Seus dados locais foram preservados. '+authError.message);
+    if(!authData.session){
+      const anonymous=await sb.auth.signInAnonymously();
+      if(anonymous.error)throw new Error('Não foi possível iniciar uma sessão para validar o código. '+anonymous.error.message);
+    }
+    const joined=await sb.rpc('join_program',{p_code:code});
+    if(joined.error)throw joined.error;
+    const result=joined.data;
+    if(!result||!result.role)throw new Error('Código não reconhecido ou retorno inválido.');
+    participantId=result.role==='mentor'?null:result.participant_id;
+    if(result.role==='mentee'&&!participantId)throw new Error('Código de participante sem vínculo válido.');
+    const displayName=result.role==='mentee'?(result.name||'Gessica Marques'):null;
+    const connection={participantId,role:result.role,displayName};
+    localStorage.setItem(KEY+'_connection',JSON.stringify(connection));
+    if(participantId){
+      await loadParticipantState(participantId,previousConnection);
+      setProfileName(displayName);
+    }else{
+      setProfileName('Selecione um mentorado');
+    }
+    $('inviteCode').value='';
+    $('connectBox').style.background='#e2e8dd';
+    $('connectBtn').textContent='Conectado';
+    if(result.role==='mentor')setStatus('Conectado como mentor · selecione um mentorado');
+    else if($('syncStatus').textContent.includes('pendente'))setStatus('Vínculo restabelecido. Há dados locais aguardando sincronização.');
+    else setStatus('Conectado como participante · sincronização ativa');
+    await refreshMentees();
+  }catch(e){
+    participantId=previousConnection&&previousConnection.participantId||null;
+    setStatus('Não foi possível conectar. Os dados locais foram preservados: '+(e.message||'erro'));
+    alert('Falha ao conectar. '+(e.message||''));
+  }finally{$('connectBtn').disabled=false}
+}
 const baselineQuestions=[
 ["meals","1. Quantas refeições você faz por dia e em quais horários?"],
 ["intervals","2. Quanto tempo costuma passar entre uma refeição e outra?"],
