@@ -19,7 +19,7 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 <div id="syncStatus" class="muted" style="margin-top:7px">Modo local neste aparelho. Conecte com o código para sincronizar com o mentor.</div>
 </div>
 <nav id="nav">
-<button class="active" data-tab="hoje">Hoje</button><button data-tab="alimentacao">Alimentação</button><button data-tab="treino">Treino & cardio</button><button data-tab="recuperacao">Recuperação</button><button data-tab="evolucao">Evolução</button><button data-tab="mentor">Mentor</button>
+<button class="active" data-tab="hoje">Hoje</button><button data-tab="alimentacao">Alimentação</button><button data-tab="treino">Treino & cardio</button><button data-tab="recuperacao">Recuperação</button><button data-tab="evolucao">Evolução</button><button id="mentorNavTab" data-tab="mentor">Mentor</button>
 </nav>
 <main>
 <section class="panel active" id="hoje">
@@ -354,6 +354,15 @@ function renderQuestionnaire(containerId,questions,values){
 function renderFoodQuestionnaires(){
  const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
  const isMentee=!!(connection&&connection.role==='mentee');
+ const isMentor=!!(connection&&connection.role==='mentor');
+ const mentorNav=$('mentorNavTab'),mentorPanel=$('mentor');
+ if(mentorNav)mentorNav.classList.toggle('hidden',!isMentor);
+ if(mentorPanel)mentorPanel.classList.toggle('hidden',!isMentor);
+ if(!isMentor&&mentorPanel&&mentorPanel.classList.contains('active')){
+  mentorPanel.classList.remove('active');
+  $('hoje')?.classList.add('active');
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab==='hoje'));
+ }
  const mentorTools=['mealEngineCard','baselineTargetsCard','customNutritionAdminCard'];
  mentorTools.forEach(id=>{const el=$(id);if(el)el.classList.toggle('hidden',isMentee)});
  const assessmentComplete=!!db.foodAssessmentSavedAt;
