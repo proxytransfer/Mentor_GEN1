@@ -52,7 +52,7 @@ A aplicação não impõe um teto de quantidade de mentorados. No Supabase Free,
 - A tabela usa RLS e restringe leitura/gravação aos membros vinculados ao participante (mentorada e mentor).
 - Se estiver offline ou sem sessão, a avaliação permanece no aparelho com indicação explícita de sincronização pendente. Ao reconectar, o aplicativo tenta enviar novamente. Nunca exibe confirmação de nuvem antes da leitura de confirmação do Supabase.
 
-Migration: `supabase/migrations/202612090001_assessment_durable_storage.sql`.
+Migration: `supabase/migrations/20261209155217_assessment_durable_storage.sql`.
 
 ## Limitações conhecidas
 - A migration precisa ser executada antes da sincronização remota.
