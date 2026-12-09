@@ -43,6 +43,17 @@ A aplicação não impõe um teto de quantidade de mentorados. No Supabase Free,
 - [ ] Testar dois participantes e duas sessões em aparelhos distintos.
 - [ ] Publicar o site estático.
 
+## Persistência obrigatória da avaliação inicial
+
+- Ao salvar, as respostas são gravadas imediatamente no armazenamento local como cópia de contingência.
+- Com o vínculo da mentorada ativo, o frontend grava a avaliação em `public.program_assessments`, tabela independente do documento geral, e lê o registro de volta para confirmar o conteúdo persistido.
+- A avaliação também é espelhada em `public.program_state.data` para manter compatibilidade com o histórico e o mecanismo atual do aplicativo.
+- O painel do mentor consulta a tabela independente da avaliação; portanto, a visualização não depende exclusivamente do espelhamento do JSON geral.
+- A tabela usa RLS e restringe leitura/gravação aos membros vinculados ao participante (mentorada e mentor).
+- Se estiver offline ou sem sessão, a avaliação permanece no aparelho com indicação explícita de sincronização pendente. Ao reconectar, o aplicativo tenta enviar novamente. Nunca exibe confirmação de nuvem antes da leitura de confirmação do Supabase.
+
+Migration: `supabase/migrations/202612090001_assessment_durable_storage.sql`.
+
 ## Limitações conhecidas
 - A migration precisa ser executada antes da sincronização remota.
 - O painel visual de gestão de mentorados ainda precisa ser conectado às RPCs.
