@@ -86,6 +86,42 @@ async function syncToCloud(){
   }catch(e){setStatus('Falha na sincronização: '+(e.message||'erro'));return false}
   finally{syncing=false}
 }
+async function syncFoodAssessmentToCloud(options={}){
+ if(!sb||!participantId)return false;
+ const answers=db.foodAssessment||{};
+ const savedAt=db.foodAssessmentSavedAt||new Date().toISOString();
+ try{
+  const {data:authData,error:authError}=await sb.auth.getSession();
+  if(authError)throw authError;
+  if(!authData.session)throw new Error('Sessão não disponível. Reconecte com o código de acesso.');
+  const {error:saveError}=await sb.from('program_assessments').upsert({
+   participant_id:participantId,assessment:answers,saved_at:savedAt,updated_at:new Date().toISOString()
+  },{onConflict:'participant_id'});
+  if(saveError)throw saveError;
+  const {data:confirmed,error:verifyError}=await sb.from('program_assessments')
+   .select('assessment,saved_at').eq('participant_id',participantId).single();
+  if(verifyError)throw verifyError;
+  if(JSON.stringify(confirmed.assessment)!==JSON.stringify(answers))
+   throw new Error('A confirmação retornou conteúdo diferente da avaliação enviada.');
+  db.foodAssessmentCloudSavedAt=confirmed.saved_at||savedAt;
+  localStorage.setItem(KEY,JSON.stringify(db));
+  setStatus('Avaliação confirmada no Supabase · '+new Date(db.foodAssessmentCloudSavedAt).toLocaleString('pt-BR'));
+  const {error:mirrorError}=await sb.from('program_state').upsert({
+   participant_id:participantId,data:db,updated_at:new Date().toISOString()
+  },{onConflict:'participant_id'});
+  if(mirrorError){
+   setStatus('Avaliação protegida no Supabase. Espelhamento do histórico geral pendente: '+mirrorError.message);
+  }
+  renderFoodQuestionnaires();
+  return true;
+ }catch(e){
+  db.foodAssessmentCloudSavedAt=null;
+  localStorage.setItem(KEY,JSON.stringify(db));
+  setStatus('Avaliação preservada neste aparelho; sincronização pendente: '+(e.message||'erro'));
+  if(!options.silent)renderFoodQuestionnaires();
+  return false;
+ }
+}
 function hasParticipantData(value){
   if(Array.isArray(value))return value.some(hasParticipantData);
   if(value&&typeof value==='object')return Object.values(value).some(hasParticipantData);
@@ -145,6 +181,15 @@ async function loadParticipantState(id,savedConnection){
     saveParticipantRecoverySnapshot(savedConnection&&savedConnection.participantId,localSnapshot,null);
   }
   db=nextState;
+  const assessmentRemote=await sb.from('program_assessments').select('assessment,saved_at').eq('participant_id',id).maybeSingle();
+  if(assessmentRemote.error)throw assessmentRemote.error;
+  const localAssessmentAt=db.foodAssessmentSavedAt?new Date(db.foodAssessmentSavedAt).getTime():0;
+  const remoteAssessmentAt=assessmentRemote.data&&assessmentRemote.data.saved_at?new Date(assessmentRemote.data.saved_at).getTime():0;
+  if(assessmentRemote.data&&remoteAssessmentAt>=localAssessmentAt){
+    db.foodAssessment=assessmentRemote.data.assessment||{};
+    db.foodAssessmentSavedAt=assessmentRemote.data.saved_at;
+    db.foodAssessmentCloudSavedAt=assessmentRemote.data.saved_at;
+  }
   if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();
   localStorage.setItem(KEY,JSON.stringify(db));
   render();
@@ -152,7 +197,10 @@ async function loadParticipantState(id,savedConnection){
     const synced=await syncToCloud();
     if(!synced)setStatus('Dados locais preservados; sincronização pendente. '+$('syncStatus').textContent);
   }
-  return nextState;
+  if(db.foodAssessmentSavedAt&&(!db.foodAssessmentCloudSavedAt||new Date(db.foodAssessmentSavedAt)>new Date(db.foodAssessmentCloudSavedAt))){
+    await syncFoodAssessmentToCloud({silent:true});
+  }
+  return db;
 }
 function setStatus(t){$('syncStatus').textContent=t}
 function setProfileName(name){const n=(name||'').trim()||'Acompanhamento';$('profileName').textContent=n;document.title=n+' | Nível 2';$('profileSubtitle').textContent='NÍVEL 2 · Acompanhamento individual';}
@@ -187,6 +235,7 @@ async function resumeConnection(){
     await loadParticipantState(participantId,saved);
     $('connectBtn').textContent='Conectado';
     setStatus('Conectado como participante · sincronização ativa');
+    if(db.foodAssessmentSavedAt)await syncFoodAssessmentToCloud({silent:true});
   }catch(e){
     participantId=null;$('connectBtn').textContent='Reconectar';
     setStatus('Sessão salva, mas a recuperação/sincronização falhou. Os dados locais foram preservados: '+(e.message||'erro'));
@@ -286,6 +335,7 @@ async function connectApp(){
     localStorage.setItem(KEY+'_connection',JSON.stringify(connection));
     if(participantId){
       await loadParticipantState(participantId,previousConnection);
+      if(db.foodAssessmentSavedAt)await syncFoodAssessmentToCloud({silent:true});
       setProfileName(displayName);
     }else{
       setProfileName('Selecione um mentorado');
@@ -374,18 +424,39 @@ function renderFoodQuestionnaires(){
  if(planView)planView.classList.toggle('hidden',!isMentee);
  if(!isMentee||!assessmentComplete)renderQuestionnaire('baselineQuestionnaire',[...baselineQuestions,...extraFoodQuestions],db.foodAssessment||{});
  renderQuestionnaire('dailyFoodQuestionnaire',dailyFoodQuestions,(db.dailyFoodCheckins||{})[day]||{});
- if($('assessmentStatus'))$('assessmentStatus').textContent=assessmentComplete?'Última avaliação salva em '+new Date(db.foodAssessmentSavedAt).toLocaleString('pt-BR'):'Avaliação inicial ainda não salva.';
+ if($('assessmentStatus'))$('assessmentStatus').textContent=assessmentComplete
+  ?'Última avaliação salva em '+new Date(db.foodAssessmentSavedAt).toLocaleString('pt-BR')+(db.foodAssessmentCloudSavedAt?' · Confirmada no Supabase':' · Aguardando sincronização')
+  :'Avaliação inicial ainda não salva.';
 }
 function collectQuestionnaire(containerId,questions){
  const root=$(containerId),out={};
  questions.forEach(([key])=>{const el=root.querySelector('[data-question="'+key+'"]');out[key]=el?el.value.trim():''});
  return out;
 }
-function saveFoodAssessment(){
- db.foodAssessment=collectQuestionnaire('baselineQuestionnaire',[...baselineQuestions,...extraFoodQuestions]);
+async function saveFoodAssessment(){
+ const button=$('baselineAssessmentCard')?.querySelector('button');
+ const answers=collectQuestionnaire('baselineQuestionnaire',[...baselineQuestions,...extraFoodQuestions]);
+ if(!Object.values(answers).some(value=>String(value||'').trim()))
+  return alert('Preencha pelo menos uma resposta antes de salvar a avaliação.');
+ db.foodAssessment=answers;
  db.foodAssessmentSavedAt=new Date().toISOString();
- persist();
- alert('Avaliação alimentar inicial salva. Use estes dados para conferir a linha de base em gramas antes de definir as metas.');
+ db.foodAssessmentCloudSavedAt=null;
+ clearTimeout(syncTimer);
+ localStorage.setItem(KEY,JSON.stringify(db));
+ render();
+ if(!sb||!participantId){
+  setStatus('Avaliação salva localmente; conecte o acompanhamento para enviá-la ao Supabase.');
+  renderFoodQuestionnaires();
+  alert('Avaliação preservada neste aparelho, mas ainda NÃO está no Supabase. Conecte com o código de acesso para concluir a sincronização.');
+  return;
+ }
+ if(button){button.disabled=true;button.textContent='Salvando no Supabase…'}
+ const synced=await syncFoodAssessmentToCloud();
+ if(button){button.disabled=false;button.textContent='Salvar avaliação inicial'}
+ renderFoodQuestionnaires();
+ alert(synced
+  ?'Avaliação salva e confirmada no Supabase. O mentor já pode consultá-la.'
+  :'Avaliação preservada neste aparelho, mas a sincronização falhou. Não feche nem limpe os dados do navegador. Reconecte para tentar novamente.');
 }
 async function saveDailyFoodCheckin(){
  db.dailyFoodCheckins=db.dailyFoodCheckins||{};
@@ -481,14 +552,23 @@ async function refreshMenteeActivity(){
  if(button){button.disabled=true;button.textContent='Atualizando…'}
  setStatus('Buscando os registros mais recentes da mentorada…');
  try{
-  const {data,error}=await sb.from('program_state').select('data,updated_at').eq('participant_id',participantId).maybeSingle();
+  const [{data,error},{data:assessmentData,error:assessmentError}]=await Promise.all([
+   sb.from('program_state').select('data,updated_at').eq('participant_id',participantId).maybeSingle(),
+   sb.from('program_assessments').select('assessment,saved_at').eq('participant_id',participantId).maybeSingle()
+  ]);
   if(error)throw error;
-  if(!data||!data.data)throw new Error('Não há dados sincronizados para este acompanhamento.');
-  db=data.data;
+  if(assessmentError)throw assessmentError;
+  if(!data||!data.data)db={days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};
+  else db=data.data;
+  if(assessmentData){
+   db.foodAssessment=assessmentData.assessment||{};
+   db.foodAssessmentSavedAt=assessmentData.saved_at;
+   db.foodAssessmentCloudSavedAt=assessmentData.saved_at;
+  }
   localStorage.setItem(KEY,JSON.stringify(db));
   if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();
   render();
-  const stamp=data.updated_at?new Date(data.updated_at).toLocaleString('pt-BR'):'agora';
+  const stamp=(assessmentData&&assessmentData.saved_at?new Date(assessmentData.saved_at):data&&data.updated_at?new Date(data.updated_at):new Date()).toLocaleString('pt-BR');
   setStatus('Registros atualizados · '+stamp);
  }catch(e){
   setStatus('Falha ao atualizar registros: '+(e.message||'erro'));
