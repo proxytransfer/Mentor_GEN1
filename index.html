@@ -351,17 +351,18 @@ function renderQuestionnaire(containerId,questions,values){
 function renderFoodQuestionnaires(){
  const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
  const isMentee=!!(connection&&connection.role==='mentee');
+ const assessmentComplete=!!db.foodAssessmentSavedAt;
  const baselineCard=$('baselineAssessmentCard');
  const planCard=$('mealEngineCard');
  const targetsCard=$('baselineTargetsCard');
  const recoveryCard=$('localRecoveryCard');
- if(baselineCard)baselineCard.classList.toggle('hidden',isMentee);
+ if(baselineCard)baselineCard.classList.toggle('hidden',isMentee&&assessmentComplete);
  if(planCard)planCard.classList.toggle('hidden',isMentee);
  if(targetsCard)targetsCard.classList.toggle('hidden',isMentee);
  if(recoveryCard)recoveryCard.classList.toggle('hidden',!isMentee);
- if(!isMentee)renderQuestionnaire('baselineQuestionnaire',[...baselineQuestions,...extraFoodQuestions],db.foodAssessment||{});
+ if(!isMentee||!assessmentComplete)renderQuestionnaire('baselineQuestionnaire',[...baselineQuestions,...extraFoodQuestions],db.foodAssessment||{});
  renderQuestionnaire('dailyFoodQuestionnaire',dailyFoodQuestions,(db.dailyFoodCheckins||{})[day]||{});
- if($('assessmentStatus'))$('assessmentStatus').textContent=db.foodAssessmentSavedAt?'Última avaliação salva em '+new Date(db.foodAssessmentSavedAt).toLocaleString('pt-BR'):'Avaliação inicial ainda não salva.';
+ if($('assessmentStatus'))$('assessmentStatus').textContent=assessmentComplete?'Última avaliação salva em '+new Date(db.foodAssessmentSavedAt).toLocaleString('pt-BR'):'Avaliação inicial ainda não salva.';
 }
 function collectQuestionnaire(containerId,questions){
  const root=$(containerId),out={};
