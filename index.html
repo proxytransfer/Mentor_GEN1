@@ -56,7 +56,7 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 <section class="panel" id="recuperacao">
 <div class="date">Recuperação</div><div class="card"><h2>Sono e disposição</h2><div class="grid"><div class="field"><label>Horas de sono</label><input id="sleepHours" type="number" min="0" max="24" step=".5"></div><div class="field"><label>Qualidade do sono</label><select id="sleepQuality"><option value="">Selecione</option><option>1 — Muito ruim</option><option>2 — Ruim</option><option>3 — Regular</option><option>4 — Boa</option><option>5 — Muito boa</option></select></div><div class="field"><label>Energia hoje</label><select id="energy"><option value="">Selecione</option><option>1 — Muito baixa</option><option>2 — Baixa</option><option>3 — Média</option><option>4 — Boa</option><option>5 — Muito boa</option></select></div><div class="field"><label>Descanso / recuperação</label><select id="recovery"><option>Boa</option><option>Regular</option><option>Baixa</option></select></div></div><button class="btn" onclick="saveRecovery()">Salvar recuperação</button></div></section>
 <section class="panel" id="evolucao"><div class="date">Evolução</div><div class="card"><h2>Indicadores registrados</h2><div id="evolutionStats"></div></div><div class="card"><h2>Histórico de peso</h2><div id="weightHistory"></div></div><div class="card"><h2>Histórico diário</h2><div id="dayHistory"></div></div></section>
-<section class="panel" id="mentor"><div class="date">Painel do mentor</div><p class="muted">Visão resumida para acompanhamento e conversa semanal.</p><div class="card"><h2>Resumo do período</h2><div id="mentorSummary"></div></div><div class="card" id="menteeActivityCard"><h2>Respostas do protocolo e registros diários</h2><p class="muted">Respostas do check-in alimentar diário, refeições, treino, cardio e recuperação. A avaliação alimentar inicial aparece separadamente, quando existir.</p><div class="actions"><button class="btn secondary" onclick="refreshMenteeActivity()">Atualizar registros</button></div><div id="menteeActivity"></div></div><div class="card" id="menteeManager"><h2>Meus mentorados</h2><p class="muted">Crie acompanhamentos individuais. Cada pessoa recebe um código próprio.</p><div class="field"><label>Nome do novo mentorado</label><input id="newMenteeName" placeholder="Nome completo"></div><button class="btn" onclick="createMentee()">Criar mentorado</button><div id="newMenteeCode" class="hint hidden" style="margin-top:10px"></div><div id="menteeList" style="margin-top:12px"></div></div><div class="card"><h2>Observações do mentor</h2><div class="field"><label>Comentário / orientação</label><textarea id="mentorNote" placeholder="Registre uma orientação para a próxima semana..."></textarea></div><button class="btn" onclick="saveMentorNote()">Salvar comentário</button><div id="mentorNotes"></div></div><div class="card"><h2>Transferir acompanhamento</h2><p class="muted">Exporte uma cópia de segurança. Com a sincronização ativa, mentor e participante compartilham os mesmos registros.</p><div class="actions"><button class="btn secondary" onclick="exportData()">Exportar dados</button><label class="btn secondary" for="importFile">Importar dados</label><input class="hidden" id="importFile" type="file" accept="application/json" onchange="importData(event)"></div></div></section>
+<section class="panel" id="mentor"><div class="date">Painel do mentor</div><p class="muted">Visão resumida para acompanhamento e conversa semanal.</p><div class="card"><h2>Resumo do período</h2><div id="mentorSummary"></div></div><div class="card" id="menteeActivityCard"><h2>Respostas do protocolo e registros diários</h2><p class="muted">Respostas do check-in alimentar diário, refeições, treino, cardio e recuperação. A avaliação alimentar inicial aparece separadamente, quando existir.</p><div class="actions"><button class="btn secondary" onclick="refreshMenteeActivity()">Atualizar registros</button></div><div id="menteeActivity"></div></div><div class="card" id="menteeManager"><h2>Meus mentorados</h2><p class="muted">Crie acompanhamentos individuais. Cada pessoa recebe um código próprio.</p><div class="field"><label>Nome do novo mentorado</label><input id="newMenteeName" placeholder="Nome completo"></div><button class="btn" onclick="createMentee()">Criar mentorado</button><div id="newMenteeCode" class="hint hidden" style="margin-top:10px"></div><div id="menteeList" style="margin-top:12px"></div></div><div class="card"><h2>Observações do mentor</h2><div class="field"><label>Comentário / orientação</label><textarea id="mentorNote" placeholder="Registre uma orientação para a próxima semana..."></textarea></div><button class="btn" onclick="saveMentorNote()">Salvar comentário</button><div id="mentorNotes"></div></div><div class="card"><h2>Transferir acompanhamento</h2><p class="muted">Exporte uma cópia de segurança. Com a sincronização ativa, mentor e participante compartilham os mesmos registros.</p><div class="actions"><button class="btn secondary" onclick="exportData()">Exportar dados</button><button class="btn secondary" onclick="exportRecoveryBundle()">Backup completo do aparelho</button><label class="btn secondary" for="importFile">Importar dados</label><input class="hidden" id="importFile" type="file" accept="application/json" onchange="importData(event)"></div></div></section>
 </main><footer>GESSICA MARQUES · NÍVEL 2 · A próxima etapa da sua evolução</footer></div>
 <script>
 const KEY='gessica_nivel2_v1';
@@ -508,6 +508,28 @@ function renderMenteeActivity(){
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gessica-nivel2-dados.json';a.click();URL.revokeObjectURL(a.href)}
+function exportRecoveryBundle(){
+ const entries={};
+ for(let i=0;i<localStorage.length;i++){
+  const key=localStorage.key(i);
+  if(!key||(key!==KEY&&!key.startsWith(KEY+'_')))continue;
+  const raw=localStorage.getItem(key);
+  try{entries[key]=JSON.parse(raw)}catch{entries[key]=raw}
+ }
+ const bundle={
+  format:'mentor-gen1-local-recovery',
+  version:1,
+  exportedAt:new Date().toISOString(),
+  activeParticipantId:participantId,
+  connection:(()=>{try{return JSON.parse(localStorage.getItem(KEY+'_connection')||'null')}catch{return null}})(),
+  currentState:db,
+  localStorageEntries:entries
+ };
+ const blob=new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='mentor-gen1-recovery-'+(participantId||'local')+'.json';a.click();
+ URL.revokeObjectURL(url);
+}
 function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.days||!x.foods)throw 0;db=x;persist();alert('Dados importados.')}catch{alert('Arquivo inválido.')}};r.readAsText(file)}
 
 /* Mentor_GEN1 · meal adaptation engine v1 */
