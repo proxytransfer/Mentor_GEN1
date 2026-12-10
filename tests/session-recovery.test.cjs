@@ -170,3 +170,10 @@ test('three-way sync applies only local deltas and retains unrelated remote scal
   assert.equal(merged.remoteOnly, true);
   assert.equal(merged.localOnly, true);
 });
+
+
+test('assessment writes retry the newest snapshot when responses change mid-request', () => {
+  const assessmentSync = extractFunction('syncFoodAssessmentToCloud');
+  assert.match(assessmentSync, /A avaliação mudou durante o envio/);
+  assert.match(assessmentSync, /setTimeout\(\(\)=>syncFoodAssessmentToCloud\(options\),0\)/);
+});
