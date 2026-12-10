@@ -99,7 +99,7 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 <div class="card" id="customNutritionAdminCard"><h2>Cadastro de alimentos personalizados</h2><p class="muted">Ferramenta do mentor para incluir alimentos e valores nutricionais identificados por fonte.</p><details><summary>Cadastrar alimento personalizado</summary><p class="muted">Use os valores do rótulo ou de uma fonte identificada. Informe os nutrientes por 100 g de parte comestível.</p>
 <div class="grid"><div class="field"><label>Nome</label><input id="customFoodName"></div><div class="field"><label>Grupo</label><select id="customFoodGroup"><option value="animal_protein">Proteína animal</option><option value="animal_fat">Gordura animal</option><option value="fruit">Fruta</option><option value="other">Outro</option></select></div><div class="field"><label>Energia (kcal/100 g)</label><input id="customFoodKcal" type="number" min="0" step=".1"></div><div class="field"><label>Proteína (g/100 g)</label><input id="customFoodProtein" type="number" min="0" step=".1"></div><div class="field"><label>Carboidratos (g/100 g)</label><input id="customFoodCarbs" type="number" min="0" step=".1"></div><div class="field"><label>Gorduras (g/100 g)</label><input id="customFoodFat" type="number" min="0" step=".1"></div><div class="field"><label>Fibras (g/100 g)</label><input id="customFoodFiber" type="number" min="0" step=".1"></div></div>
 <div class="field"><label>Fonte / marca / observação</label><input id="customFoodSource" placeholder="Ex.: rótulo da marca, data da consulta"></div><button class="btn secondary" onclick="saveCustomNutritionFood()">Salvar alimento personalizado</button></details></div>
-<div class="card" id="gymProfileCard"><h2>Estrutura da academia desta pessoa</h2><p class="muted">Configure os equipamentos realmente disponíveis para que o acompanhamento e a seleção de exercícios respeitem a academia individual. Esta configuração pertence ao perfil selecionado.</p><div class="field"><label>Academia / local de treino</label><input id="gymProfileName" placeholder="Nome da academia ou treino em casa"></div><div class="checks" id="gymEquipmentOptions"><label class="check"><input type="checkbox" value="halteres">Halteres</label><label class="check"><input type="checkbox" value="barras">Barras e anilhas</label><label class="check"><input type="checkbox" value="maquinas">Máquinas</label><label class="check"><input type="checkbox" value="cabos">Polias e cabos</label><label class="check"><input type="checkbox" value="smith">Smith</label><label class="check"><input type="checkbox" value="elásticos">Elásticos</label><label class="check"><input type="checkbox" value="peso_corporal">Peso corporal</label><label class="check"><input type="checkbox" value="cardio">Equipamentos de cardio</label></div><div class="actions"><button class="btn secondary" onclick="saveGymProfile()">Salvar estrutura desta academia</button></div><div id="gymProfileStatus" class="muted"></div></div><div class="card"><h2>Resumo do período</h2><div id="mentorSummary"></div></div><div class="card" id="menteeActivityCard"><h2>Respostas do protocolo e registros diários</h2><p class="muted">Respostas do check-in alimentar diário, refeições, treino, cardio e recuperação. A avaliação alimentar inicial aparece separadamente, quando existir.</p><div class="actions"><button class="btn secondary" onclick="refreshMenteeActivity()">Atualizar registros</button></div><div id="menteeActivity"></div></div><div class="card" id="menteeManager"><h2>Meus mentorados</h2><p class="muted">Crie acompanhamentos individuais. Cada pessoa recebe um código próprio.</p><div class="field"><label>Nome do novo mentorado</label><input id="newMenteeName" placeholder="Nome completo"></div><button class="btn" onclick="createMentee()">Criar mentorado</button><div id="newMenteeCode" class="hint hidden" style="margin-top:10px"></div><div id="menteeList" style="margin-top:12px"></div></div><div class="card"><h2>Observações do mentor</h2><div class="field"><label>Comentário / orientação</label><textarea id="mentorNote" placeholder="Registre uma orientação para a próxima semana..."></textarea></div><button class="btn" onclick="saveMentorNote()">Salvar comentário</button><div id="mentorNotes"></div></div><div class="card"><h2>Transferir acompanhamento</h2><p class="muted">Exporte uma cópia de segurança. Com a sincronização ativa, mentor e participante compartilham os mesmos registros.</p><div class="actions"><button class="btn secondary" onclick="exportData()">Exportar dados</button><button class="btn secondary" onclick="exportRecoveryBundle()">Backup completo do aparelho</button><label class="btn secondary" for="importFile">Importar dados</label><input class="hidden" id="importFile" type="file" accept="application/json" onchange="importData(event)"></div></div></section>
+<div class="card" id="evolutionScheduleCard"><h2>Metas programadas por dia</h2><p class="muted">Configure o que será acompanhado em cada dia. Alimentação fica programada nos sete dias; treino, cardio e mobilidade só entram nos dias definidos para esta pessoa. Dias sem atividade programada não são considerados falha.</p><div id="evolutionScheduleEditor"></div><div class="actions"><button class="btn secondary" onclick="saveEvolutionSchedule()">Salvar programação semanal</button></div></div><div class="card" id="gymProfileCard"><h2>Estrutura da academia desta pessoa</h2><p class="muted">Configure os equipamentos realmente disponíveis para que o acompanhamento e a seleção de exercícios respeitem a academia individual. Esta configuração pertence ao perfil selecionado.</p><div class="field"><label>Academia / local de treino</label><input id="gymProfileName" placeholder="Nome da academia ou treino em casa"></div><div class="checks" id="gymEquipmentOptions"><label class="check"><input type="checkbox" value="halteres">Halteres</label><label class="check"><input type="checkbox" value="barras">Barras e anilhas</label><label class="check"><input type="checkbox" value="maquinas">Máquinas</label><label class="check"><input type="checkbox" value="cabos">Polias e cabos</label><label class="check"><input type="checkbox" value="smith">Smith</label><label class="check"><input type="checkbox" value="elásticos">Elásticos</label><label class="check"><input type="checkbox" value="peso_corporal">Peso corporal</label><label class="check"><input type="checkbox" value="cardio">Equipamentos de cardio</label></div><div class="actions"><button class="btn secondary" onclick="saveGymProfile()">Salvar estrutura desta academia</button></div><div id="gymProfileStatus" class="muted"></div></div><div class="card"><h2>Resumo do período</h2><div id="mentorSummary"></div></div><div class="card" id="menteeActivityCard"><h2>Respostas do protocolo e registros diários</h2><p class="muted">Respostas do check-in alimentar diário, refeições, treino, cardio e recuperação. A avaliação alimentar inicial aparece separadamente, quando existir.</p><div class="actions"><button class="btn secondary" onclick="refreshMenteeActivity()">Atualizar registros</button></div><div id="menteeActivity"></div></div><div class="card" id="menteeManager"><h2>Meus mentorados</h2><p class="muted">Crie acompanhamentos individuais. Cada pessoa recebe um código próprio.</p><div class="field"><label>Nome do novo mentorado</label><input id="newMenteeName" placeholder="Nome completo"></div><button class="btn" onclick="createMentee()">Criar mentorado</button><div id="newMenteeCode" class="hint hidden" style="margin-top:10px"></div><div id="menteeList" style="margin-top:12px"></div></div><div class="card"><h2>Observações do mentor</h2><div class="field"><label>Comentário / orientação</label><textarea id="mentorNote" placeholder="Registre uma orientação para a próxima semana..."></textarea></div><button class="btn" onclick="saveMentorNote()">Salvar comentário</button><div id="mentorNotes"></div></div><div class="card"><h2>Transferir acompanhamento</h2><p class="muted">Exporte uma cópia de segurança. Com a sincronização ativa, mentor e participante compartilham os mesmos registros.</p><div class="actions"><button class="btn secondary" onclick="exportData()">Exportar dados</button><button class="btn secondary" onclick="exportRecoveryBundle()">Backup completo do aparelho</button><label class="btn secondary" for="importFile">Importar dados</label><input class="hidden" id="importFile" type="file" accept="application/json" onchange="importData(event)"></div></div></section>
 </main><footer>GESSICA MARQUES · NÍVEL 2 · A próxima etapa da sua evolução</footer></div>
 <script>
 const KEY='gessica_nivel2_v1';
@@ -527,6 +527,36 @@ async function saveDailyFoodCheckin(){
 function dayData(){return db.days[today()]||{}}
 function num(id){return Number($(id).value)||0}
 
+
+const EVO_GOALS=[['nutrition','Alimentação'],['training','Musculação'],['cardio','Cardio'],['mobility','Mobilidade'],['habits','Hábitos']];
+const EVO_DAYS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+function evoDefaultSchedule(){
+ const schedule={};EVO_DAYS.forEach((d,i)=>{schedule[i]=['nutrition']});return schedule;
+}
+function evoSchedule(){return db.evolutionSchedule||evoDefaultSchedule()}
+function renderEvolutionSchedule(){
+ const root=$('evolutionScheduleEditor');if(!root)return;
+ const schedule=evoSchedule();
+ root.innerHTML=EVO_DAYS.map((day,i)=>'<div class="evo-food-day"><b>'+day+'</b><div class="checks" style="margin-top:7px">'+EVO_GOALS.map(g=>'<label class="check"><input type="checkbox" data-evo-day="'+i+'" value="'+g[0]+'" '+((schedule[i]||[]).includes(g[0])?'checked':'')+'> '+g[1]+'</label>').join('')+'</div></div>').join('');
+ const card=$('evolutionScheduleCard');if(card){const c=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');card.classList.toggle('hidden',!c||c.role!=='mentor')}
+}
+function saveEvolutionSchedule(){
+ const schedule={};EVO_DAYS.forEach((d,i)=>{schedule[i]=[...$('evolutionScheduleEditor').querySelectorAll('input[data-evo-day="'+i+'"]:checked')].map(x=>x.value)});
+ db.evolutionSchedule=schedule;persist();renderEvolutionSchedule();alert('Programação semanal salva para este perfil.');
+}
+function evoPlannedGoals(date){
+ const day=new Date(date+'T12:00:00').getDay(),schedule=evoSchedule();
+ return schedule[day]||[];
+}
+function evoGoalDone(date,key){
+ if(key==='nutrition')return evoDailyFoodComplete(date);
+ if(key==='training')return !!(db.workouts&&db.workouts[date]&&db.workouts[date].length);
+ if(key==='cardio')return !!(db.cardios&&db.cardios[date]&&db.cardios[date].length);
+ if(key==='mobility')return !!(db.mobility&&db.mobility[date]&&evoNum(db.mobility[date].minutes)>0);
+ if(key==='habits'){const d=db.days&&db.days[date]||{};return !!(d.water||d.vegetables)}
+ return false;
+}
+
 function evoDateOffset(days){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-days);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function evoNum(v){const n=Number(v);return Number.isFinite(n)?n:0}
 function evoEsc(v){return esc(String(v==null?'':v))}
@@ -536,35 +566,27 @@ function evoWeekFoodData(){
 }
 function evoDailyFoodComplete(date){return !!(db.foods&&Array.isArray(db.foods[date])&&db.foods[date].length)}
 function evoDayCompleted(date){
- const configured=db.evolutionGoals||{nutrition:true,training:false,cardio:false,mobility:false,habits:false};
- const checks=[];
- if(configured.nutrition)checks.push(evoDailyFoodComplete(date));
- if(configured.training)checks.push(!!(db.workouts&&db.workouts[date]&&db.workouts[date].length));
- if(configured.cardio)checks.push(!!(db.cardios&&db.cardios[date]&&db.cardios[date].length));
- if(configured.mobility)checks.push(!!(db.mobility&&db.mobility[date]&&evoNum(db.mobility[date].minutes)>0));
- if(configured.habits){const d=db.days&&db.days[date]||{};checks.push(!!(d.water||d.vegetables))}
- return checks.length>0&&checks.every(Boolean);
+ const goals=evoPlannedGoals(date);return goals.length>0&&goals.every(key=>evoGoalDone(date,key));
 }
 function evoStarsForDay(date){
- const configured=db.evolutionGoals||{nutrition:true,training:false,cardio:false,mobility:false,habits:false};
- let n=0;if(configured.nutrition&&evoDailyFoodComplete(date))n++;
- if(configured.training&&db.workouts&&db.workouts[date]&&db.workouts[date].length)n++;
- if(configured.cardio&&db.cardios&&db.cardios[date]&&db.cardios[date].length)n++;
- if(configured.mobility&&db.mobility&&db.mobility[date]&&evoNum(db.mobility[date].minutes)>0)n++;
- if(configured.habits){const d=db.days&&db.days[date]||{};if(d.water||d.vegetables)n++}
- return Math.min(5,n);
+ const goals=evoPlannedGoals(date);return Math.min(5,goals.filter(key=>evoGoalDone(date,key)).length);
 }
 function evoEnsureAwards(){
  db.achievementAwards=db.achievementAwards||[];
  const awards=db.achievementAwards,now=today();
- const weekDates=[];for(let i=6;i>=0;i--)weekDates.push(evoDateOffset(i));
- const weekDone=weekDates.filter(evoDayCompleted).length;
+ const nowDate=new Date(now+'T12:00:00'),dayOfWeek=nowDate.getDay();
+ const monday=new Date(nowDate);monday.setDate(monday.getDate()-(dayOfWeek===0?6:dayOfWeek-1));
+ const mondayKey=[monday.getFullYear(),String(monday.getMonth()+1).padStart(2,'0'),String(monday.getDate()).padStart(2,'0')].join('-');
+ const weekDates=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(d.getDate()+i);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')});
+ const weekDone=weekDates.filter(d=>d<=now&&evoDayCompleted(d)).length;
+ const weekFinished=dayOfWeek===0;
+ const weekKey=mondayKey;
  const monthPrefix=now.slice(0,7),monthDays=Object.keys(db.foods||{}).filter(d=>d.slice(0,7)===monthPrefix&&evoDayCompleted(d)).length;
- if(weekDone>=5&&!awards.some(x=>x.type==='weekly'&&x.period===now.slice(0,7)+'-W'+weekDates[0])){
-  awards.push({type:'weekly',period:now.slice(0,7)+'-W'+weekDates[0],date:now,criterion:'5 de 7 dias com metas concluídas'});
+ if(weekFinished&&weekDone>=5&&!awards.some(x=>x.type==='weekly'&&x.period===weekKey)){
+  awards.push({type:'weekly',period:weekKey,date:now,criterion:'5 de 7 dias com metas programadas concluídas'});
  }
  if(monthDays>=20&&!awards.some(x=>x.type==='monthly'&&x.period===monthPrefix)){
-  awards.push({type:'monthly',period:monthPrefix,date:now,criterion:'20 dias com metas concluídas'});
+  awards.push({type:'monthly',period:monthPrefix,date:now,criterion:'20 dias com metas programadas concluídas'});
  }
  if(awards.length!==Number(db._achievementAwardCount||0)){
   db._achievementAwardCount=awards.length;localStorage.setItem(KEY,JSON.stringify(db));
@@ -658,7 +680,7 @@ function renderMyEvolution(){
   }).join('')+'</div>';
  }).join(''):'<div class="muted">Registre as refeições na aba Alimentação para visualizar as porções e os macronutrientes.</div>');
  $('evoAwardHistory').innerHTML=awards.length?'<h3 style="font:18px Georgia,serif;margin:14px 0 5px">Histórico de conquistas</h3>'+awards.slice().reverse().map(x=>'<div class="entry"><b>'+(x.type==='weekly'?'🏅 Medalha semanal':'🏆 Troféu mensal')+'</b><div class="muted">'+fmt(x.date)+' · '+evoEsc(x.criterion)+'</div></div>').join(''):'<p class="muted">Suas conquistas aparecerão aqui quando os critérios forem alcançados.</p>';
- renderGymProfile();
+ renderGymProfile();renderEvolutionSchedule();
 }
 
 function init(){ $('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(''+b.dataset.tab).classList.add('active');render()});const d=dayData();['water','strength','cardio','vegetables','waterCups','weight','dayNotes'].forEach(k=>{if($(k))$(k).type==='checkbox'?$(k).checked=!!d[k]:$(k).value=d[k]??''});const r=db.recovery[today()]||{};['sleepHours','sleepQuality','energy','recovery'].forEach(k=>$(k).value=r[k]??'');$('baseSugar').value=db.baseline.sugar??'';$('baseRefined').value=db.baseline.refined??'';render()}
