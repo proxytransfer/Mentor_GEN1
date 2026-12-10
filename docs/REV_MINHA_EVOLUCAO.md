@@ -6,7 +6,7 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 ## O que foi adicionado
 - Aba **Minha Evolução**, mantendo a aba anterior como **Histórico**.
 - Resumo diário com estrelas, estrelas da semana, medalhas, troféus e sequência.
-- Nutrição com distribuição visual de proteínas, carboidratos e gorduras; macros por porção quando informados; totais de sete dias; e exibição do planejamento alimentar de sete dias quando aprovado.
+- Nutrição com distribuição visual de proteínas, carboidratos e gorduras; prato de cada refeição dividido visualmente pelos alimentos; cada alimento pode ser expandido para consultar os macros da porção; totais de sete dias; e exibição do planejamento alimentar de sete dias quando aprovado.
 - Caminhada com circuito sinuoso, distância e duração agregadas dos registros de caminhada/esteira, meta em quilômetros e calorias informadas manualmente.
 - Mobilidade com personagem ilustrativa, tempo realizado, meta e indicador circular limitado a 100%.
 - Musculação com representação corporal frontal/posterior e destaque aproximado das regiões identificadas nos grupos/exercícios registrados.
@@ -19,7 +19,7 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 - Cada meta programada e concluída gera uma estrela, até cinco por dia.
 - Medalha semanal: pelo menos cinco dos sete dias com todas as metas programadas concluídas; a semana é fechada no domingo.
 - Troféu mensal: pelo menos vinte dias do mês com metas programadas concluídas.
-- Conquistas são gravadas em `achievementAwards` no estado do perfil e não são removidas automaticamente.
+- Conquistas são gravadas em `achievementAwards` no estado do perfil e não são removidas automaticamente. A aba apresenta progresso atual até a próxima medalha e o próximo troféu, além de data, critério e histórico das conquistas já recebidas.
 - A porcentagem de mobilidade representa somente tempo realizado / tempo planejado.
 - Calorias não são estimadas. Só aparecem quando informadas.
 - O cadastro manual de uma nova porção exige pelo menos dois valores explícitos entre proteínas, carboidratos e gorduras. Porções da base nutricional exibem os três valores disponíveis.
@@ -51,6 +51,6 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 - Teste SQL com papel `authenticated` e vínculo de mentorado existente executou a RPC com sucesso dentro de transação revertida (`ROLLBACK`), sem gravar dados de teste no perfil.
 - Teste SQL de duas gravações sucessivas confirmou preservação de chaves em dias diferentes e união correta de arrays, também com `ROLLBACK`.
 - Verificação de privilégios: `authenticated` pode executar a RPC; `anon` não pode; RLS existente de `program_state` permanece habilitada.
-- JavaScript inline passou na verificação sintática; IDs HTML sem duplicação e handlers inline sem referências ausentes.
+- JavaScript inline passou na verificação sintática; IDs HTML sem duplicação e handlers inline sem referências ausentes. Os testes locais de lógica cobriram mesclagem de arrays, idempotência de reconexão, RPC atômica, leitura de confirmação, checkpoints, critérios de conquistas e porções nutricionais.
 - Testes de regressão foram adicionados a `tests/session-recovery.test.cjs` e `supabase/tests/atomic_program_state_sync.sql`.
 - **Teste real reservado ao usuário:** fluxo visual em celular, troca de dados entre sessões independentes e publicação do frontend. O commit na `main` não comprova publicação do site.
