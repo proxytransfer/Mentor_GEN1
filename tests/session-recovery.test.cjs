@@ -67,3 +67,35 @@ test('join_program rejects cross-role session reuse and returns participant disp
   assert.match(migration, /user_id\s*=\s*auth\.uid\(\)\s+and role\s*=\s*'mentee'/i);
   assert.match(migration, /'name',\s*v_display_name/i);
 });
+
+
+test('participant sync uses atomic RPC and verifies the persisted state', () => {
+  const sync = extractFunction('syncToCloud');
+  assert.match(sync, /rpc\('sync_program_state'/);
+  assert.match(sync, /select\('data,updated_at'\)/);
+  assert.match(sync, /stableJsonStringify/);
+  assert.doesNotMatch(sync, /from\('program_state'\)\.upsert/);
+});
+
+test('automatic refresh merges remote updates instead of replacing local state', () => {
+  const refresh = extractFunction('refreshRemoteParticipantState');
+  assert.match(refresh, /mergeParticipantState\(remoteData,db\)/);
+  assert.match(refresh, /syncToCloud\(\)/);
+  assert.match(html, /setInterval\(\(\)=>\{if\(!document\.hidden\).*refreshRemoteParticipantState/s);
+});
+
+test('nutrition portions expose individual macros and plate interaction', () => {
+  assert.match(html, /class="evo-food-detail"/);
+  assert.match(html, /Proteínas/);
+  assert.match(html, /Carboidratos/);
+  assert.match(html, /Gorduras/);
+  const addFood = extractFunction('addFoodWithEngine');
+  assert.match(addFood, /provided\.length<2/);
+});
+
+test('weekly awards only close on Sunday and use five completed planned days', () => {
+  const awards = extractFunction('evoEnsureAwards');
+  assert.match(awards, /dayOfWeek===0/);
+  assert.match(awards, /weekDone>=5/);
+  assert.match(awards, /monthDays>=20/);
+});
