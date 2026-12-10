@@ -674,16 +674,16 @@ function evoSchedule(){return db.evolutionSchedule||evoDefaultSchedule()}
 function renderEvolutionSchedule(){
  const root=$('evolutionScheduleEditor');if(!root)return;
  const schedule=evoSchedule();
- root.innerHTML=EVO_DAYS.map((day,i)=>'<div class="evo-food-day"><b>'+day+'</b><div class="checks" style="margin-top:7px">'+EVO_GOALS.map(g=>'<label class="check"><input type="checkbox" data-evo-day="'+i+'" value="'+g[0]+'" '+((schedule[i]||[]).includes(g[0])?'checked':'')+'> '+g[1]+'</label>').join('')+'</div></div>').join('');
+ root.innerHTML=EVO_DAYS.map((day,i)=>'<div class="evo-food-day"><b>'+day+'</b><div class="checks" style="margin-top:7px">'+EVO_GOALS.map(g=>'<label class="check"><input type="checkbox" data-evo-day="'+i+'" value="'+g[0]+'" '+(g[0]==='nutrition'||(schedule[i]||[]).includes(g[0])?'checked':'')+' '+(g[0]==='nutrition'?'disabled':'')+'> '+g[1]+(g[0]==='nutrition'?' · todos os dias':'')+'</label>').join('')+'</div></div>').join('');
  const card=$('evolutionScheduleCard');if(card){const c=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');card.classList.toggle('hidden',!c||c.role!=='mentor')}
 }
 function saveEvolutionSchedule(){
- const schedule={};EVO_DAYS.forEach((d,i)=>{schedule[i]=[...$('evolutionScheduleEditor').querySelectorAll('input[data-evo-day="'+i+'"]:checked')].map(x=>x.value)});
+ const schedule={};EVO_DAYS.forEach((d,i)=>{schedule[i]=['nutrition',...[...$('evolutionScheduleEditor').querySelectorAll('input[data-evo-day="'+i+'"]:checked')].map(x=>x.value).filter(x=>x!=='nutrition')]});
  db.evolutionSchedule=schedule;persist();renderEvolutionSchedule();alert('Programação semanal salva para este perfil.');
 }
 function evoPlannedGoals(date){
  const day=new Date(date+'T12:00:00').getDay(),schedule=evoSchedule();
- return schedule[day]||[];
+ return [...new Set(['nutrition',...(schedule[day]||[])])];
 }
 function evoGoalDone(date,key){
  if(key==='nutrition')return evoDailyFoodComplete(date);
