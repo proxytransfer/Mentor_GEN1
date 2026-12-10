@@ -208,7 +208,7 @@ async function syncToCloud(){
 }
 async function syncFoodAssessmentToCloud(options={}){
  if(!sb||!participantId)return false;
- const answers=db.foodAssessment||{};
+ const answers=JSON.parse(JSON.stringify(db.foodAssessment||{}));
  const savedAt=db.foodAssessmentSavedAt||new Date().toISOString();
  try{
   const {data:authData,error:authError}=await sb.auth.getSession();
@@ -223,6 +223,11 @@ async function syncFoodAssessmentToCloud(options={}){
   if(verifyError)throw verifyError;
   if(stableJsonStringify(confirmed.assessment)!==stableJsonStringify(answers))
    throw new Error('A confirmação retornou conteúdo diferente da avaliação enviada.');
+  if(stableJsonStringify(db.foodAssessment||{})!==stableJsonStringify(answers)||db.foodAssessmentSavedAt!==savedAt){
+   setStatus('A avaliação mudou durante o envio; a versão mais recente será sincronizada em seguida.');
+   setTimeout(()=>syncFoodAssessmentToCloud(options),0);
+   return false;
+  }
   db.foodAssessmentCloudSavedAt=confirmed.saved_at||savedAt;
   localStorage.setItem(KEY,JSON.stringify(db));
   setStatus('Avaliação confirmada no Supabase · '+new Date(db.foodAssessmentCloudSavedAt).toLocaleString('pt-BR'));
