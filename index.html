@@ -331,6 +331,7 @@ async function loadParticipantState(id,savedConnection){
   }
   db=nextState;
   if(sameParticipant&&stableJsonStringify(nextState)!==stableJsonStringify(remoteData))localRevision++;
+  if(!localPending)markStateSynced(id,db);
   const assessmentRemote=await sb.from('program_assessments').select('assessment,saved_at').eq('participant_id',id).maybeSingle();
   if(assessmentRemote.error)throw assessmentRemote.error;
   const localAssessmentAt=db.foodAssessmentSavedAt?new Date(db.foodAssessmentSavedAt).getTime():0;
