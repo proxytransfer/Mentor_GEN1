@@ -71,15 +71,18 @@ test('join_program rejects cross-role session reuse and returns participant disp
 
 test('participant sync uses atomic RPC and verifies the persisted state', () => {
   const sync = extractFunction('syncToCloud');
-  assert.match(sync, /rpc\('sync_program_state'/);
+  assert.match(sync, /rpc\('sync_program_state_delta'/);
   assert.match(sync, /select\('data,updated_at'\)/);
   assert.match(sync, /stableJsonStringify/);
+  assert.match(sync, /p_base_data:baseSnapshot/);
+  assert.match(sync, /mergeParticipantDelta/);
   assert.doesNotMatch(sync, /from\('program_state'\)\.upsert/);
 });
 
 test('automatic refresh merges remote updates instead of replacing local state', () => {
   const refresh = extractFunction('refreshRemoteParticipantState');
-  assert.match(refresh, /mergeParticipantState\(remoteData,db\)/);
+  assert.match(refresh, /hasUnsyncedLocalState\(activeParticipant,db\)/);
+  assert.match(refresh, /const synced=await syncToCloud\(\)/);
   assert.match(refresh, /syncToCloud\(\)/);
   assert.match(html, /setInterval\(\(\)=>\{if\(!document\.hidden\).*refreshRemoteParticipantState/s);
 });
@@ -107,6 +110,8 @@ test('sync checkpoints distinguish pending local edits from stale cached copies'
   const refresh = extractFunction('refreshRemoteParticipantState');
   assert.match(checkpoint, /checkpoint\.participantId!==id/);
   assert.match(checkpoint, /stateFingerprint\(value\)/);
+  assert.match(marker, /baseData:value/);
+  assert.match(html, /function getSyncBase\(id\)/);
   assert.match(marker, /fingerprint:stateFingerprint\(value\)/);
   assert.match(refresh, /localPending\?mergeParticipantState\(remoteData,db\):remoteData/);
 });
@@ -115,6 +120,7 @@ test('initial state load uses remote state when the local checkpoint is current'
   const load = extractFunction('loadParticipantState');
   assert.match(load, /hasUnsyncedLocalState\(id,localSnapshot\)/);
   assert.match(load, /if\(localPending\)/);
+  assert.match(load, /nextState=localSnapshot/);
   assert.match(load, /markStateSynced\(id,db\)/);
 });
 
@@ -129,4 +135,38 @@ test('rest days are neutral and achievement progress is visible', () => {
   assert.match(render, /evoAchievementProgress/);
   assert.match(html, /Próxima medalha semanal/);
   assert.match(html, /Próximo troféu mensal/);
+});
+
+
+test('three-way sync applies only local deltas and retains unrelated remote scalar edits', () => {
+  const deltaSource = extractFunction('mergeParticipantDelta');
+  const mergeParticipantDelta = new Function(
+    'mergeParticipantState',
+    'stableJsonStringify',
+    deltaSource + '; return mergeParticipantDelta;'
+  )(
+    new Function(extractFunction('mergeParticipantState') + '; return mergeParticipantState;')(),
+    new Function(extractFunction('stableJsonStringify') + '; return stableJsonStringify;')()
+  );
+  const base = {
+    days: { '2026-12-10': { weight: '93', note: 'base' } },
+    foods: { day: [{ id: 'a' }, { id: 'a' }] }
+  };
+  const remote = {
+    days: { '2026-12-10': { weight: '92', note: 'base', cardio: true } },
+    foods: { day: [{ id: 'a' }, { id: 'a' }, { id: 'b' }] },
+    remoteOnly: true
+  };
+  const local = {
+    days: { '2026-12-10': { weight: '93', note: 'local edit' } },
+    foods: { day: [{ id: 'a' }, { id: 'a' }, { id: 'c' }] },
+    localOnly: true
+  };
+  const merged = mergeParticipantDelta(remote, base, local);
+  assert.equal(merged.days['2026-12-10'].weight, '92');
+  assert.equal(merged.days['2026-12-10'].note, 'local edit');
+  assert.equal(merged.days['2026-12-10'].cardio, true);
+  assert.deepEqual(merged.foods.day, [{id:'a'},{id:'a'},{id:'b'},{id:'c'}]);
+  assert.equal(merged.remoteOnly, true);
+  assert.equal(merged.localOnly, true);
 });
