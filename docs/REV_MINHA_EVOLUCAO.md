@@ -10,7 +10,7 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 - Caminhada com circuito sinuoso, distância e duração agregadas dos registros de caminhada/esteira, meta em quilômetros e calorias informadas manualmente.
 - Mobilidade com personagem ilustrativa, tempo realizado, meta e indicador circular limitado a 100%.
 - Musculação com representação corporal frontal/posterior e destaque aproximado das regiões identificadas nos grupos/exercícios registrados.
-- Configuração de equipamentos por perfil de mentorada: halteres, barras/anilhas, máquinas, cabos, Smith, elásticos, peso corporal e cardio.
+- Configuração de equipamentos por perfil de mentorada: halteres, barras/anilhas, máquinas, cabos, Smith, elásticos, peso corporal e cardio. A lista de sugestões no registro de treino filtra exercícios pela estrutura configurada.
 - Programação semanal de metas pelo Mentor, por dia da semana: alimentação, musculação, cardio, mobilidade e hábitos.
 
 ## Regras
@@ -22,7 +22,8 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 - Conquistas são gravadas em `achievementAwards` no estado do perfil e não são removidas automaticamente.
 - A porcentagem de mobilidade representa somente tempo realizado / tempo planejado.
 - Calorias não são estimadas. Só aparecem quando informadas.
-- Macronutrientes ausentes não são inferidos; totais com lacunas são identificados como parciais.
+- O cadastro manual de uma nova porção exige pelo menos dois valores explícitos entre proteínas, carboidratos e gorduras. Porções da base nutricional exibem os três valores disponíveis.
+- Macronutrientes ausentes em registros antigos não são inferidos; totais com lacunas são identificados como parciais.
 - A estrutura da academia fica no estado do perfil selecionado, portanto é individual por mentorada. A visualização muscular usa os grupos e exercícios registrados; não prescreve exercícios automaticamente.
 
 ## Persistência e compatibilidade
