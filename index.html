@@ -827,7 +827,8 @@ $('nutritionFoodSelect').addEventListener('change',renderNutritionPreview);
 $('nutritionGrams').addEventListener('input',renderNutritionPreview);
 loadMealPlanSettings();
 
-document.addEventListener('focusin',refreshDateContext);
+window.addEventListener('focus',()=>{refreshDateContext();render();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDateContext();render();}});
+setInterval(()=>{if(!document.hidden){const previous=renderedDay;refreshDateContext();if(previous!==renderedDay)render();}},30000);
 init();resumeConnection().then(()=>refreshMentees());
 </script></body></html>
