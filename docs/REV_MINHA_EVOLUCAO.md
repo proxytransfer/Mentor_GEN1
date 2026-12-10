@@ -28,9 +28,9 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 
 ## Persistência e sincronização
 - Novos campos ficam dentro do objeto JSON já persistido no navegador e sincronizado em `public.program_state`.
-- A migration `20261210142240_atomic_program_state_sync` adiciona a RPC `public.sync_program_state`, protegida por RLS e `SECURITY INVOKER`.
+- A migration `20261210142240_atomic_program_state_sync` adiciona a primeira RPC de merge; as migrations `20261210143515_participant_state_delta_sync` e `20261210143558_participant_state_delta_sync` adicionam/refinam `public.sync_program_state_delta`, protegida por RLS e `SECURITY INVOKER`.
 - A mesclagem JSONB é em três vias (estado remoto, checkpoint confirmado e estado local): somente caminhos alterados localmente são aplicados ao estado remoto; campos remotos não modificados localmente são preservados. Arrays usam união por multiplicidade máxima para manter adições concorrentes sem duplicar o mesmo payload ao reconectar.
-- O frontend serializa gravações, acompanha revisões locais, confirma a sessão, chama a RPC e faz leitura de retorno para confirmar o estado persistido.
+- O frontend serializa gravações, acompanha revisões locais, mantém um checkpoint do último estado confirmado por participante, confirma a sessão, chama `sync_program_state_delta` com estado-base e estado local e faz leitura de retorno para confirmar o estado persistido.
 - Alterações concorrentes feitas enquanto uma gravação está em andamento são mescladas e reenviadas automaticamente.
 - O frontend atualiza o estado remoto ao recuperar foco/visibilidade e em intervalo de 20 segundos; o botão Atualizar registros usa o mesmo caminho de mesclagem.
 - Um checkpoint local por participante identifica se o cache possui alterações ainda não confirmadas. Quando o checkpoint está íntegro, o estado remoto prevalece sobre cópias locais antigas; quando há edição offline, os dois estados são mesclados antes do envio.
@@ -47,10 +47,10 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 - **Removido:** nada.
 
 ## Validação executada
-- Migration aplicada ao projeto Supabase `veuweoomdwycpgxmarjy`; versão registrada: `20261210142240`.
+- Três migrations de sincronização aplicadas ao projeto Supabase `veuweoomdwycpgxmarjy`: `20261210142240`, `20261210143515` e `20261210143558`.
 - Teste SQL com papel `authenticated` e vínculo de mentorado existente executou a RPC com sucesso dentro de transação revertida (`ROLLBACK`), sem gravar dados de teste no perfil.
-- Teste SQL de duas gravações sucessivas confirmou preservação de chaves em dias diferentes e união correta de arrays, também com `ROLLBACK`.
+- Teste SQL de duas gravações sucessivas confirmou preservação de chaves em dias diferentes e união correta de arrays, com `ROLLBACK`. Teste de três vias confirmou que uma alteração remota em um campo escalar é preservada enquanto uma edição local em outro campo é aplicada, além de manter adições concorrentes em arrays.
 - Verificação de privilégios: `authenticated` pode executar a RPC; `anon` não pode; RLS existente de `program_state` permanece habilitada.
-- JavaScript inline passou na verificação sintática; IDs HTML sem duplicação e handlers inline sem referências ausentes. Os testes locais de lógica cobriram mesclagem de arrays, idempotência de reconexão, RPC atômica, leitura de confirmação, checkpoints, critérios de conquistas e porções nutricionais.
+- JavaScript inline passou na verificação sintática; IDs HTML sem duplicação e handlers inline sem referências ausentes. Os testes locais de lógica cobriram mesclagem de arrays, idempotência de reconexão, RPC de três vias, leitura de confirmação, checkpoints, critérios de conquistas e porções nutricionais.
 - Testes de regressão foram adicionados a `tests/session-recovery.test.cjs` e `supabase/tests/atomic_program_state_sync.sql`.
 - **Teste real reservado ao usuário:** fluxo visual em celular, troca de dados entre sessões independentes e publicação do frontend. O commit na `main` não comprova publicação do site.
