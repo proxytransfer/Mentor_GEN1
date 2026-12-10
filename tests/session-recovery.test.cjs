@@ -197,3 +197,18 @@ test('nutrition is scheduled every day and training days remain participant-spec
   assert.match(renderSchedule, /g\[0\]==='nutrition'\?'disabled'/);
   assert.match(html, /todos os dias/);
 });
+
+
+test('exercise-specific muscle mapping overrides inconsistent legacy group labels', () => {
+  const bodyGroup = new Function(extractFunction('evoBodyGroup') + '; return evoBodyGroup;')();
+  const supino = bodyGroup([{group:'Inferior',exercise:'Supino inclinado'}]);
+  assert.ok(supino.includes('muscle-chest'));
+  assert.ok(!supino.includes('muscle-quads-left'));
+  const legPress = bodyGroup([{group:'Inferior',exercise:'Leg press'}]);
+  assert.ok(legPress.includes('muscle-quads-left'));
+  assert.ok(legPress.includes('muscle-glutes'));
+  const flexora = bodyGroup([{group:'Inferior',exercise:'Mesa flexora'}]);
+  assert.ok(flexora.includes('muscle-hamstrings-left'));
+  const calf = bodyGroup([{group:'Inferior',exercise:'Panturrilha em pé'}]);
+  assert.ok(calf.includes('muscle-calves-left'));
+});
