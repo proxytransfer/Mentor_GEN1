@@ -949,7 +949,7 @@ function fmt(d){return new Date(d+'T12:00:00').toLocaleDateString('pt-BR')}
 function sumFoods(){let a=db.foods[today()]||[];return {p:a.reduce((s,x)=>s+Number(x.protein||0),0),s:a.reduce((s,x)=>s+Number(x.sugar||0),0),c:a.reduce((s,x)=>s+Number(x.carbsTotal||0),0),fat:a.reduce((s,x)=>s+Number(x.fat||0),0),fiber:a.reduce((s,x)=>s+Number(x.fiber||0),0),kcal:a.reduce((s,x)=>s+Number(x.kcal||0),0),fruit:a.reduce((s,x)=>s+Number(x.fruitGrams||0),0),legacy:a.filter(x=>x.carbsTotal==null).length}}
 function evolutionDayMap(){
  const keys=new Set();
- const sources=['days','foods','workouts','cardios','recovery','dailyFoodCheckins'];
+ const sources=['days','foods','workouts','cardios','mobility','recovery','dailyFoodCheckins'];
  sources.forEach(name=>{
   const source=db[name]&&typeof db[name]==='object'?db[name]:{};
   Object.keys(source).forEach(date=>{
