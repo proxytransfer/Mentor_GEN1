@@ -29,12 +29,12 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 ## Persistência e sincronização
 - Novos campos ficam dentro do objeto JSON já persistido no navegador e sincronizado em `public.program_state`.
 - A migration `20261210142240_atomic_program_state_sync` adiciona a RPC `public.sync_program_state`, protegida por RLS e `SECURITY INVOKER`.
-- A mesclagem JSONB é recursiva: chaves independentes são preservadas e arrays usam união por multiplicidade máxima, evitando apagar registros de outro aparelho e evitando duplicar o mesmo payload ao reconectar.
+- A mesclagem JSONB é em três vias (estado remoto, checkpoint confirmado e estado local): somente caminhos alterados localmente são aplicados ao estado remoto; campos remotos não modificados localmente são preservados. Arrays usam união por multiplicidade máxima para manter adições concorrentes sem duplicar o mesmo payload ao reconectar.
 - O frontend serializa gravações, acompanha revisões locais, confirma a sessão, chama a RPC e faz leitura de retorno para confirmar o estado persistido.
 - Alterações concorrentes feitas enquanto uma gravação está em andamento são mescladas e reenviadas automaticamente.
 - O frontend atualiza o estado remoto ao recuperar foco/visibilidade e em intervalo de 20 segundos; o botão Atualizar registros usa o mesmo caminho de mesclagem.
 - Um checkpoint local por participante identifica se o cache possui alterações ainda não confirmadas. Quando o checkpoint está íntegro, o estado remoto prevalece sobre cópias locais antigas; quando há edição offline, os dois estados são mesclados antes do envio.
-- Campos escalares editados simultaneamente em dois aparelhos seguem política de última gravação confirmada; campos independentes e registros em listas são preservados.
+- Se dois aparelhos alterarem o mesmo campo escalar desde o mesmo checkpoint, a alteração local enviada prevalece naquele ciclo. Campos independentes e adições em listas são preservados.
 - A avaliação inicial continua com armazenamento separado em `program_assessments`; após confirmar essa tabela, o espelhamento em `program_state` usa a RPC atômica.
 - Nenhuma tabela de dados de evolução foi criada. A migration adiciona apenas funções de mesclagem e sincronização, além do schema interno `private`.
 - Chaves novas: `mobility`, `evolutionSettings`, `gymProfile`, `evolutionSchedule`, `achievementAwards` e `_achievementAwardCount`.
