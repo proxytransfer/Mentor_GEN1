@@ -76,7 +76,7 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 </section>
 <section class="panel" id="treino">
 <div class="date">Treino & cardio</div><p class="muted">Registre o que foi realizado, sem transformar o acompanhamento em cobrança.</p>
-<div class="card"><h2>Treino de força</h2><div class="field"><label>Grupo / sessão</label><input id="workoutName" placeholder="Ex.: membros inferiores"></div><div class="grid"><div class="field"><label>Exercício</label><input id="exercise" placeholder="Ex.: leg press"></div><div class="field"><label>Séries × repetições</label><input id="sets" placeholder="Ex.: 3 × 12"></div><div class="field"><label>Carga (kg)</label><input id="load" type="number" min="0" step=".5"></div><div class="field"><label>Observação</label><input id="workoutNote" placeholder="Execução, esforço..."></div></div><button class="btn" onclick="addWorkout()">Registrar exercício</button><div id="workoutList"></div></div>
+<div class="card"><h2>Treino de força</h2><div class="field"><label>Grupo / sessão</label><input id="workoutName" placeholder="Ex.: membros inferiores"></div><div class="grid"><div class="field"><label>Exercício compatível com a academia</label><select id="gymExerciseSuggestion"><option value="">Configure a academia no painel Mentor</option></select></div><div class="field"><label>Exercício</label><input id="exercise" placeholder="Ex.: leg press"></div><div class="field"><label>Séries × repetições</label><input id="sets" placeholder="Ex.: 3 × 12"></div><div class="field"><label>Carga (kg)</label><input id="load" type="number" min="0" step=".5"></div><div class="field"><label>Observação</label><input id="workoutNote" placeholder="Execução, esforço..."></div></div><button class="btn" onclick="addWorkout()">Registrar exercício</button><div id="workoutList"></div></div>
 <div class="card"><h2>Cardio</h2><div class="grid"><div class="field"><label>Modalidade</label><select id="cardioType"><option>Caminhada</option><option>Esteira</option><option>Bicicleta</option><option>Elíptico</option><option>Outra</option></select></div><div class="field"><label>Duração (min)</label><input id="cardioMin" type="number" min="1"></div><div class="field"><label>Distância (km) — opcional</label><input id="cardioKm" type="number" min="0" step=".1"></div><div class="field"><label>Calorias (kcal) · opcional</label><input id="cardioCalories" type="number" min="0" step="1"></div><div class="field"><label>Intensidade</label><select id="cardioIntensity"><option>Leve</option><option>Moderada</option><option>Vigorosa</option></select></div></div><button class="btn" onclick="addCardio()">Registrar cardio</button><div id="cardioList"></div></div>
 </section>
 <section class="panel" id="recuperacao">
@@ -528,6 +528,35 @@ function dayData(){return db.days[today()]||{}}
 function num(id){return Number($(id).value)||0}
 
 
+
+const GYM_EXERCISES=[
+ {name:'Supino com halteres',group:'Membros superiores · peitoral',equipment:['halteres']},
+ {name:'Supino na máquina',group:'Membros superiores · peitoral',equipment:['maquinas']},
+ {name:'Puxada alta',group:'Membros superiores · costas',equipment:['cabos','maquinas']},
+ {name:'Remada baixa',group:'Membros superiores · costas',equipment:['cabos','maquinas']},
+ {name:'Desenvolvimento com halteres',group:'Membros superiores · ombros',equipment:['halteres']},
+ {name:'Elevação lateral',group:'Membros superiores · ombros',equipment:['halteres','cabos']},
+ {name:'Rosca direta',group:'Membros superiores · bíceps',equipment:['halteres','barras']},
+ {name:'Tríceps na polia',group:'Membros superiores · tríceps',equipment:['cabos']},
+ {name:'Leg press',group:'Membros inferiores · quadríceps e glúteos',equipment:['maquinas']},
+ {name:'Agachamento com barra',group:'Membros inferiores · quadríceps e glúteos',equipment:['barras']},
+ {name:'Agachamento no Smith',group:'Membros inferiores · quadríceps e glúteos',equipment:['smith']},
+ {name:'Agachamento goblet',group:'Membros inferiores · quadríceps e glúteos',equipment:['halteres']},
+ {name:'Cadeira extensora',group:'Membros inferiores · quadríceps',equipment:['maquinas']},
+ {name:'Mesa flexora',group:'Membros inferiores · posteriores de coxa',equipment:['maquinas']},
+ {name:'Elevação pélvica',group:'Membros inferiores · glúteos',equipment:['barras','halteres','maquinas']},
+ {name:'Panturrilha em pé',group:'Membros inferiores · panturrilhas',equipment:['maquinas','halteres']},
+ {name:'Agachamento livre',group:'Membros inferiores · quadríceps e glúteos',equipment:['peso_corporal']},
+ {name:'Caminhada na esteira',group:'Cardio',equipment:['cardio']}
+];
+function renderGymExerciseSuggestions(){
+ const select=$('gymExerciseSuggestion');if(!select)return;
+ const equipment=(db.gymProfile&&db.gymProfile.equipment)||[];
+ const available=GYM_EXERCISES.filter(x=>x.equipment.some(e=>equipment.includes(e)));
+ select.innerHTML='<option value="">Selecione uma sugestão compatível</option>'+available.map(x=>'<option value="'+evoEsc(x.name)+'" data-group="'+evoEsc(x.group)+'">'+evoEsc(x.name)+'</option>').join('');
+ if(!available.length)select.innerHTML='<option value="">Configure os equipamentos no painel Mentor</option>';
+}
+
 const EVO_GOALS=[['nutrition','Alimentação'],['training','Musculação'],['cardio','Cardio'],['mobility','Mobilidade'],['habits','Hábitos']];
 const EVO_DAYS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 function evoDefaultSchedule(){
@@ -566,7 +595,7 @@ function evoWeekFoodData(){
 }
 function evoDailyFoodComplete(date){return !!(db.foods&&Array.isArray(db.foods[date])&&db.foods[date].length)}
 function evoDayCompleted(date){
- const goals=evoPlannedGoals(date);return goals.length>0&&goals.every(key=>evoGoalDone(date,key));
+ const goals=evoPlannedGoals(date);return goals.length===0||goals.every(key=>evoGoalDone(date,key));
 }
 function evoStarsForDay(date){
  const goals=evoPlannedGoals(date);return Math.min(5,goals.filter(key=>evoGoalDone(date,key)).length);
@@ -578,10 +607,10 @@ function evoEnsureAwards(){
  const monday=new Date(nowDate);monday.setDate(monday.getDate()-(dayOfWeek===0?6:dayOfWeek-1));
  const mondayKey=[monday.getFullYear(),String(monday.getMonth()+1).padStart(2,'0'),String(monday.getDate()).padStart(2,'0')].join('-');
  const weekDates=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(d.getDate()+i);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')});
- const weekDone=weekDates.filter(d=>d<=now&&evoDayCompleted(d)).length;
+ const weekDone=weekDates.filter(d=>d<=now&&evoPlannedGoals(d).length>0&&evoDayCompleted(d)).length;
  const weekFinished=dayOfWeek===0;
  const weekKey=mondayKey;
- const monthPrefix=now.slice(0,7),monthDays=Object.keys(db.foods||{}).filter(d=>d.slice(0,7)===monthPrefix&&evoDayCompleted(d)).length;
+ const monthPrefix=now.slice(0,7),monthDayCount=nowDate.getDate();let monthDays=0;for(let day=1;day<=monthDayCount;day++){const d=monthPrefix+'-'+String(day).padStart(2,'0');if(evoPlannedGoals(d).length>0&&evoDayCompleted(d))monthDays++;}
  if(weekFinished&&weekDone>=5&&!awards.some(x=>x.type==='weekly'&&x.period===weekKey)){
   awards.push({type:'weekly',period:weekKey,date:now,criterion:'5 de 7 dias com metas programadas concluídas'});
  }
@@ -696,7 +725,7 @@ function renderMyEvolution(){
   }).join('')+'</div>';
  }).join(''):'<div class="muted">Registre as refeições na aba Alimentação para visualizar as porções e os macronutrientes.</div>');
  $('evoAwardHistory').innerHTML=awards.length?'<h3 style="font:18px Georgia,serif;margin:14px 0 5px">Histórico de conquistas</h3>'+awards.slice().reverse().map(x=>'<div class="entry"><b>'+(x.type==='weekly'?'🏅 Medalha semanal':'🏆 Troféu mensal')+'</b><div class="muted">'+fmt(x.date)+' · '+evoEsc(x.criterion)+'</div></div>').join(''):'<p class="muted">Suas conquistas aparecerão aqui quando os critérios forem alcançados.</p>';
- renderGymProfile();renderEvolutionSchedule();
+ renderGymProfile();renderEvolutionSchedule();renderGymExerciseSuggestions();
 }
 
 function init(){ $('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(''+b.dataset.tab).classList.add('active');render()});const d=dayData();['water','strength','cardio','vegetables','waterCups','weight','dayNotes'].forEach(k=>{if($(k))$(k).type==='checkbox'?$(k).checked=!!d[k]:$(k).value=d[k]??''});const r=db.recovery[today()]||{};['sleepHours','sleepQuality','energy','recovery'].forEach(k=>$(k).value=r[k]??'');$('baseSugar').value=db.baseline.sugar??'';$('baseRefined').value=db.baseline.refined??'';render()}
@@ -1021,6 +1050,7 @@ sumFoods=sumFoodsWithEngine;
 
 const renderWithMinhaEvolucao=render;
 render=function(){renderWithMinhaEvolucao();renderMyEvolution();};
+$('gymExerciseSuggestion').addEventListener('change',()=>{const o=$('gymExerciseSuggestion').selectedOptions[0];if(o&&o.value){$('exercise').value=o.value;$('workoutName').value=o.dataset.group||'';}});
 $('planWeek').addEventListener('change',renderMealPlanUI);
 $('fastingProfile').addEventListener('change',()=>{const p=readPlanSettings();$('mealPlanOutput').dataset.fastingHours=String(fastingHours(p));});
 $('baseCarbs').value=db.baseline.carbsTotal??'';
