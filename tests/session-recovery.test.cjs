@@ -177,3 +177,11 @@ test('assessment writes retry the newest snapshot when responses change mid-requ
   assert.match(assessmentSync, /A avaliação mudou durante o envio/);
   assert.match(assessmentSync, /setTimeout\(\(\)=>syncFoodAssessmentToCloud\(options\),0\)/);
 });
+
+
+test('explicit participant deletion flushes sync and clears local checkpoint data', () => {
+  const remove = extractFunction('removeMentee');
+  assert.ok(remove.indexOf('await syncToCloud()') < remove.indexOf("rpc('delete_mentee'"));
+  assert.match(remove, /removeItem\(KEY\+'_syncmeta'\)/);
+  assert.match(remove, /removeItem\(KEY\+'_recovery_'\+id\)/);
+});
