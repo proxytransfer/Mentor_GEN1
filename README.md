@@ -54,15 +54,17 @@ A aplicação não impõe um teto de quantidade de mentorados. No Supabase Free,
 
 Migration: `supabase/migrations/20261209155217_assessment_durable_storage.sql`.
 
-## Limitações conhecidas
-- A migration precisa ser executada antes da sincronização remota.
-- O painel visual de gestão de mentorados ainda precisa ser conectado às RPCs.
-- A sincronização atual grava o documento completo do participante como JSONB; não há resolução sofisticada de conflitos entre alterações simultâneas.
+## Sincronização e limites operacionais
+- A migration de avaliação inicial e a migration de sincronização atômica estão aplicadas no projeto Supabase conectado.
+- O painel do Mentor usa as RPCs de gestão de mentorados; a experiência de atualização também consulta o estado remoto.
+- A sincronização de `program_state` usa mesclagem JSONB recursiva no PostgreSQL, leitura de confirmação, fila serial no navegador e reconciliação automática periódica.
+- Alterações em chaves diferentes e registros em arrays são preservadas entre sessões. Se duas sessões editarem simultaneamente o mesmo campo escalar, prevalece a última gravação confirmada para esse campo.
+- Sem conexão, o aparelho mantém os dados localmente e informa a falha; a confirmação de sincronização só aparece após leitura de retorno do banco.
 
 
 ## Minha Evolução — revisão visual
 
-A aba **Minha Evolução** reúne nutrição de sete dias, distribuição visual de macronutrientes por porção, caminhada, mobilidade, musculação adaptada aos equipamentos da academia de cada perfil e conquistas. A configuração das metas diárias é feita pelo Mentor. Os novos campos são persistidos no estado JSONB existente, sem tabela paralela ou migration.
+A aba **Minha Evolução** reúne nutrição de sete dias, distribuição visual de macronutrientes por porção, caminhada, mobilidade, musculação adaptada aos equipamentos da academia de cada perfil e conquistas. A configuração das metas diárias é feita pelo Mentor. Os novos campos são persistidos no estado JSONB existente, sem tabela paralela; a migration adiciona a rotina de mesclagem atômica e a RPC de sincronização.
 
 Especificação e regras: [`docs/REV_MINHA_EVOLUCAO.md`](docs/REV_MINHA_EVOLUCAO.md).
 
