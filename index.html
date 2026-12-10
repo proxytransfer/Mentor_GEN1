@@ -1188,6 +1188,7 @@ loadMealPlanSettings();
 
 window.addEventListener('focus',()=>{refreshDateContext();render();if(participantId&&sb)refreshRemoteParticipantState();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDateContext();render();if(participantId&&sb)refreshRemoteParticipantState();}});
+window.addEventListener('online',()=>{if(participantId&&sb)syncToCloud();});
 setInterval(()=>{if(!document.hidden){const previous=renderedDay;refreshDateContext();if(previous!==renderedDay)render();if(participantId&&sb)refreshRemoteParticipantState();}},20000);
 init();resumeConnection().then(()=>refreshMentees());
 </script></body></html>
