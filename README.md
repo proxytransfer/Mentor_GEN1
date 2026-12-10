@@ -57,8 +57,8 @@ Migration: `supabase/migrations/20261209155217_assessment_durable_storage.sql`.
 ## Sincronização e limites operacionais
 - A migration de avaliação inicial e a migration de sincronização atômica estão aplicadas no projeto Supabase conectado.
 - O painel do Mentor usa as RPCs de gestão de mentorados; a experiência de atualização também consulta o estado remoto.
-- A sincronização de `program_state` usa mesclagem JSONB recursiva no PostgreSQL, leitura de confirmação, fila serial no navegador e reconciliação automática periódica.
-- Alterações em chaves diferentes e registros em arrays são preservadas entre sessões. Se duas sessões editarem simultaneamente o mesmo campo escalar, prevalece a última gravação confirmada para esse campo.
+- A sincronização de `program_state` usa mesclagem JSONB em três vias no PostgreSQL, leitura de confirmação, fila serial no navegador, checkpoint local do último estado confirmado e reconciliação automática periódica.
+- Somente campos alterados localmente desde o checkpoint são enviados como mudanças; campos remotos não alterados localmente são preservados. Se as duas sessões alterarem o mesmo campo escalar desde o checkpoint, prevalece a alteração local enviada naquela sincronização. Registros adicionados em listas são mesclados por multiplicidade.
 - Sem conexão, o aparelho mantém os dados localmente e informa a falha; a confirmação de sincronização só aparece após leitura de retorno do banco.
 
 
