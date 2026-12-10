@@ -10,6 +10,34 @@ header{background:var(--green);color:white;padding:26px 22px 22px}header small{l
 nav{display:flex;gap:4px;overflow:auto;padding:10px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}nav button{border:0;background:transparent;padding:10px 12px;border-radius:20px;color:var(--muted);white-space:nowrap;font-weight:600}nav button.active{background:var(--green);color:white}
 main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29px Georgia,serif;margin:8px 0 2px}.muted{color:var(--muted);font-size:12px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:13px 0}.card h2{font:22px Georgia,serif;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin:9px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px;background:#fff;color:var(--ink);font:inherit}.field textarea{min-height:75px}.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.check{display:flex;gap:8px;align-items:center;background:#f7f6f1;padding:10px;border-radius:9px;font-size:13px}.check input{accent-color:var(--olive)}.btn{border:0;border-radius:10px;background:var(--green);color:white;padding:12px 16px;font-weight:700;cursor:pointer}.btn.secondary{background:var(--soft);color:var(--green)}.btn.danger{background:#8c4c3b}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--soft);border-radius:11px;padding:12px}.stat strong{display:block;font:25px Georgia,serif}.stat span{font-size:11px;color:var(--muted)}.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border:0}.tag{display:inline-block;background:var(--soft);border-radius:20px;padding:3px 8px;font-size:11px;margin:2px}.bar{height:9px;background:#eee;border-radius:8px;overflow:hidden;margin:7px 0}.bar i{display:block;height:100%;background:var(--olive)}.foodrow{display:grid;grid-template-columns:1.3fr .7fr .7fr;gap:7px;align-items:end}.hint{background:#f4eee6;border-left:3px solid var(--terra);padding:10px 12px;border-radius:6px;font-size:12px}.hidden{display:none!important}footer{padding:20px;text-align:center;color:var(--muted);font-size:11px}
 @media(max-width:520px){main{padding:13px}.grid{grid-template-columns:1fr 1fr}.statgrid{grid-template-columns:repeat(3,1fr)}.foodrow{grid-template-columns:1fr 1fr}.foodrow .field:first-child{grid-column:1/-1}}
+
+/* Minha Evolução */
+.evo-hero{background:linear-gradient(135deg,#26312b,#526b58);color:#fff;border-radius:18px;padding:18px;margin:12px 0}
+.evo-hero .muted{color:#d8e2d7}.evo-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.evo-metric{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px;text-align:center}
+.evo-metric strong{display:block;font:25px Georgia,serif}.evo-metric span{font-size:10px;color:#e1e8df}
+.evo-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin:13px 0}
+.evo-card h2{font:21px Georgia,serif;margin:0 0 8px}.evo-sub{font-size:12px;color:var(--muted);margin:0 0 12px}
+.evo-route{width:100%;height:auto;display:block;background:#f5f7f1;border-radius:13px}
+.evo-progress{height:10px;background:#e9eee7;border-radius:20px;overflow:hidden;margin:8px 0}
+.evo-progress i{height:100%;display:block;background:linear-gradient(90deg,#7eaa78,#3e8055);border-radius:20px}
+.evo-macro-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.evo-macro{border-radius:10px;padding:8px;background:#f4f6f1}.evo-macro b{display:block;font-size:16px}.evo-macro span{font-size:10px;color:var(--muted)}
+.evo-meal{padding:11px 0;border-top:1px solid var(--line)}.evo-meal:first-child{border-top:0}
+.evo-meal-title{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:13px}
+.evo-ring{width:148px;height:148px;position:relative;margin:8px auto 12px}.evo-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.evo-ring-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.evo-ring-label strong{font:29px Georgia,serif}.evo-ring-label span{font-size:11px;color:var(--muted)}
+.evo-body{width:100%;max-width:220px;display:block;margin:auto}.evo-muscle{fill:#dce4d8;stroke:#82927c;stroke-width:1.5}.evo-muscle.active{fill:#d6a15c;stroke:#a87536}
+.evo-achievements{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.evo-award{border:1px solid var(--line);border-radius:13px;padding:10px;text-align:center;background:#fbfaf7}
+.evo-award .symbol{font-size:28px;line-height:1.5}.evo-award b{display:block;font-size:12px}.evo-award small{font-size:10px;color:var(--muted)}
+.evo-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0}
+.evo-day{background:#f1f3ed;border-radius:8px;padding:7px 2px;text-align:center;font-size:10px}
+.evo-day.done{background:#e0eddd;color:#315b39;font-weight:700}
+.evo-food-day{border-top:1px solid var(--line);padding:10px 0}.evo-food-day:first-child{border-top:0}
+@media(max-width:520px){.evo-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.evo-achievements{grid-template-columns:repeat(3,minmax(0,1fr))}.evo-card{padding:12px}}
+
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body><div class="app">
 <header><small>Programa pessoal de evolução</small><h1 id="profileName">Gessica Marques</h1><p id="profileSubtitle">NÍVEL 2 · A próxima etapa da sua evolução</p></header>
@@ -19,7 +47,7 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 <div id="syncStatus" class="muted" style="margin-top:7px">Modo local neste aparelho. Conecte com o código para sincronizar com o mentor.</div>
 </div>
 <nav id="nav">
-<button class="active" data-tab="hoje">Hoje</button><button data-tab="alimentacao">Alimentação</button><button data-tab="treino">Treino & cardio</button><button data-tab="recuperacao">Recuperação</button><button data-tab="evolucao">Evolução</button><button id="mentorNavTab" data-tab="mentor">Mentor</button>
+<button class="active" data-tab="hoje">Hoje</button><button data-tab="alimentacao">Alimentação</button><button data-tab="treino">Treino & cardio</button><button data-tab="recuperacao">Recuperação</button><button data-tab="evolucaoVisual">Minha Evolução</button><button data-tab="evolucao">Histórico</button><button id="mentorNavTab" data-tab="mentor">Mentor</button>
 </nav>
 <main>
 <section class="panel active" id="hoje">
@@ -49,18 +77,29 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 <section class="panel" id="treino">
 <div class="date">Treino & cardio</div><p class="muted">Registre o que foi realizado, sem transformar o acompanhamento em cobrança.</p>
 <div class="card"><h2>Treino de força</h2><div class="field"><label>Grupo / sessão</label><input id="workoutName" placeholder="Ex.: membros inferiores"></div><div class="grid"><div class="field"><label>Exercício</label><input id="exercise" placeholder="Ex.: leg press"></div><div class="field"><label>Séries × repetições</label><input id="sets" placeholder="Ex.: 3 × 12"></div><div class="field"><label>Carga (kg)</label><input id="load" type="number" min="0" step=".5"></div><div class="field"><label>Observação</label><input id="workoutNote" placeholder="Execução, esforço..."></div></div><button class="btn" onclick="addWorkout()">Registrar exercício</button><div id="workoutList"></div></div>
-<div class="card"><h2>Cardio</h2><div class="grid"><div class="field"><label>Modalidade</label><select id="cardioType"><option>Caminhada</option><option>Esteira</option><option>Bicicleta</option><option>Elíptico</option><option>Outra</option></select></div><div class="field"><label>Duração (min)</label><input id="cardioMin" type="number" min="1"></div><div class="field"><label>Distância (km) — opcional</label><input id="cardioKm" type="number" min="0" step=".1"></div><div class="field"><label>Intensidade</label><select id="cardioIntensity"><option>Leve</option><option>Moderada</option><option>Vigorosa</option></select></div></div><button class="btn" onclick="addCardio()">Registrar cardio</button><div id="cardioList"></div></div>
+<div class="card"><h2>Cardio</h2><div class="grid"><div class="field"><label>Modalidade</label><select id="cardioType"><option>Caminhada</option><option>Esteira</option><option>Bicicleta</option><option>Elíptico</option><option>Outra</option></select></div><div class="field"><label>Duração (min)</label><input id="cardioMin" type="number" min="1"></div><div class="field"><label>Distância (km) — opcional</label><input id="cardioKm" type="number" min="0" step=".1"></div><div class="field"><label>Calorias (kcal) · opcional</label><input id="cardioCalories" type="number" min="0" step="1"></div><div class="field"><label>Intensidade</label><select id="cardioIntensity"><option>Leve</option><option>Moderada</option><option>Vigorosa</option></select></div></div><button class="btn" onclick="addCardio()">Registrar cardio</button><div id="cardioList"></div></div>
 </section>
 <section class="panel" id="recuperacao">
 <div class="date">Recuperação</div><div class="card"><h2>Sono e disposição</h2><div class="grid"><div class="field"><label>Horas de sono</label><input id="sleepHours" type="number" min="0" max="24" step=".5"></div><div class="field"><label>Qualidade do sono</label><select id="sleepQuality"><option value="">Selecione</option><option>1 — Muito ruim</option><option>2 — Ruim</option><option>3 — Regular</option><option>4 — Boa</option><option>5 — Muito boa</option></select></div><div class="field"><label>Energia hoje</label><select id="energy"><option value="">Selecione</option><option>1 — Muito baixa</option><option>2 — Baixa</option><option>3 — Média</option><option>4 — Boa</option><option>5 — Muito boa</option></select></div><div class="field"><label>Descanso / recuperação</label><select id="recovery"><option>Boa</option><option>Regular</option><option>Baixa</option></select></div></div><button class="btn" onclick="saveRecovery()">Salvar recuperação</button></div></section>
 <section class="panel" id="evolucao"><div class="date">Evolução</div><div class="card"><h2>Indicadores registrados</h2><div id="evolutionStats"></div></div><div class="card"><h2>Histórico de peso</h2><div id="weightHistory"></div></div><div class="card"><h2>Histórico diário</h2><div id="dayHistory"></div></div></section>
+
+<section class="panel" id="evolucaoVisual">
+<div class="date">Minha Evolução</div><p class="muted">Seu acompanhamento visual: alimentação, movimento, treino e conquistas.</p>
+<div class="evo-hero"><div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#d8e2d7">Meu progresso</div><div style="font:25px Georgia,serif;margin-top:3px">Consistência construída dia a dia</div><div class="evo-metrics"><div class="evo-metric"><strong id="evoStars">0/5</strong><span>estrelas hoje</span></div><div class="evo-metric"><strong id="evoWeekStars">0</strong><span>estrelas na semana</span></div><div class="evo-metric"><strong id="evoMedals">0</strong><span>medalhas</span></div><div class="evo-metric"><strong id="evoTrophies">0</strong><span>troféus</span></div></div><div class="muted" style="margin-top:12px">Sequência atual: <b id="evoStreak">0 dias</b></div></div>
+<div class="evo-card"><h2>Nutrição · últimos 7 dias</h2><p class="evo-sub">Refeições registradas e distribuição dos macronutrientes. Os valores refletem somente os alimentos informados.</p><div id="evoNutritionWeek"></div><div id="evoNutritionMeals"></div></div>
+<div class="evo-card"><h2>Caminhada</h2><p class="evo-sub">O circuito avança de acordo com a distância registrada. Não exige GPS.</p><svg class="evo-route" viewBox="0 0 340 150" role="img" aria-label="Circuito sinuoso de caminhada com marcos de distância"><path d="M20 112 C45 112 42 35 82 35 S120 115 155 95 S190 25 225 42 S255 112 285 92 S310 42 322 30" fill="none" stroke="#d6dfd0" stroke-width="18" stroke-linecap="round"/><path id="evoRouteProgress" d="M20 112 C45 112 42 35 82 35 S120 115 155 95 S190 25 225 42 S255 112 285 92 S310 42 322 30" fill="none" stroke="#57956a" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/><g fill="#fff" stroke="#6d8e6b" stroke-width="3"><circle cx="20" cy="112" r="7"/><circle cx="82" cy="35" r="6"/><circle cx="155" cy="95" r="6"/><circle cx="225" cy="42" r="6"/><circle cx="322" cy="30" r="8"/></g><g fill="#52634e" font-size="10" font-family="Arial"><text x="12" y="135">Início</text><text x="70" y="19">1 km</text><text x="144" y="118">2 km</text><text x="214" y="25">3 km</text><text x="286" y="17">Meta</text></g></svg><div class="grid"><div class="stat"><strong id="evoWalkKm">0 km</strong><span>distância no dia</span></div><div class="stat"><strong id="evoWalkMin">0 min</strong><span>tempo no dia</span></div><div class="stat"><strong id="evoWalkKcal">—</strong><span>calorias informadas</span></div><div class="stat"><strong id="evoWalkPct">0%</strong><span>da meta de distância</span></div></div><div class="grid"><div class="field"><label>Meta de distância (km)</label><input id="evoWalkGoal" type="number" min="0.1" step=".1" value="5"></div><div class="field"><label>Calorias consumidas (kcal) · opcional</label><input id="evoWalkCalories" type="number" min="0" step="1" placeholder="Opcional"></div></div><div class="actions"><button class="btn" onclick="saveEvolutionWalkSettings()">Salvar meta/calorias</button></div><p class="muted">A distância e o tempo são obtidos dos registros de caminhada/esteira do dia. Calorias não são estimadas automaticamente.</p></div>
+<div class="evo-card"><h2>Mobilidade</h2><p class="evo-sub">Personagem ilustrativa com progresso baseado apenas no tempo realizado em relação à meta.</p><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center"><svg viewBox="0 0 220 210" width="190" role="img" aria-label="Personagem feminina estilizada com braços abertos"><circle cx="110" cy="26" r="17" fill="#d9b49a"/><path d="M91 48 Q110 38 129 48 L139 110 Q110 124 81 110Z" fill="#9a7b91"/><path d="M94 56 L35 82 Q27 86 31 94 Q35 101 43 97 L97 78 M126 56 L185 82 Q193 86 189 94 Q185 101 177 97 L123 78" fill="none" stroke="#d9b49a" stroke-width="12" stroke-linecap="round"/><path d="M95 108 L80 184 Q78 193 88 195 Q96 196 99 187 L110 137 L121 187 Q124 196 133 195 Q143 193 140 184 L125 108" fill="#6d8769" stroke="#526b58" stroke-width="2"/><path d="M82 184 L72 199 M138 184 L148 199" stroke="#d9b49a" stroke-width="9" stroke-linecap="round"/></svg><div style="min-width:145px;text-align:center"><div class="evo-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="49" fill="none" stroke="#e8eee5" stroke-width="9"/><circle id="evoMobilityRing" cx="60" cy="60" r="49" fill="none" stroke="#6f9c70" stroke-width="9" stroke-linecap="round" stroke-dasharray="308" stroke-dashoffset="308"/></svg><div class="evo-ring-label"><strong id="evoMobilityPct">0%</strong><span>concluído</span></div></div><b id="evoMobilityTime">0 min</b><div class="muted">Meta: <span id="evoMobilityGoalLabel">15 min</span></div></div></div><div class="grid"><div class="field"><label>Tempo realizado hoje (min)</label><input id="evoMobilityMinutes" type="number" min="0" step="1"></div><div class="field"><label>Meta de mobilidade (min)</label><input id="evoMobilityGoal" type="number" min="1" step="1" value="15"></div></div><div class="actions"><button class="btn" onclick="saveMobility()">Salvar mobilidade</button></div><div class="muted">O percentual mede duração, não qualidade, flexibilidade ou amplitude do movimento.</div></div>
+<div class="evo-card"><h2>Musculação · regiões trabalhadas</h2><p class="evo-sub">As áreas destacadas são identificadas a partir dos exercícios e grupos musculares registrados. A rotina deve respeitar a estrutura da academia de cada pessoa.</p><div id="evoGymContext" class="hint"></div><div style="display:flex;gap:15px;justify-content:center;flex-wrap:wrap"><div style="width:46%;min-width:130px"><div class="muted" style="text-align:center;font-weight:700">Frente</div><svg class="evo-body" viewBox="0 0 160 260"><circle cx="80" cy="22" r="14" class="evo-muscle"/><path d="M62 42 Q80 34 98 42 L108 108 L96 126 L64 126 L52 108Z" class="evo-muscle" id="muscle-core-front"/><path d="M61 48 L38 55 L24 112 L35 116 L55 78Z" class="evo-muscle" id="muscle-arms-front"/><path d="M99 48 L122 55 L136 112 L125 116 L105 78Z" class="evo-muscle" id="muscle-arms-front-r"/><path d="M65 124 L77 124 L73 220 L58 220Z" class="evo-muscle" id="muscle-quads-left"/><path d="M83 124 L95 124 L102 220 L87 220Z" class="evo-muscle" id="muscle-quads-right"/><path d="M57 222 L73 222 L70 250 L53 250Z M87 222 L103 222 L107 250 L90 250Z" class="evo-muscle"/></svg></div><div style="width:46%;min-width:130px"><div class="muted" style="text-align:center;font-weight:700">Costas</div><svg class="evo-body" viewBox="0 0 160 260"><circle cx="80" cy="22" r="14" class="evo-muscle"/><path d="M62 42 Q80 34 98 42 L108 108 L96 126 L64 126 L52 108Z" class="evo-muscle" id="muscle-back"/><path d="M61 48 L38 55 L24 112 L35 116 L55 78Z" class="evo-muscle" id="muscle-arms-back"/><path d="M99 48 L122 55 L136 112 L125 116 L105 78Z" class="evo-muscle"/><path d="M65 124 L77 124 L73 220 L58 220Z M83 124 L95 124 L102 220 L87 220Z" class="evo-muscle"/><path d="M55 108 Q80 93 105 108 L98 133 Q80 143 62 133Z" class="evo-muscle" id="muscle-glutes"/></svg></div></div><div id="evoWorkoutDetails" class="muted"></div></div>
+<div class="evo-card"><h2>Conquistas</h2><p class="evo-sub">As conquistas são registradas uma única vez e não são retiradas depois de alcançadas.</p><div class="evo-achievements"><div class="evo-award"><div class="symbol">★</div><b>Estrelas diárias</b><small id="evoDailyCriteria">Até 5 por dia</small></div><div class="evo-award"><div class="symbol">🏅</div><b>Medalha semanal</b><small id="evoWeeklyCriteria">5 de 7 dias</small></div><div class="evo-award"><div class="symbol">🏆</div><b>Troféu mensal</b><small id="evoMonthlyCriteria">20 dias</small></div></div><div id="evoWeekGrid" class="evo-week"></div><div id="evoAwardHistory"></div><div class="muted">Critério diário: alimentação registrada e metas configuradas concluídas. Dia de descanso programado não conta como falha. As metas específicas são definidas pelo mentor.</div></div>
+</section>
+
 <section class="panel" id="mentor"><div class="date">Painel do mentor</div><p class="muted">Visão resumida para acompanhamento e conversa semanal.</p>
 <div class="card" id="mealEngineCard"><h2>Planejamento alimentar · 6 semanas</h2><p class="muted">Gera um rascunho semanal a partir da avaliação, dos alimentos registrados e das metas configuradas pelo mentor. O mentor revisa e aprova antes de disponibilizar ao participante.</p><div class="grid"><div class="field"><label>Semana atual</label><select id="planWeek"><option value="1">Semana 1</option><option value="2">Semana 2</option><option value="3">Semana 3</option><option value="4">Semana 4</option><option value="5">Semana 5</option><option value="6">Semana 6</option></select></div><div class="field"><label>Refeições por dia</label><input id="planMeals" type="number" min="1" max="8" value="3"></div><div class="field"><label>Peso atual (kg)</label><input id="planWeight" type="number" min="30" max="300" step=".1"></div><div class="field"><label>Meta de proteína definida pelo profissional (g/dia)</label><input id="planProtein" type="number" min="1" max="500" step="1" placeholder="Obrigatória para gerar"></div></div><div class="grid"><div class="field"><label>Preferência de jejum</label><select id="fastingProfile"><option value="none">Não deseja fazer jejum</option><option value="new">Não pratica, mas deseja iniciar</option><option value="experienced">Já pratica jejum</option></select></div><div class="field"><label>Interpretação do limite de gordura (semana 3+)</label><select id="fatRatioMode"><option value="">Definir antes de gerar</option><option value="protein_ratio">35 g de gordura para cada 100 g de proteína nutricional</option><option value="combined_weight">Gordura = 35% do peso combinado proteína + gordura</option></select></div></div><label class="check"><input type="checkbox" id="fastingSafetyReviewed"> Mentor revisou contraindicações e autorizou avaliar jejum individualmente</label><div class="hint">Jejum é opcional. Não gerar recomendação de jejum quando houver contraindicação ou avaliação pendente. Interromper diante de sintomas relevantes e encaminhar para avaliação profissional.</div><div class="actions"><button class="btn" onclick="generateMealPlan()">Gerar rascunho semanal</button><button class="btn secondary" onclick="approveMealPlan()">Aprovar plano</button></div></div>
 <div class="card" id="baselineTargetsCard"><h2>Linha de base e metas</h2><p class="muted">Registre a média habitual inicial antes de comparar reduções. Se não souber, acompanhe alguns dias e use uma estimativa identificada como estimativa.</p><div class="grid"><div class="field"><label>Carboidratos totais — base (g/dia)</label><input id="baseCarbs" type="number" min="0" step=".1"></div><div class="field"><label>Proteína habitual — base (g/dia)</label><input id="baseProtein" type="number" min="0" step=".1"></div><div class="field"><label>Açúcar adicionado — base (g/dia)</label><input id="baseSugar" type="number" min="0" step=".1"></div><div class="field"><label>Carboidrato refinado — legado (g/dia)</label><input id="baseRefined" type="number" min="0" step=".1"></div></div><div id="targets" class="hint"></div><button class="btn secondary" onclick="saveBaseline()">Salvar linha de base</button></div>
 <div class="card" id="customNutritionAdminCard"><h2>Cadastro de alimentos personalizados</h2><p class="muted">Ferramenta do mentor para incluir alimentos e valores nutricionais identificados por fonte.</p><details><summary>Cadastrar alimento personalizado</summary><p class="muted">Use os valores do rótulo ou de uma fonte identificada. Informe os nutrientes por 100 g de parte comestível.</p>
 <div class="grid"><div class="field"><label>Nome</label><input id="customFoodName"></div><div class="field"><label>Grupo</label><select id="customFoodGroup"><option value="animal_protein">Proteína animal</option><option value="animal_fat">Gordura animal</option><option value="fruit">Fruta</option><option value="other">Outro</option></select></div><div class="field"><label>Energia (kcal/100 g)</label><input id="customFoodKcal" type="number" min="0" step=".1"></div><div class="field"><label>Proteína (g/100 g)</label><input id="customFoodProtein" type="number" min="0" step=".1"></div><div class="field"><label>Carboidratos (g/100 g)</label><input id="customFoodCarbs" type="number" min="0" step=".1"></div><div class="field"><label>Gorduras (g/100 g)</label><input id="customFoodFat" type="number" min="0" step=".1"></div><div class="field"><label>Fibras (g/100 g)</label><input id="customFoodFiber" type="number" min="0" step=".1"></div></div>
 <div class="field"><label>Fonte / marca / observação</label><input id="customFoodSource" placeholder="Ex.: rótulo da marca, data da consulta"></div><button class="btn secondary" onclick="saveCustomNutritionFood()">Salvar alimento personalizado</button></details></div>
-<div class="card"><h2>Resumo do período</h2><div id="mentorSummary"></div></div><div class="card" id="menteeActivityCard"><h2>Respostas do protocolo e registros diários</h2><p class="muted">Respostas do check-in alimentar diário, refeições, treino, cardio e recuperação. A avaliação alimentar inicial aparece separadamente, quando existir.</p><div class="actions"><button class="btn secondary" onclick="refreshMenteeActivity()">Atualizar registros</button></div><div id="menteeActivity"></div></div><div class="card" id="menteeManager"><h2>Meus mentorados</h2><p class="muted">Crie acompanhamentos individuais. Cada pessoa recebe um código próprio.</p><div class="field"><label>Nome do novo mentorado</label><input id="newMenteeName" placeholder="Nome completo"></div><button class="btn" onclick="createMentee()">Criar mentorado</button><div id="newMenteeCode" class="hint hidden" style="margin-top:10px"></div><div id="menteeList" style="margin-top:12px"></div></div><div class="card"><h2>Observações do mentor</h2><div class="field"><label>Comentário / orientação</label><textarea id="mentorNote" placeholder="Registre uma orientação para a próxima semana..."></textarea></div><button class="btn" onclick="saveMentorNote()">Salvar comentário</button><div id="mentorNotes"></div></div><div class="card"><h2>Transferir acompanhamento</h2><p class="muted">Exporte uma cópia de segurança. Com a sincronização ativa, mentor e participante compartilham os mesmos registros.</p><div class="actions"><button class="btn secondary" onclick="exportData()">Exportar dados</button><button class="btn secondary" onclick="exportRecoveryBundle()">Backup completo do aparelho</button><label class="btn secondary" for="importFile">Importar dados</label><input class="hidden" id="importFile" type="file" accept="application/json" onchange="importData(event)"></div></div></section>
+<div class="card" id="gymProfileCard"><h2>Estrutura da academia desta pessoa</h2><p class="muted">Configure os equipamentos realmente disponíveis para que o acompanhamento e a seleção de exercícios respeitem a academia individual. Esta configuração pertence ao perfil selecionado.</p><div class="field"><label>Academia / local de treino</label><input id="gymProfileName" placeholder="Nome da academia ou treino em casa"></div><div class="checks" id="gymEquipmentOptions"><label class="check"><input type="checkbox" value="halteres">Halteres</label><label class="check"><input type="checkbox" value="barras">Barras e anilhas</label><label class="check"><input type="checkbox" value="maquinas">Máquinas</label><label class="check"><input type="checkbox" value="cabos">Polias e cabos</label><label class="check"><input type="checkbox" value="smith">Smith</label><label class="check"><input type="checkbox" value="elásticos">Elásticos</label><label class="check"><input type="checkbox" value="peso_corporal">Peso corporal</label><label class="check"><input type="checkbox" value="cardio">Equipamentos de cardio</label></div><div class="actions"><button class="btn secondary" onclick="saveGymProfile()">Salvar estrutura desta academia</button></div><div id="gymProfileStatus" class="muted"></div></div><div class="card"><h2>Resumo do período</h2><div id="mentorSummary"></div></div><div class="card" id="menteeActivityCard"><h2>Respostas do protocolo e registros diários</h2><p class="muted">Respostas do check-in alimentar diário, refeições, treino, cardio e recuperação. A avaliação alimentar inicial aparece separadamente, quando existir.</p><div class="actions"><button class="btn secondary" onclick="refreshMenteeActivity()">Atualizar registros</button></div><div id="menteeActivity"></div></div><div class="card" id="menteeManager"><h2>Meus mentorados</h2><p class="muted">Crie acompanhamentos individuais. Cada pessoa recebe um código próprio.</p><div class="field"><label>Nome do novo mentorado</label><input id="newMenteeName" placeholder="Nome completo"></div><button class="btn" onclick="createMentee()">Criar mentorado</button><div id="newMenteeCode" class="hint hidden" style="margin-top:10px"></div><div id="menteeList" style="margin-top:12px"></div></div><div class="card"><h2>Observações do mentor</h2><div class="field"><label>Comentário / orientação</label><textarea id="mentorNote" placeholder="Registre uma orientação para a próxima semana..."></textarea></div><button class="btn" onclick="saveMentorNote()">Salvar comentário</button><div id="mentorNotes"></div></div><div class="card"><h2>Transferir acompanhamento</h2><p class="muted">Exporte uma cópia de segurança. Com a sincronização ativa, mentor e participante compartilham os mesmos registros.</p><div class="actions"><button class="btn secondary" onclick="exportData()">Exportar dados</button><button class="btn secondary" onclick="exportRecoveryBundle()">Backup completo do aparelho</button><label class="btn secondary" for="importFile">Importar dados</label><input class="hidden" id="importFile" type="file" accept="application/json" onchange="importData(event)"></div></div></section>
 </main><footer>GESSICA MARQUES · NÍVEL 2 · A próxima etapa da sua evolução</footer></div>
 <script>
 const KEY='gessica_nivel2_v1';
@@ -487,6 +526,141 @@ async function saveDailyFoodCheckin(){
 }
 function dayData(){return db.days[today()]||{}}
 function num(id){return Number($(id).value)||0}
+
+function evoDateOffset(days){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-days);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function evoNum(v){const n=Number(v);return Number.isFinite(n)?n:0}
+function evoEsc(v){return esc(String(v==null?'':v))}
+function evoMacro(label,value,unit){return '<div class="evo-macro"><span>'+label+'</span><b>'+value+'</b><span>'+unit+'</span></div>'}
+function evoWeekFoodData(){
+ const out=[];for(let i=6;i>=0;i--){const date=evoDateOffset(i),foods=db.foods&&db.foods[date]||[];out.push({date:date,foods:Array.isArray(foods)?foods:[]})}return out;
+}
+function evoDailyFoodComplete(date){return !!(db.foods&&Array.isArray(db.foods[date])&&db.foods[date].length)}
+function evoDayCompleted(date){
+ const configured=db.evolutionGoals||{nutrition:true,training:false,cardio:false,mobility:false,habits:false};
+ const checks=[];
+ if(configured.nutrition)checks.push(evoDailyFoodComplete(date));
+ if(configured.training)checks.push(!!(db.workouts&&db.workouts[date]&&db.workouts[date].length));
+ if(configured.cardio)checks.push(!!(db.cardios&&db.cardios[date]&&db.cardios[date].length));
+ if(configured.mobility)checks.push(!!(db.mobility&&db.mobility[date]&&evoNum(db.mobility[date].minutes)>0));
+ if(configured.habits){const d=db.days&&db.days[date]||{};checks.push(!!(d.water||d.vegetables))}
+ return checks.length>0&&checks.every(Boolean);
+}
+function evoStarsForDay(date){
+ const configured=db.evolutionGoals||{nutrition:true,training:false,cardio:false,mobility:false,habits:false};
+ let n=0;if(configured.nutrition&&evoDailyFoodComplete(date))n++;
+ if(configured.training&&db.workouts&&db.workouts[date]&&db.workouts[date].length)n++;
+ if(configured.cardio&&db.cardios&&db.cardios[date]&&db.cardios[date].length)n++;
+ if(configured.mobility&&db.mobility&&db.mobility[date]&&evoNum(db.mobility[date].minutes)>0)n++;
+ if(configured.habits){const d=db.days&&db.days[date]||{};if(d.water||d.vegetables)n++}
+ return Math.min(5,n);
+}
+function evoEnsureAwards(){
+ db.achievementAwards=db.achievementAwards||[];
+ const awards=db.achievementAwards,now=today();
+ const weekDates=[];for(let i=6;i>=0;i--)weekDates.push(evoDateOffset(i));
+ const weekDone=weekDates.filter(evoDayCompleted).length;
+ const monthPrefix=now.slice(0,7),monthDays=Object.keys(db.foods||{}).filter(d=>d.slice(0,7)===monthPrefix&&evoDayCompleted(d)).length;
+ if(weekDone>=5&&!awards.some(x=>x.type==='weekly'&&x.period===now.slice(0,7)+'-W'+weekDates[0])){
+  awards.push({type:'weekly',period:now.slice(0,7)+'-W'+weekDates[0],date:now,criterion:'5 de 7 dias com metas concluídas'});
+ }
+ if(monthDays>=20&&!awards.some(x=>x.type==='monthly'&&x.period===monthPrefix)){
+  awards.push({type:'monthly',period:monthPrefix,date:now,criterion:'20 dias com metas concluídas'});
+ }
+ if(awards.length!==Number(db._achievementAwardCount||0)){
+  db._achievementAwardCount=awards.length;localStorage.setItem(KEY,JSON.stringify(db));
+  if(participantId&&sb)setTimeout(()=>syncToCloud(),0);
+ }
+}
+function evoSaveWalkSettings(){
+ db.evolutionSettings=db.evolutionSettings||{};
+ db.evolutionSettings.walkGoalKm=Math.max(.1,evoNum($('evoWalkGoal').value));
+ const kcal=$('evoWalkCalories').value;
+ const day=db.cardios&&db.cardios[today()]||[];
+ const walks=day.filter(x=>/caminhada|esteira/i.test(x.type||''));
+ if(walks.length&&kcal!=='')walks[walks.length-1].kcal=evoNum(kcal);
+ persist();
+}
+function saveEvolutionWalkSettings(){evoSaveWalkSettings();alert('Meta e calorias atualizadas.')}
+function saveMobility(){
+ const minutes=evoNum($('evoMobilityMinutes').value),goal=Math.max(1,evoNum($('evoMobilityGoal').value));
+ db.mobility=db.mobility||{};db.mobility[today()]={minutes:minutes,goalMinutes:goal,updatedAt:new Date().toISOString()};
+ persist();
+}
+function saveGymProfile(){
+ const root=$('gymEquipmentOptions'),equipment=[...root.querySelectorAll('input:checked')].map(x=>x.value);
+ db.gymProfile={name:$('gymProfileName').value.trim(),equipment:equipment,updatedAt:new Date().toISOString()};
+ persist();$('gymProfileStatus').textContent='Estrutura salva neste perfil e sincronizada com o acompanhamento.';
+}
+function renderGymProfile(){
+ const p=db.gymProfile||{},root=$('gymEquipmentOptions');if(!root)return;
+ $('gymProfileName').value=p.name||'';
+ root.querySelectorAll('input').forEach(x=>x.checked=(p.equipment||[]).includes(x.value));
+ const mentor=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ const card=$('gymProfileCard');if(card)card.classList.toggle('hidden',!mentor||mentor.role!=='mentor');
+}
+function evoBodyGroup(groups){
+ const text=groups.join(' ').toLocaleLowerCase('pt-BR');
+ const ids=[];
+ if(/superior|peito|peitoral|ombro|costas|bíceps|biceps|tríceps|triceps|braço|braco/.test(text))ids.push('muscle-arms-front','muscle-arms-front-r','muscle-arms-back','muscle-core-front','muscle-back');
+ if(/inferior|perna|quadríceps|quadriceps|agach|leg|panturrilha/.test(text))ids.push('muscle-quads-left','muscle-quads-right');
+ if(/glúteo|gluteo|posterior|hip thrust|terra|levantamento/.test(text))ids.push('muscle-glutes','muscle-back');
+ return ids;
+}
+function renderMyEvolution(){
+ const root=$('evolucaoVisual');if(!root)return;
+ evoEnsureAwards();
+ const date=today(),settings=db.evolutionSettings||{},foods7=evoWeekFoodData();
+ const weekStars=foods7.reduce((n,x)=>n+evoStarsForDay(x.date),0);
+ const stars=evoStarsForDay(date);
+ $('evoStars').textContent=stars+'/5';$('evoWeekStars').textContent=weekStars;
+ const awards=db.achievementAwards||[];
+ $('evoMedals').textContent=awards.filter(x=>x.type==='weekly').length;
+ $('evoTrophies').textContent=awards.filter(x=>x.type==='monthly').length;
+ let streak=0;for(let i=0;i<366;i++){const d=evoDateOffset(i);if(evoDayCompleted(d))streak++;else break}
+ $('evoStreak').textContent=streak+' '+(streak===1?'dia':'dias');
+ const weekHtml=foods7.map(x=>'<div class="evo-day '+(evoDayCompleted(x.date)?'done':'')+'"><b>'+fmt(x.date).slice(0,5)+'</b><br>'+evoStarsForDay(x.date)+'/5</div>').join('');
+ $('evoWeekGrid').innerHTML=weekHtml;
+ const goal=Math.max(.1,evoNum(settings.walkGoalKm||5));
+ if($('evoWalkGoal'))$('evoWalkGoal').value=goal;
+ const cards=db.cardios&&db.cardios[date]||[];
+ const walks=cards.filter(x=>/caminhada|esteira/i.test(x.type||''));
+ const km=walks.reduce((n,x)=>n+evoNum(x.km),0),mins=walks.reduce((n,x)=>n+evoNum(x.min),0);
+ const kcal=walks.reduce((n,x)=>n+evoNum(x.kcal),0),hasKcal=walks.some(x=>x.kcal!=null&&x.kcal!=='');
+ const pct=Math.min(100,Math.round(km/goal*100));
+ $('evoWalkKm').textContent=km.toFixed(1)+' km';$('evoWalkMin').textContent=mins+' min';$('evoWalkKcal').textContent=hasKcal?kcal.toFixed(0)+' kcal':'—';$('evoWalkPct').textContent=pct+'%';
+ $('evoRouteProgress').setAttribute('stroke-dasharray',pct+' '+(100-pct));
+ if($('evoWalkCalories'))$('evoWalkCalories').value=walks.length&&walks[walks.length-1].kcal!=null?walks[walks.length-1].kcal:'';
+ const mob=db.mobility&&db.mobility[date]||{},mobGoal=Math.max(1,evoNum(mob.goalMinutes||15)),mobMin=evoNum(mob.minutes),mobPct=Math.min(100,Math.round(mobMin/mobGoal*100));
+ $('evoMobilityPct').textContent=mobPct+'%';$('evoMobilityTime').textContent=mobMin+' min';$('evoMobilityGoalLabel').textContent=mobGoal+' min';
+ $('evoMobilityRing').setAttribute('stroke-dashoffset',String(308-(308*mobPct/100)));
+ $('evoMobilityMinutes').value=mobMin||'';$('evoMobilityGoal').value=mobGoal;
+ const equipment=(db.gymProfile&&db.gymProfile.equipment)||[];
+ $('evoGymContext').textContent=(db.gymProfile&&db.gymProfile.name?db.gymProfile.name+' · ':'')+(equipment.length?'Equipamentos disponíveis: '+equipment.join(', '):'Academia ainda não configurada pelo mentor. Os treinos registrados continuam preservados.');
+ const workouts=db.workouts&&db.workouts[date]||[];
+ const groups=workouts.map(x=>x.group||x.exercise||'');
+ const ids=evoBodyGroup(groups);
+ root.querySelectorAll('.evo-muscle').forEach(x=>x.classList.remove('active'));
+ ids.forEach(id=>{const el=$(id);if(el)el.classList.add('active')});
+ $('evoWorkoutDetails').textContent=workouts.length?workouts.map(x=>(x.group||'Treino')+' · '+x.exercise).join(' | '):'Nenhum exercício registrado hoje. As regiões serão destacadas conforme os exercícios registrados.';
+ const all7=foods7.map(x=>{
+  const totals=x.foods.reduce((a,f)=>({p:a.p+evoNum(f.protein),c:a.c+evoNum(f.carbsTotal),fat:a.fat+evoNum(f.fat)}),{p:0,c:0,fat:0});
+  const macroUnknown=x.foods.some(f=>f.protein==null||f.carbsTotal==null||f.fat==null);
+  return '<div class="evo-food-day"><div class="evo-meal-title"><span>'+fmt(x.date)+'</span><span class="tag">'+x.foods.length+' porções</span></div>'+(x.foods.length?'<div class="evo-macro-grid">'+evoMacro('Proteínas',totals.p.toFixed(1),'g')+evoMacro('Carboidratos',totals.c.toFixed(1),'g')+evoMacro('Gorduras',totals.fat.toFixed(1),'g')+'</div>'+(macroUnknown?'<div class="muted">Há porções com macronutrientes não informados; totais parciais.</div>':''):'<div class="muted">Sem refeições registradas.</div>')+'</div>';
+ }).join('');
+ $('evoNutritionWeek').innerHTML=all7;
+ const todayFoods=db.foods&&db.foods[date]||[];
+ const meals=['Café da manhã','Almoço','Lanche','Jantar','Ceia'];
+ $('evoNutritionMeals').innerHTML='<h3 style="font:18px Georgia,serif;margin:12px 0 4px">Porções de hoje</h3>'+ (todayFoods.length?meals.map(meal=>{
+  const list=todayFoods.filter(x=>x.meal===meal);if(!list.length)return '';
+  return '<div class="evo-meal"><div class="evo-meal-title">'+meal+'</div>'+list.map(x=>{
+   const known=[['Proteínas',x.protein],['Carboidratos',x.carbsTotal],['Gorduras',x.fat]].filter(a=>a[1]!==null&&a[1]!==undefined&&a[1]!=='');
+   return '<div style="padding:7px 0"><b>'+evoEsc(x.name)+'</b> <span class="muted">· '+evoEsc(x.qty||'porção não informada')+'</span><div class="evo-macro-grid">'+(known.length?known.map(a=>evoMacro(a[0],evoNum(a[1]).toFixed(1),'g')).join(''):'<div class="muted">Macronutrientes não informados nesta porção.</div>')+'</div></div>';
+  }).join('')+'</div>';
+ }).join(''):'<div class="muted">Registre as refeições na aba Alimentação para visualizar as porções e os macronutrientes.</div>');
+ $('evoAwardHistory').innerHTML=awards.length?'<h3 style="font:18px Georgia,serif;margin:14px 0 5px">Histórico de conquistas</h3>'+awards.slice().reverse().map(x=>'<div class="entry"><b>'+(x.type==='weekly'?'🏅 Medalha semanal':'🏆 Troféu mensal')+'</b><div class="muted">'+fmt(x.date)+' · '+evoEsc(x.criterion)+'</div></div>').join(''):'<p class="muted">Suas conquistas aparecerão aqui quando os critérios forem alcançados.</p>';
+ renderGymProfile();
+}
+
 function init(){ $('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(''+b.dataset.tab).classList.add('active');render()});const d=dayData();['water','strength','cardio','vegetables','waterCups','weight','dayNotes'].forEach(k=>{if($(k))$(k).type==='checkbox'?$(k).checked=!!d[k]:$(k).value=d[k]??''});const r=db.recovery[today()]||{};['sleepHours','sleepQuality','energy','recovery'].forEach(k=>$(k).value=r[k]??'');$('baseSugar').value=db.baseline.sugar??'';$('baseRefined').value=db.baseline.refined??'';render()}
 function saveDay(){let d={...dayData()};['water','strength','cardio','vegetables'].forEach(k=>d[k]=$(k).checked);['waterCups','weight','dayNotes'].forEach(k=>d[k]=$(k).value);db.days[today()]=d;persist();alert('Registro diário salvo.')}
 const NUTRITION_DB_VERSION='TACO-4e-curated-1';
@@ -543,7 +717,7 @@ function saveCustomNutritionFood(){
 function addFood(){let name=$('foodName').value.trim();if(!name)return alert('Informe o alimento.');(db.foods[today()]??=[]).push({meal:$('mealType').value,name,qty:$('foodQty').value,protein:num('foodProtein'),carbsTotal:num('foodCarbs'),sugar:num('foodSugar'),fat:num('foodFat'),fruitGrams:num('foodFruit'),refined:num('foodRefined'),fiber:$('foodFiber').checked,kcal:null});['foodName','foodQty','foodProtein','foodCarbs'].forEach(k=>$(k).value='');['foodSugar','foodFat','foodFruit','foodRefined'].forEach(k=>$(k).value='0');$('foodFiber').checked=false;persist()}
 function saveBaseline(){db.baseline=db.baseline||{};db.baseline.sugar=num('baseSugar');db.baseline.refined=num('baseRefined');db.baseline.carbsTotal=num('baseCarbs');db.baseline.protein=num('baseProtein');persist()}
 function addWorkout(){let ex=$('exercise').value.trim();if(!ex)return alert('Informe o exercício.');(db.workouts[today()]??=[]).push({group:$('workoutName').value,exercise:ex,sets:$('sets').value,load:num('load'),note:$('workoutNote').value});['exercise','sets','load','workoutNote'].forEach(k=>$(k).value='');persist()}
-function addCardio(){let min=num('cardioMin');if(!min)return alert('Informe a duração.');(db.cardios[today()]??=[]).push({type:$('cardioType').value,min,km:num('cardioKm'),intensity:$('cardioIntensity').value});$('cardioMin').value='';$('cardioKm').value='';persist()}
+function addCardio(){let min=num('cardioMin');if(!min)return alert('Informe a duração.');(db.cardios[today()]??=[]).push({type:$('cardioType').value,min,km:num('cardioKm'),kcal:num('cardioCalories'),intensity:$('cardioIntensity').value});$('cardioMin').value='';$('cardioKm').value='';if($('cardioCalories'))$('cardioCalories').value='';persist()}
 function saveRecovery(){db.recovery[today()]={sleepHours:$('sleepHours').value,sleepQuality:$('sleepQuality').value,energy:$('energy').value,recovery:$('recovery').value};persist();alert('Recuperação salva.')}
 function saveMentorNote(){let t=$('mentorNote').value.trim();if(!t)return;(db.mentorNotes??=[]).unshift({date:today(),text:t});$('mentorNote').value='';persist()}
 function fmt(d){return new Date(d+'T12:00:00').toLocaleDateString('pt-BR')}
@@ -806,6 +980,9 @@ render=function(){
 saveBaseline=saveBaselineWithEngine;
 addFood=addFoodWithEngine;
 sumFoods=sumFoodsWithEngine;
+
+const renderWithMinhaEvolucao=render;
+render=function(){renderWithMinhaEvolucao();renderMyEvolution();};
 $('planWeek').addEventListener('change',renderMealPlanUI);
 $('fastingProfile').addEventListener('change',()=>{const p=readPlanSettings();$('mealPlanOutput').dataset.fastingHours=String(fastingHours(p));});
 $('baseCarbs').value=db.baseline.carbsTotal??'';
