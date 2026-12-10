@@ -5,6 +5,11 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 
 ## O que foi adicionado
 - Aba **Minha Evolução**, mantendo a aba anterior como **Histórico**.
+- Ilustrações vetoriais refinadas para mobilidade e mapas anatômicos frontal/posterior; circuito de caminhada com identidade visual editorial. As imagens são recursos ilustrativos, sem representar medições ou execução real.
+- Resumo dos últimos sete dias consolida exercícios, exercícios distintos, caminhada, check-ins alimentares e dias com recuperação a partir das datas já existentes no estado do perfil.
+- O mapa muscular considera todos os exercícios registrados no período recente, em vez de consultar somente o dia atual.
+- A caminhada consolida distância, duração e calorias informadas no período; a comparação da meta usa a meta diária multiplicada por sete.
+- A visualização nutricional prioriza o registro alimentar mais recente dentro dos últimos sete dias e mostra check-ins separadamente, sem converter respostas de check-in em porções ou macronutrientes.
 - Resumo diário com estrelas do dia, estrelas da semana, total acumulado de estrelas, medalhas, troféus e sequência.
 - Nutrição com distribuição visual de proteínas, carboidratos e gorduras; prato de cada refeição dividido visualmente pelos alimentos; cada alimento pode ser expandido para consultar os macros da porção; totais de sete dias; e exibição do planejamento alimentar de sete dias quando aprovado.
 - Caminhada com circuito sinuoso, distância e duração agregadas dos registros de caminhada/esteira, meta em quilômetros e calorias informadas manualmente.
@@ -22,6 +27,8 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 - Conquistas são gravadas em `achievementAwards` no estado do perfil e não são removidas automaticamente. A aba apresenta progresso atual até a próxima medalha e o próximo troféu, além de data, critério e histórico das conquistas já recebidas.
 - A porcentagem de mobilidade representa somente tempo realizado / tempo planejado.
 - Calorias não são estimadas. Só aparecem quando informadas.
+- Indicadores de resumo usam uma janela móvel de sete dias. Registros históricos fora dessa janela permanecem no histórico geral e não são apagados.
+- Check-ins alimentares não equivalem a refeições detalhadas; não geram macros, porções ou calorias.
 - O cadastro manual de uma nova porção exige pelo menos dois valores explícitos entre proteínas, carboidratos e gorduras. Porções da base nutricional exibem os três valores disponíveis.
 - Macronutrientes ausentes em registros antigos não são inferidos; totais com lacunas são identificados como parciais.
 - A estrutura da academia fica no estado do perfil selecionado, portanto é individual por mentorada. A visualização muscular usa os grupos e exercícios registrados; não prescreve exercícios automaticamente.
