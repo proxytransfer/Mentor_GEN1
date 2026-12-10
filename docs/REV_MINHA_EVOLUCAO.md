@@ -10,11 +10,11 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 - Caminhada com circuito sinuoso, distância e duração agregadas dos registros de caminhada/esteira, meta em quilômetros e calorias informadas manualmente.
 - Mobilidade com personagem ilustrativa, tempo realizado, meta e indicador circular limitado a 100%.
 - Musculação com representação corporal frontal/posterior e destaque aproximado das regiões identificadas nos grupos/exercícios registrados.
-- Configuração de equipamentos por perfil de mentorada: halteres, barras/anilhas, máquinas, cabos, Smith, elásticos, peso corporal e cardio. A lista de sugestões no registro de treino filtra exercícios pela estrutura configurada.
+- Configuração de equipamentos por perfil de mentorada: halteres, barras/anilhas, máquinas, cabos, Smith, elásticos, peso corporal e cardio. A lista de sugestões no registro de treino filtra exercícios pela estrutura configurada; o calendário de musculação é individual e definido pelo Mentor.
 - Programação semanal de metas pelo Mentor, por dia da semana: alimentação, musculação, cardio, mobilidade e hábitos.
 
 ## Regras
-- Alimentação é programada nos sete dias por padrão.
+- Alimentação é obrigatória nos sete dias; o controle fica marcado e bloqueado no painel do Mentor. Musculação, cardio, mobilidade e hábitos são configurados por dia, conforme a rotina e a academia de cada participante.
 - As demais metas só contam nos dias em que o Mentor as programar. Dia sem treino programado não é falha.
 - Cada meta programada e concluída gera uma estrela, até cinco por dia.
 - Medalha semanal: pelo menos cinco dos sete dias com todas as metas programadas concluídas; a semana é fechada no domingo.
