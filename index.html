@@ -784,11 +784,13 @@ function evoBodyGroup(workouts){
   const exercise=(workout.exercise||'').toLocaleLowerCase('pt-BR');
   const group=(workout.group||'').toLocaleLowerCase('pt-BR');
   let specific=false;
-  if(/supino|crucifixo|peito|peitoral/.test(exercise)){ids.add('muscle-chest');ids.add('muscle-core-front');specific=true}
-  if(/puxada|remada|costas/.test(exercise)){ids.add('muscle-back');specific=true}
+  if(/crucifixo invertido/.test(exercise)){ids.add('muscle-back');ids.add('muscle-shoulders-front');specific=true}
+  else if(/supino|crucifixo|peito|peitoral/.test(exercise)){ids.add('muscle-chest');ids.add('muscle-core-front');specific=true}
+  if(/puxada|remada|costas|terra/.test(exercise)){ids.add('muscle-back');specific=true}
   if(/ombro|desenvolvimento|elevação lateral|elevacao lateral/.test(exercise)){ids.add('muscle-shoulders-front');specific=true}
   if(/rosca|bíceps|biceps|tríceps|triceps|polia/.test(exercise)){ids.add('muscle-arms-front');ids.add('muscle-arms-front-r');ids.add('muscle-arms-back');specific=true}
-  if(/leg press|agach|extensora|quadríceps|quadriceps|passada|afundo/.test(exercise)){ids.add('muscle-quads-left');ids.add('muscle-quads-right');specific=true}
+  if(/leg press|agach|passada|afundo/.test(exercise)){ids.add('muscle-quads-left');ids.add('muscle-quads-right');ids.add('muscle-glutes');specific=true}
+  else if(/extensora|quadríceps|quadriceps/.test(exercise)){ids.add('muscle-quads-left');ids.add('muscle-quads-right');specific=true}
   if(/flexora|stiff|terra|romeno|posterior/.test(exercise)){ids.add('muscle-hamstrings-left');ids.add('muscle-hamstrings-right');specific=true}
   if(/glúteo|gluteo|hip thrust|elevação pélvica|elevacao pelvica|abdução|abducao|coice/.test(exercise)){ids.add('muscle-glutes');specific=true}
   if(/panturrilha|calf/.test(exercise)){ids.add('muscle-calves-left');ids.add('muscle-calves-right');ids.add('muscle-calves-back-left');ids.add('muscle-calves-back-right');specific=true}
