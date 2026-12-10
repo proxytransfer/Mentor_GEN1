@@ -710,7 +710,8 @@ function renderMyEvolution(){
  const macroSum=plateTotals.p+plateTotals.c+plateTotals.fat||1, circumference=314;
  const plateSegments=[['evoPlateProtein',plateTotals.p],['evoPlateCarbs',plateTotals.c],['evoPlateFat',plateTotals.fat]];
  let offset=0;plateSegments.forEach(([id,value])=>{const length=value/macroSum*circumference,el=$(id);el.setAttribute('stroke-dasharray',length+' '+(circumference-length));el.setAttribute('stroke-dashoffset',String(-offset));offset+=length});
- $('evoPlateLegend').innerHTML='Proteínas <b>'+plateTotals.p.toFixed(1)+' g</b><br>Carboidratos <b>'+plateTotals.c.toFixed(1)+' g</b><br>Gorduras <b>'+plateTotals.fat.toFixed(1)+' g</b>';
+ const plateUnknown=todayFoodsForPlate.filter(x=>x.protein==null||x.carbsTotal==null||x.fat==null).length;
+ $('evoPlateLegend').innerHTML='Proteínas <b>'+plateTotals.p.toFixed(1)+' g</b><br>Carboidratos <b>'+plateTotals.c.toFixed(1)+' g</b><br>Gorduras <b>'+plateTotals.fat.toFixed(1)+' g</b>'+(plateUnknown?'<br><span class="muted">Totais parciais: '+plateUnknown+' porção(ões) com dados incompletos.</span>':'');
  $('evoPlateKcal').textContent=plateTotals.kcal>0?plateTotals.kcal.toFixed(0)+' kcal registradas':'Energia não informada em todas as porções.';
 
  const all7=foods7.map(x=>{
@@ -725,7 +726,7 @@ function renderMyEvolution(){
   const list=todayFoods.filter(x=>x.meal===meal);if(!list.length)return '';
   return '<div class="evo-meal"><div class="evo-meal-title">'+meal+'</div>'+list.map(x=>{
    const known=[['Proteínas',x.protein],['Carboidratos',x.carbsTotal],['Gorduras',x.fat]].filter(a=>a[1]!==null&&a[1]!==undefined&&a[1]!=='');
-   return '<div style="padding:7px 0"><b>'+evoEsc(x.name)+'</b> <span class="muted">· '+evoEsc(x.qty||'porção não informada')+'</span><div class="evo-macro-grid">'+(known.length?known.map(a=>evoMacro(a[0],evoNum(a[1]).toFixed(1),'g')).join(''):'<div class="muted">Macronutrientes não informados nesta porção.</div>')+'</div></div>';
+   return '<div style="padding:7px 0"><b>'+evoEsc(x.name)+'</b> <span class="muted">· '+evoEsc(x.qty||'porção não informada')+'</span><div class="evo-macro-grid">'+(known.length?known.map(a=>evoMacro(a[0],evoNum(a[1]).toFixed(1),'g')).join(''):'<div class="muted">Macronutrientes não informados nesta porção.</div>')+'</div>'+(known.length<2?'<div class="muted">Registro antigo/incompleto: menos de dois macronutrientes disponíveis.</div>':'')+'</div>';
   }).join('')+'</div>';
  }).join(''):'<div class="muted">Registre as refeições na aba Alimentação para visualizar as porções e os macronutrientes.</div>');
  $('evoAwardHistory').innerHTML=awards.length?'<h3 style="font:18px Georgia,serif;margin:14px 0 5px">Histórico de conquistas</h3>'+awards.slice().reverse().map(x=>'<div class="entry"><b>'+(x.type==='weekly'?'🏅 Medalha semanal':'🏆 Troféu mensal')+'</b><div class="muted">'+fmt(x.date)+' · '+evoEsc(x.criterion)+'</div></div>').join(''):'<p class="muted">Suas conquistas aparecerão aqui quando os critérios forem alcançados.</p>';
@@ -812,7 +813,7 @@ function render(){
  let f=db.foods[currentDate]||[],s=sumFoods(),w=db.workouts[currentDate]||[],c=db.cardios[currentDate]||[],r=db.recovery[currentDate]||{};
  $('stMeals').textContent=f.length;$('stTrain').textContent=w.length?'Sim':'—';$('stSleep').textContent=r.sleepHours?r.sleepHours+' h':'—';
  $('sumProtein').textContent=s.p.toFixed(1);$('sumSugar').textContent=s.s.toFixed(1);$('sumRefined').textContent=s.c.toFixed(1);
- $('foodList').innerHTML=f.map(x=>`<div class="entry"><b>${esc(x.name)}</b> <span class="tag">${esc(x.meal)}</span><div class="muted">${esc(x.qty||'')} · proteína ${Number(x.protein||0).toFixed(1)} g · carboidratos ${x.carbsTotal==null?'não informados':Number(x.carbsTotal).toFixed(1)+' g'} · gorduras ${Number(x.fat||0).toFixed(1)} g · kcal ${x.kcal==null?'—':Number(x.kcal).toFixed(0)} · açúcar adicionado ${x.sugar==null?'não informado':Number(x.sugar).toFixed(1)+' g'} · fibras ${x.fiberGrams!=null?Number(x.fiberGrams).toFixed(1)+' g':(x.fiber===true?'quantidade não informada':'—')}</div></div>`).join('')||'<p class="muted">Nenhum alimento registrado hoje.</p>';
+ $('foodList').innerHTML=f.map(x=>`<div class="entry"><b>${esc(x.name)}</b> <span class="tag">${esc(x.meal)}</span><div class="muted">${esc(x.qty||'')} · proteína ${x.protein==null?'não informada':Number(x.protein).toFixed(1)+' g'} · carboidratos ${x.carbsTotal==null?'não informados':Number(x.carbsTotal).toFixed(1)+' g'} · gorduras ${x.fat==null?'não informadas':Number(x.fat).toFixed(1)+' g'} · kcal ${x.kcal==null?'—':Number(x.kcal).toFixed(0)} · açúcar adicionado ${x.sugar==null?'não informado':Number(x.sugar).toFixed(1)+' g'} · fibras ${x.fiberGrams!=null?Number(x.fiberGrams).toFixed(1)+' g':(x.fiber===true?'quantidade não informada':'—')}</div></div>`).join('')||'<p class="muted">Nenhum alimento registrado hoje.</p>';
  $('workoutList').innerHTML=w.map(x=>`<div class="entry"><b>${esc(x.exercise)}</b> · ${esc(x.sets)} · ${x.load} kg <div class="muted">${esc(x.group)} ${esc(x.note)}</div></div>`).join('');
  $('cardioList').innerHTML=c.map(x=>`<div class="entry"><b>${esc(x.type)}</b> · ${x.min} min · ${x.km||'—'} km · ${esc(x.intensity)}</div>`).join('');
  let baseline=db.baseline||{},ts=baseline.sugar!=null?baseline.sugar*.5:null,tr=baseline.refined!=null?baseline.refined*.5:null;
