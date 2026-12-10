@@ -98,7 +98,8 @@ test('nutrition portions expose individual macros and plate interaction', () => 
 
 test('weekly awards only close on Sunday and use five completed planned days', () => {
   const awards = extractFunction('evoEnsureAwards');
-  assert.match(awards, /dayOfWeek===0/);
+  assert.match(awards, /if\(dayOfWeek!==0\)monday\.setDate/);
+  assert.match(awards, /weekFinished=dayOfWeek!==0/);
   assert.match(awards, /weekDone>=5/);
   assert.match(awards, /monthDays>=20/);
 });
