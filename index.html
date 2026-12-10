@@ -605,6 +605,7 @@ function evoEnsureAwards(){
  const awards=db.achievementAwards,now=today();
  const nowDate=new Date(now+'T12:00:00'),dayOfWeek=nowDate.getDay();
  const monday=new Date(nowDate);monday.setDate(monday.getDate()-(dayOfWeek===0?6:dayOfWeek-1));
+ if(dayOfWeek!==0)monday.setDate(monday.getDate()-7);
  const mondayKey=[monday.getFullYear(),String(monday.getMonth()+1).padStart(2,'0'),String(monday.getDate()).padStart(2,'0')].join('-');
  const weekDates=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(d.getDate()+i);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')});
  const weekDone=weekDates.filter(d=>d<=now&&evoPlannedGoals(d).length>0&&evoDayCompleted(d)).length;
@@ -667,7 +668,7 @@ function renderMyEvolution(){
  const awards=db.achievementAwards||[];
  $('evoMedals').textContent=awards.filter(x=>x.type==='weekly').length;
  $('evoTrophies').textContent=awards.filter(x=>x.type==='monthly').length;
- let streak=0;for(let i=0;i<366;i++){const d=evoDateOffset(i);if(evoDayCompleted(d))streak++;else break}
+ let streak=0;for(let i=0;i<366;i++){const d=evoDateOffset(i),planned=evoPlannedGoals(d);if(!planned.length)continue;if(evoDayCompleted(d))streak++;else break}
  $('evoStreak').textContent=streak+' '+(streak===1?'dia':'dias');
  const weekHtml=foods7.map(x=>'<div class="evo-day '+(evoDayCompleted(x.date)?'done':'')+'"><b>'+fmt(x.date).slice(0,5)+'</b><br>'+evoStarsForDay(x.date)+'/5</div>').join('');
  $('evoWeekGrid').innerHTML=weekHtml;
