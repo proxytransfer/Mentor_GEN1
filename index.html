@@ -145,7 +145,13 @@ function stateFingerprint(value){
  return (hash>>>0).toString(16);
 }
 function markStateSynced(id,value){
- localStorage.setItem(KEY+'_syncmeta',JSON.stringify({participantId:id,fingerprint:stateFingerprint(value),confirmedAt:new Date().toISOString()}));
+ localStorage.setItem(KEY+'_syncmeta',JSON.stringify({participantId:id,fingerprint:stateFingerprint(value),baseData:value,confirmedAt:new Date().toISOString()}));
+}
+function getSyncBase(id){
+ try{
+  const checkpoint=JSON.parse(localStorage.getItem(KEY+'_syncmeta')||'null');
+  return checkpoint&&checkpoint.participantId===id&&checkpoint.baseData&&typeof checkpoint.baseData==='object'?checkpoint.baseData:{};
+ }catch(e){return {}}
 }
 function hasUnsyncedLocalState(id,value){
  try{
@@ -161,23 +167,23 @@ async function syncToCloud(){
   let pass=0,confirmed=false;
   do{
    syncRequested=false;
-   const sentRevision=localRevision,snapshot=JSON.parse(JSON.stringify(db));
+   const sentRevision=localRevision,snapshot=JSON.parse(JSON.stringify(db)),baseSnapshot=getSyncBase(activeParticipant);
    const {data:authData,error:authError}=await sb.auth.getSession();
    if(authError)throw new Error('Não foi possível recuperar a sessão. Os dados locais foram preservados. '+authError.message);
    if(!authData.session)throw new Error('Sessão não disponível. Reconecte usando o código de acesso.');
-   const {data:rpcData,error:rpcError}=await sb.rpc('sync_program_state',{p_participant_id:activeParticipant,p_data:snapshot});
+   const {data:rpcData,error:rpcError}=await sb.rpc('sync_program_state_delta',{p_participant_id:activeParticipant,p_data:snapshot,p_base_data:baseSnapshot});
    if(rpcError)throw rpcError;
    const rpcRow=Array.isArray(rpcData)?rpcData[0]:rpcData;
    if(!rpcRow||!rpcRow.data||typeof rpcRow.data!=='object')throw new Error('O banco não retornou o documento mesclado. Nenhuma confirmação foi exibida.');
    if(participantId!==activeParticipant)throw new Error('O perfil ativo mudou durante a sincronização. Repita a operação no perfil atual.');
-   db=localRevision===sentRevision?rpcRow.data:mergeParticipantState(rpcRow.data,db);
+   db=localRevision===sentRevision?rpcRow.data:mergeParticipantDelta(rpcRow.data,baseSnapshot,db);
    localStorage.setItem(KEY,JSON.stringify(db));
    if(localRevision!==sentRevision)syncRequested=true;
    const {data:verified,error:verifyError}=await sb.from('program_state').select('data,updated_at').eq('participant_id',activeParticipant).single();
    if(verifyError)throw verifyError;
    if(!verified||!verified.data)throw new Error('A gravação ocorreu, mas a leitura de confirmação não retornou o estado.');
    if(localRevision!==sentRevision){
-    db=mergeParticipantState(verified.data,db);localStorage.setItem(KEY,JSON.stringify(db));syncRequested=true;
+    db=mergeParticipantDelta(verified.data,baseSnapshot,db);localStorage.setItem(KEY,JSON.stringify(db));syncRequested=true;
    }else if(stableJsonStringify(verified.data)!==stableJsonStringify(db)){
     db=mergeParticipantState(verified.data,db);localStorage.setItem(KEY,JSON.stringify(db));syncRequested=true;
    }else{
@@ -269,6 +275,36 @@ function mergeParticipantState(remoteValue,localValue){
   };
   return merge(remoteValue,localValue);
 }
+function mergeParticipantDelta(remoteValue,baseValue,localValue){
+ const isRecord=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
+ if(Array.isArray(baseValue)&&Array.isArray(localValue)){
+  const baseCounts=new Map(),localCounts=new Map(),additions=[];
+  const keyOf=item=>stableJsonStringify(item);
+  baseValue.forEach(item=>{const key=keyOf(item);baseCounts.set(key,(baseCounts.get(key)||0)+1)});
+  localValue.forEach(item=>{const key=keyOf(item),seen=(localCounts.get(key)||0)+1;localCounts.set(key,seen);if(seen>(baseCounts.get(key)||0))additions.push(item)});
+  return mergeParticipantState(Array.isArray(remoteValue)?remoteValue:[],additions);
+ }
+ if(isRecord(baseValue)&&isRecord(localValue)){
+  const result={...(isRecord(remoteValue)?remoteValue:{})};
+  const keys=new Set([...Object.keys(baseValue),...Object.keys(localValue)]);
+  keys.forEach(key=>{
+   const hasBase=Object.prototype.hasOwnProperty.call(baseValue,key),hasLocal=Object.prototype.hasOwnProperty.call(localValue,key),hasRemote=Object.prototype.hasOwnProperty.call(result,key);
+   if(hasLocal){
+    if(hasBase){
+     if(stableJsonStringify(localValue[key])!==stableJsonStringify(baseValue[key])){
+      result[key]=mergeParticipantDelta(hasRemote?result[key]:undefined,baseValue[key],localValue[key]);
+     }
+    }else{
+     result[key]=hasRemote?mergeParticipantState(result[key],localValue[key]):localValue[key];
+    }
+   }else if(hasBase){
+    delete result[key];
+   }
+  });
+  return result;
+ }
+ return stableJsonStringify(baseValue)!==stableJsonStringify(localValue)?localValue:remoteValue;
+}
 function saveParticipantRecoverySnapshot(participantKey,localData,remoteData){
   const recoveryKey=KEY+'_recovery_'+(participantKey||'unassigned');
   if(localStorage.getItem(recoveryKey))return recoveryKey;
@@ -286,11 +322,10 @@ async function loadParticipantState(id,savedConnection){
   const remoteData=remote.data&&remote.data.data&&typeof remote.data.data==='object'?remote.data.data:{};
   let nextState=remoteData;
   if(localPending){
-    const merged=mergeParticipantState(remoteData,localSnapshot);
-    if(hasParticipantData(localSnapshot)&&stableJsonStringify(merged)!==stableJsonStringify(remoteData)){
+    if(hasParticipantData(localSnapshot)&&stableJsonStringify(localSnapshot)!==stableJsonStringify(remoteData)){
       saveParticipantRecoverySnapshot(id,localSnapshot,remoteData);
     }
-    nextState=merged;
+    nextState=localSnapshot;
   }else if(!sameParticipant&&hasParticipantData(localSnapshot)){
     saveParticipantRecoverySnapshot(savedConnection&&savedConnection.participantId,localSnapshot,null);
   }
@@ -948,12 +983,15 @@ async function refreshRemoteParticipantState(force=false){
   if(participantId!==activeParticipant)return false;
   const remoteData=stateRow&&stateRow.data&&typeof stateRow.data==='object'?stateRow.data:{};
   const localPending=hasUnsyncedLocalState(activeParticipant,db);
-  const before=stableJsonStringify(db);
-  const merged=localPending?mergeParticipantState(remoteData,db):remoteData;
-  const mergedString=stableJsonStringify(merged),remoteString=stableJsonStringify(remoteData);
-  if(mergedString!==before){
-   db=merged;localRevision++;localStorage.setItem(KEY,JSON.stringify(db));
+  let stateChanged=false;
+  if(localPending){
+   const synced=await syncToCloud();
+   if(!synced)return false;
+   stateChanged=true;
+  }else if(stableJsonStringify(remoteData)!==stableJsonStringify(db)){
+   db=remoteData;localRevision++;localStorage.setItem(KEY,JSON.stringify(db));
    if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();
+   stateChanged=true;
   }
   if(assessmentRow){
    const localAt=db.foodAssessmentSavedAt?new Date(db.foodAssessmentSavedAt).getTime():0;
@@ -967,12 +1005,24 @@ async function refreshRemoteParticipantState(force=false){
     await syncFoodAssessmentToCloud({silent:true});
    }
   }
-  if(mergedString===remoteString)markStateSynced(activeParticipant,db);
-  if(mergedString!==before)render();
-  if(mergedString!==remoteString){
-   const synced=await syncToCloud();
-   if(!synced)return false;
+  const assessmentMirrorChanged=!!assessmentRow&&(
+   stableJsonStringify(db.foodAssessment||{})!==stableJsonStringify(assessmentRow.assessment||{})||
+   db.foodAssessmentSavedAt!==assessmentRow.saved_at||
+   db.foodAssessmentCloudSavedAt!==assessmentRow.saved_at
+  );
+  if(assessmentMirrorChanged){
+   db.foodAssessment=assessmentRow.assessment||{};
+   db.foodAssessmentSavedAt=assessmentRow.saved_at;
+   db.foodAssessmentCloudSavedAt=assessmentRow.saved_at;
+   localRevision++;localStorage.setItem(KEY,JSON.stringify(db));stateChanged=true;
   }
+  if(stateChanged&&assessmentMirrorChanged){
+   const mirrored=await syncToCloud();
+   if(!mirrored)return false;
+  }else if(!localPending){
+   markStateSynced(activeParticipant,db);
+  }
+  if(stateChanged)render();
   return true;
  }catch(e){
   if(force)throw e;
