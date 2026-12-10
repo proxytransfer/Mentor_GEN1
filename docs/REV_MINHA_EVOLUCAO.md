@@ -5,7 +5,7 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 
 ## O que foi adicionado
 - Aba **Minha Evolução**, mantendo a aba anterior como **Histórico**.
-- Ilustrações vetoriais refinadas para mobilidade e mapas anatômicos frontal/posterior; circuito de caminhada com identidade visual editorial. As imagens são recursos ilustrativos, sem representar medições ou execução real.
+- Prévia oficial do modelo feminino 3D do CGTrader na área de mobilidade; circuito de caminhada com identidade visual editorial. A prévia é uma imagem do anúncio, não o modelo 3D interativo.
 - Resumo dos últimos sete dias consolida exercícios, exercícios distintos, caminhada, check-ins alimentares e dias com recuperação a partir das datas já existentes no estado do perfil.
 - O mapa muscular considera todos os exercícios registrados no período recente, em vez de consultar somente o dia atual.
 - A caminhada consolida distância, duração e calorias informadas no período; a comparação da meta usa a meta diária multiplicada por sete.
@@ -13,8 +13,8 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 - Resumo diário com estrelas do dia, estrelas da semana, total acumulado de estrelas, medalhas, troféus e sequência.
 - Nutrição com distribuição visual de proteínas, carboidratos e gorduras; prato de cada refeição dividido visualmente pelos alimentos; cada alimento pode ser expandido para consultar os macros da porção; totais de sete dias; e exibição do planejamento alimentar de sete dias quando aprovado.
 - Caminhada com circuito sinuoso, distância e duração agregadas dos registros de caminhada/esteira, meta em quilômetros e calorias informadas manualmente.
-- Mobilidade com personagem ilustrativa, tempo realizado, meta e indicador circular limitado a 100%.
-- Musculação com representação corporal frontal/posterior e destaque aproximado das regiões identificadas nos grupos/exercícios registrados.
+- Mobilidade com prévia oficial do Modelo 1 (CGTrader), tempo realizado, meta e indicador circular limitado a 100%. O modelo 3D animado completo depende da aquisição e disponibilização dos arquivos licenciados.
+- Musculação com incorporação do Modelo 3 (Draw Practice Lab) em iframe, mantendo o contexto e os detalhes dos exercícios registrados no app. O conteúdo interativo é servido pelo site externo.
 - Configuração de equipamentos por perfil de mentorada: halteres, barras/anilhas, máquinas, cabos, Smith, elásticos, peso corporal e cardio. A lista de sugestões no registro de treino filtra exercícios pela estrutura configurada; o calendário de musculação é individual e definido pelo Mentor.
 - Programação semanal de metas pelo Mentor, por dia da semana: alimentação, musculação, cardio, mobilidade e hábitos.
 
@@ -61,3 +61,11 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 - JavaScript inline passou na verificação sintática; IDs HTML sem duplicação e handlers inline sem referências ausentes. Os testes locais de lógica cobriram mesclagem de arrays, idempotência de reconexão, RPC de três vias, leitura de confirmação, checkpoints, critérios de conquistas e porções nutricionais.
 - Testes de regressão foram adicionados a `tests/session-recovery.test.cjs` e `supabase/tests/atomic_program_state_sync.sql`.
 - **Teste real reservado ao usuário:** fluxo visual em celular, troca de dados entre sessões independentes e publicação do frontend. O commit na `main` não comprova publicação do site.
+
+
+## REV — Substituição das referências anatômicas
+- **Mobilidade:** substituída a ilustração vetorial rejeitada pela imagem de capa oficial do Modelo 1, vinculada diretamente ao anúncio CGTrader. A imagem não é apresentada como visualizador 3D; o rig/animações exigem aquisição e inclusão dos arquivos licenciados.
+- **Musculação:** substituído o mapa vetorial frontal/posterior pelo Modelo 3 incorporado via iframe (https://draw.racolw.org/?lang=en&page=female-muscles), com link alternativo para abertura externa.
+- **Preservado:** campos de minutos/meta, indicador de mobilidade, dados e renderização dos exercícios, contexto da academia, sincronização e demais componentes da aba.
+- **Removido:** apenas os SVGs vetoriais anatômicos rejeitados e seus estilos específicos. Nenhum dado foi removido.
+- **Limite da integração:** o iframe depende de o site externo permitir incorporação no navegador. O Modelo 1 está representado pela prévia oficial; a integração 3D animada completa ainda depende do arquivo licenciado.
