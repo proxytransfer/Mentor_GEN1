@@ -117,3 +117,16 @@ test('initial state load uses remote state when the local checkpoint is current'
   assert.match(load, /if\(localPending\)/);
   assert.match(load, /markStateSynced\(id,db\)/);
 });
+
+
+test('rest days are neutral and achievement progress is visible', () => {
+  const day = extractFunction('evoDayCompleted');
+  const progress = extractFunction('evoPeriodProgress');
+  const render = extractFunction('renderMyEvolution');
+  assert.match(day, /goals\.length>0/);
+  assert.match(progress, /weekDone/);
+  assert.match(progress, /monthDone/);
+  assert.match(render, /evoAchievementProgress/);
+  assert.match(html, /Próxima medalha semanal/);
+  assert.match(html, /Próximo troféu mensal/);
+});
