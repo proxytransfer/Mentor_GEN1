@@ -58,3 +58,12 @@ Migration: `supabase/migrations/20261209155217_assessment_durable_storage.sql`.
 - A migration precisa ser executada antes da sincronização remota.
 - O painel visual de gestão de mentorados ainda precisa ser conectado às RPCs.
 - A sincronização atual grava o documento completo do participante como JSONB; não há resolução sofisticada de conflitos entre alterações simultâneas.
+
+
+## Minha Evolução — revisão visual
+
+A aba **Minha Evolução** reúne nutrição de sete dias, distribuição visual de macronutrientes por porção, caminhada, mobilidade, musculação adaptada aos equipamentos da academia de cada perfil e conquistas. A configuração das metas diárias é feita pelo Mentor. Os novos campos são persistidos no estado JSONB existente, sem tabela paralela ou migration.
+
+Especificação e regras: [`docs/REV_MINHA_EVOLUCAO.md`](docs/REV_MINHA_EVOLUCAO.md).
+
+**Estado desta revisão:** código e documentação versionados na `main`; validação visual em navegador/celular, sincronização real entre sessões e publicação do frontend ainda precisam ser confirmadas.
