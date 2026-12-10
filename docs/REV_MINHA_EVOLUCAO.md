@@ -5,7 +5,7 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 
 ## O que foi adicionado
 - Aba **Minha Evolução**, mantendo a aba anterior como **Histórico**.
-- Resumo diário com estrelas, estrelas da semana, medalhas, troféus e sequência.
+- Resumo diário com estrelas do dia, estrelas da semana, total acumulado de estrelas, medalhas, troféus e sequência.
 - Nutrição com distribuição visual de proteínas, carboidratos e gorduras; prato de cada refeição dividido visualmente pelos alimentos; cada alimento pode ser expandido para consultar os macros da porção; totais de sete dias; e exibição do planejamento alimentar de sete dias quando aprovado.
 - Caminhada com circuito sinuoso, distância e duração agregadas dos registros de caminhada/esteira, meta em quilômetros e calorias informadas manualmente.
 - Mobilidade com personagem ilustrativa, tempo realizado, meta e indicador circular limitado a 100%.
