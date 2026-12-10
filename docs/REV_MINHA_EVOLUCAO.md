@@ -33,6 +33,8 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 - O frontend serializa gravações, acompanha revisões locais, confirma a sessão, chama a RPC e faz leitura de retorno para confirmar o estado persistido.
 - Alterações concorrentes feitas enquanto uma gravação está em andamento são mescladas e reenviadas automaticamente.
 - O frontend atualiza o estado remoto ao recuperar foco/visibilidade e em intervalo de 20 segundos; o botão Atualizar registros usa o mesmo caminho de mesclagem.
+- Um checkpoint local por participante identifica se o cache possui alterações ainda não confirmadas. Quando o checkpoint está íntegro, o estado remoto prevalece sobre cópias locais antigas; quando há edição offline, os dois estados são mesclados antes do envio.
+- Campos escalares editados simultaneamente em dois aparelhos seguem política de última gravação confirmada; campos independentes e registros em listas são preservados.
 - A avaliação inicial continua com armazenamento separado em `program_assessments`; após confirmar essa tabela, o espelhamento em `program_state` usa a RPC atômica.
 - Nenhuma tabela de dados de evolução foi criada. A migration adiciona apenas funções de mesclagem e sincronização, além do schema interno `private`.
 - Chaves novas: `mobility`, `evolutionSettings`, `gymProfile`, `evolutionSchedule`, `achievementAwards` e `_achievementAwardCount`.
