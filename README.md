@@ -68,4 +68,4 @@ A aba **Minha Evolução** reúne nutrição de sete dias, distribuição visual
 
 Especificação e regras: [`docs/REV_MINHA_EVOLUCAO.md`](docs/REV_MINHA_EVOLUCAO.md).
 
-**Estado desta revisão:** `Minha Evolução` e sincronização atômica estão na `main`. A migration `20261210142240_atomic_program_state_sync` foi aplicada ao Supabase e a RPC foi exercitada com papel `authenticated` em transação revertida. O navegador/celular e a sincronização entre sessões reais ainda precisam do teste do usuário; a publicação do frontend não foi comprovada.
+**Estado desta revisão:** `Minha Evolução` e sincronização atômica estão na `main`. As migrations `20261210142240`, `20261210143515` e `20261210143558` foram aplicadas ao Supabase; a RPC de três vias foi exercitada com papel `authenticated`, leitura de confirmação e bloqueio de outro participante em transações revertidas. O navegador/celular e a sincronização entre sessões reais ainda precisam do teste do usuário; a publicação do frontend não foi comprovada.
