@@ -17,7 +17,7 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 - Alimentação é obrigatória nos sete dias; o controle fica marcado e bloqueado no painel do Mentor. Musculação, cardio, mobilidade e hábitos são configurados por dia, conforme a rotina e a academia de cada participante.
 - As demais metas só contam nos dias em que o Mentor as programar. Dia sem treino programado não é falha.
 - Cada meta programada e concluída gera uma estrela, até cinco por dia.
-- Medalha semanal: pelo menos cinco dos sete dias com todas as metas programadas concluídas; a semana é fechada no domingo.
+- Medalha semanal: pelo menos cinco dos sete dias com todas as metas programadas concluídas; a semana é avaliada quando já está encerrada: na segunda-feira, o sistema processa os sete dias anteriores. Assim, a conclusão do domingo pode ser registrada sem exigir que a mentorada abra o aplicativo naquele dia.
 - Troféu mensal: pelo menos vinte dias do mês com metas programadas concluídas.
 - Conquistas são gravadas em `achievementAwards` no estado do perfil e não são removidas automaticamente. A aba apresenta progresso atual até a próxima medalha e o próximo troféu, além de data, critério e histórico das conquistas já recebidas.
 - A porcentagem de mobilidade representa somente tempo realizado / tempo planejado.
