@@ -827,5 +827,7 @@ $('nutritionFoodSelect').addEventListener('change',renderNutritionPreview);
 $('nutritionGrams').addEventListener('input',renderNutritionPreview);
 loadMealPlanSettings();
 
+document.addEventListener('focusin',refreshDateContext);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDateContext();render();}});
 init();resumeConnection().then(()=>refreshMentees());
 </script></body></html>
