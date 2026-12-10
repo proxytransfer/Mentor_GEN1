@@ -133,7 +133,7 @@ function refreshDateContext(){
  ['sleepHours','sleepQuality','energy','recovery'].forEach(k=>{if($(k))$(k).value=recovery[k]??''});
  if($('dailyFoodQuestionnaire'))renderQuestionnaire('dailyFoodQuestionnaire',dailyFoodQuestions,(db.dailyFoodCheckins||{})[current]||{});
 }
-function persist(){localRevision++;localStorage.setItem(KEY,JSON.stringify(db));render();if(participantId){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncToCloud(),450)}}
+function persist(){localRevision++;localStorage.setItem(KEY,JSON.stringify(db));render();if(participantId){setStatus('Alterações salvas neste aparelho; sincronizando com o Supabase…');clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncToCloud(),450)}else{setStatus('Alterações salvas somente neste aparelho. Conecte um perfil para sincronizar com o Mentor.')}}
 function stableJsonStringify(value){
  if(Array.isArray(value))return '['+value.map(stableJsonStringify).join(',')+']';
  if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+stableJsonStringify(value[k])).join(',')+'}';
