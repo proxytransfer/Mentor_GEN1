@@ -186,7 +186,7 @@ async function syncToCloud(){
     const beforeRenderRevision=localRevision;
     render();
     if(localRevision!==beforeRenderRevision){syncRequested=true;confirmed=false}
-    setStatus('Sincronizado e confirmado no Supabase · '+new Date(verified.updated_at||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
+    setStatus(syncRequested?'Mesclando alterações recentes antes de confirmar…':'Sincronizado e confirmado no Supabase · '+new Date(verified.updated_at||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
    }
    pass++;
   }while(syncRequested&&pass<5);
