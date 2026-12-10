@@ -186,3 +186,14 @@ test('explicit participant deletion flushes sync and clears local checkpoint dat
   assert.match(remove, /removeItem\(KEY\+'_syncmeta'\)/);
   assert.match(remove, /removeItem\(KEY\+'_recovery_'\+id\)/);
 });
+
+
+test('nutrition is scheduled every day and training days remain participant-specific', () => {
+  const planned = extractFunction('evoPlannedGoals');
+  const saveSchedule = extractFunction('saveEvolutionSchedule');
+  const renderSchedule = extractFunction('renderEvolutionSchedule');
+  assert.match(planned, /new Set\(\['nutrition'/);
+  assert.match(saveSchedule, /\['nutrition',\.\.\./);
+  assert.match(renderSchedule, /g\[0\]==='nutrition'\?'disabled'/);
+  assert.match(html, /todos os dias/);
+});
