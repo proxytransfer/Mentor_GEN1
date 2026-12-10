@@ -210,6 +210,7 @@ async function syncFoodAssessmentToCloud(options={}){
   return true;
  }catch(e){
   db.foodAssessmentCloudSavedAt=null;
+  localRevision++;
   localStorage.setItem(KEY,JSON.stringify(db));
   setStatus('Avaliação preservada neste aparelho; sincronização pendente: '+(e.message||'erro'));
   if(!options.silent)renderFoodQuestionnaires();
