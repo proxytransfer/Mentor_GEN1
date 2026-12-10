@@ -99,3 +99,21 @@ test('weekly awards only close on Sunday and use five completed planned days', (
   assert.match(awards, /weekDone>=5/);
   assert.match(awards, /monthDays>=20/);
 });
+
+
+test('sync checkpoints distinguish pending local edits from stale cached copies', () => {
+  const checkpoint = extractFunction('hasUnsyncedLocalState');
+  const marker = extractFunction('markStateSynced');
+  const refresh = extractFunction('refreshRemoteParticipantState');
+  assert.match(checkpoint, /checkpoint\.participantId!==id/);
+  assert.match(checkpoint, /stateFingerprint\(value\)/);
+  assert.match(marker, /fingerprint:stateFingerprint\(value\)/);
+  assert.match(refresh, /localPending\?mergeParticipantState\(remoteData,db\):remoteData/);
+});
+
+test('initial state load uses remote state when the local checkpoint is current', () => {
+  const load = extractFunction('loadParticipantState');
+  assert.match(load, /hasUnsyncedLocalState\(id,localSnapshot\)/);
+  assert.match(load, /if\(localPending\)/);
+  assert.match(load, /markStateSynced\(id,db\)/);
+});
