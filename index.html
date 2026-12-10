@@ -556,7 +556,7 @@ function evolutionDayMap(){
   Object.keys(source).forEach(date=>{
    const value=source[date];
    const hasValue=Array.isArray(value)?value.length>0:(value&&typeof value==='object'?Object.values(value).some(v=>v!==null&&v!==undefined&&v!==''):!!value);
-   if(/^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&hasValue)keys.add(date);
+   if(/^\d{4}-\d{2}-\d{2}$/.test(date)&&hasValue)keys.add(date);
   });
  });
  return [...keys].sort().reverse();
