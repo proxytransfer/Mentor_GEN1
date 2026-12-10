@@ -69,7 +69,20 @@ const SUPABASE_ANON_KEY='sb_publishable_BWry_ngntCV8NEzGwPUgFw_tfwVNNaO';
 let sb=null, participantId=null, syncTimer=null, syncing=false;
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 let db=JSON.parse(localStorage.getItem(KEY)||'{"days":{},"foods":{},"workouts":{},"cardios":{},"recovery":{},"baseline":{},"mentorNotes":[]}');
-const $=id=>document.getElementById(id), day=today();
+const $=id=>document.getElementById(id);
+let renderedDay=today();
+function refreshDateContext(){
+ const current=today();
+ if(current===renderedDay)return;
+ renderedDay=current;
+ const label=$('todayLabel');
+ if(label)label.textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+ const d=db.days[current]||{};
+ ['water','strength','cardio','vegetables','waterCups','weight','dayNotes'].forEach(k=>{if($(k))$(k).type==='checkbox'?$(k).checked=!!d[k]:$(k).value=d[k]??''});
+ const recovery=db.recovery[current]||{};
+ ['sleepHours','sleepQuality','energy','recovery'].forEach(k=>{if($(k))$(k).value=recovery[k]??''});
+ if($('dailyFoodQuestionnaire'))renderQuestionnaire('dailyFoodQuestionnaire',dailyFoodQuestions,(db.dailyFoodCheckins||{})[current]||{});
+}
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));render();if(participantId){clearTimeout(syncTimer);syncTimer=setTimeout(syncToCloud,500)}}
 async function syncToCloud(){
   if(!sb||!participantId)return false;
@@ -423,7 +436,7 @@ function renderFoodQuestionnaires(){
  if(recoveryCard)recoveryCard.classList.toggle('hidden',!isMentee);
  if(planView)planView.classList.toggle('hidden',!isMentee);
  if(!isMentee||!assessmentComplete)renderQuestionnaire('baselineQuestionnaire',[...baselineQuestions,...extraFoodQuestions],db.foodAssessment||{});
- renderQuestionnaire('dailyFoodQuestionnaire',dailyFoodQuestions,(db.dailyFoodCheckins||{})[day]||{});
+ renderQuestionnaire('dailyFoodQuestionnaire',dailyFoodQuestions,(db.dailyFoodCheckins||{})[today()]||{});
  if($('assessmentStatus'))$('assessmentStatus').textContent=assessmentComplete
   ?'Última avaliação salva em '+new Date(db.foodAssessmentSavedAt).toLocaleString('pt-BR')+(db.foodAssessmentCloudSavedAt?' · Confirmada no Supabase':' · Aguardando sincronização')
   :'Avaliação inicial ainda não salva.';
@@ -460,7 +473,7 @@ async function saveFoodAssessment(){
 }
 async function saveDailyFoodCheckin(){
  db.dailyFoodCheckins=db.dailyFoodCheckins||{};
- db.dailyFoodCheckins[day]=collectQuestionnaire('dailyFoodQuestionnaire',dailyFoodQuestions);
+ db.dailyFoodCheckins[today()]=collectQuestionnaire('dailyFoodQuestionnaire',dailyFoodQuestions);
  localStorage.setItem(KEY,JSON.stringify(db));
  render();
  clearTimeout(syncTimer);
@@ -472,10 +485,10 @@ async function saveDailyFoodCheckin(){
   setStatus('Modo local: respostas ainda não foram enviadas ao mentor. Conecte com o código de acesso.');
  }
 }
-function dayData(){return db.days[day]||{}}
+function dayData(){return db.days[today()]||{}}
 function num(id){return Number($(id).value)||0}
-function init(){ $('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(''+b.dataset.tab).classList.add('active');render()});const d=dayData();['water','strength','cardio','vegetables','waterCups','weight','dayNotes'].forEach(k=>{if($(k))$(k).type==='checkbox'?$(k).checked=!!d[k]:$(k).value=d[k]??''});const r=db.recovery[day]||{};['sleepHours','sleepQuality','energy','recovery'].forEach(k=>$(k).value=r[k]??'');$('baseSugar').value=db.baseline.sugar??'';$('baseRefined').value=db.baseline.refined??'';render()}
-function saveDay(){let d={...dayData()};['water','strength','cardio','vegetables'].forEach(k=>d[k]=$(k).checked);['waterCups','weight','dayNotes'].forEach(k=>d[k]=$(k).value);db.days[day]=d;persist();alert('Registro diário salvo.')}
+function init(){ $('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(''+b.dataset.tab).classList.add('active');render()});const d=dayData();['water','strength','cardio','vegetables','waterCups','weight','dayNotes'].forEach(k=>{if($(k))$(k).type==='checkbox'?$(k).checked=!!d[k]:$(k).value=d[k]??''});const r=db.recovery[today()]||{};['sleepHours','sleepQuality','energy','recovery'].forEach(k=>$(k).value=r[k]??'');$('baseSugar').value=db.baseline.sugar??'';$('baseRefined').value=db.baseline.refined??'';render()}
+function saveDay(){let d={...dayData()};['water','strength','cardio','vegetables'].forEach(k=>d[k]=$(k).checked);['waterCups','weight','dayNotes'].forEach(k=>d[k]=$(k).value);db.days[today()]=d;persist();alert('Registro diário salvo.')}
 const NUTRITION_DB_VERSION='TACO-4e-curated-1';
 const nutritionCatalog=[
 {id:'taco-410',name:'Frango, peito, sem pele, grelhado',group:'animal_protein',kcal:159,protein:32,fat:2.5,carbs:0,fiber:0,source:'TACO 4ª ed., alimento 410'},
@@ -515,7 +528,7 @@ function addNutritionPortion(){
  const food=getNutritionFood($('nutritionFoodSelect').value),grams=Number($('nutritionGrams').value);
  if(!food||!Number.isFinite(grams)||grams<=0||grams>3000)return alert('Selecione alimento e porção válida entre 1 e 3000 g.');
  const n=nutritionForPortion(food,grams);
- (db.foods[day]??=[]).push({meal:$('nutritionMealType').value,name:food.name,qty:grams+' g',portionGrams:grams,nutritionFoodId:food.id,nutritionSource:food.source||'Cadastro personalizado',nutritionDbVersion:NUTRITION_DB_VERSION,nutritionBasis:'per_100g',kcal:n.kcal,protein:n.protein,carbsTotal:n.carbs,sugar:null,fat:n.fat,fiberGrams:n.fiber,fruitGrams:food.group==='fruit'?grams:0,refined:0,fiberSource:true});
+ (db.foods[today()]??=[]).push({meal:$('nutritionMealType').value,name:food.name,qty:grams+' g',portionGrams:grams,nutritionFoodId:food.id,nutritionSource:food.source||'Cadastro personalizado',nutritionDbVersion:NUTRITION_DB_VERSION,nutritionBasis:'per_100g',kcal:n.kcal,protein:n.protein,carbsTotal:n.carbs,sugar:null,fat:n.fat,fiberGrams:n.fiber,fruitGrams:food.group==='fruit'?grams:0,refined:0,fiberSource:true});
  persist();alert('Porção calculada e adicionada ao diário.');
 }
 function saveCustomNutritionFood(){
@@ -527,25 +540,60 @@ function saveCustomNutritionFood(){
  const food={id:'custom-'+Date.now(),name,group:$('customFoodGroup').value,kcal:values[0],protein:values[1],carbs:values[2],fat:values[3],fiber:values[4],source:$('customFoodSource').value.trim()||'Cadastro manual'};
  db.customNutritionFoods.push(food);persist();$('customFoodName').value='';renderNutritionOptions();$('nutritionFoodSelect').value=food.id;renderNutritionPreview();alert('Alimento personalizado salvo neste perfil.');
 }
-function addFood(){let name=$('foodName').value.trim();if(!name)return alert('Informe o alimento.');(db.foods[day]??=[]).push({meal:$('mealType').value,name,qty:$('foodQty').value,protein:num('foodProtein'),carbsTotal:num('foodCarbs'),sugar:num('foodSugar'),fat:num('foodFat'),fruitGrams:num('foodFruit'),refined:num('foodRefined'),fiber:$('foodFiber').checked,kcal:null});['foodName','foodQty','foodProtein','foodCarbs'].forEach(k=>$(k).value='');['foodSugar','foodFat','foodFruit','foodRefined'].forEach(k=>$(k).value='0');$('foodFiber').checked=false;persist()}
+function addFood(){let name=$('foodName').value.trim();if(!name)return alert('Informe o alimento.');(db.foods[today()]??=[]).push({meal:$('mealType').value,name,qty:$('foodQty').value,protein:num('foodProtein'),carbsTotal:num('foodCarbs'),sugar:num('foodSugar'),fat:num('foodFat'),fruitGrams:num('foodFruit'),refined:num('foodRefined'),fiber:$('foodFiber').checked,kcal:null});['foodName','foodQty','foodProtein','foodCarbs'].forEach(k=>$(k).value='');['foodSugar','foodFat','foodFruit','foodRefined'].forEach(k=>$(k).value='0');$('foodFiber').checked=false;persist()}
 function saveBaseline(){db.baseline=db.baseline||{};db.baseline.sugar=num('baseSugar');db.baseline.refined=num('baseRefined');db.baseline.carbsTotal=num('baseCarbs');db.baseline.protein=num('baseProtein');persist()}
-function addWorkout(){let ex=$('exercise').value.trim();if(!ex)return alert('Informe o exercício.');(db.workouts[day]??=[]).push({group:$('workoutName').value,exercise:ex,sets:$('sets').value,load:num('load'),note:$('workoutNote').value});['exercise','sets','load','workoutNote'].forEach(k=>$(k).value='');persist()}
-function addCardio(){let min=num('cardioMin');if(!min)return alert('Informe a duração.');(db.cardios[day]??=[]).push({type:$('cardioType').value,min,km:num('cardioKm'),intensity:$('cardioIntensity').value});$('cardioMin').value='';$('cardioKm').value='';persist()}
-function saveRecovery(){db.recovery[day]={sleepHours:$('sleepHours').value,sleepQuality:$('sleepQuality').value,energy:$('energy').value,recovery:$('recovery').value};persist();alert('Recuperação salva.')}
-function saveMentorNote(){let t=$('mentorNote').value.trim();if(!t)return;(db.mentorNotes??=[]).unshift({date:day,text:t});$('mentorNote').value='';persist()}
+function addWorkout(){let ex=$('exercise').value.trim();if(!ex)return alert('Informe o exercício.');(db.workouts[today()]??=[]).push({group:$('workoutName').value,exercise:ex,sets:$('sets').value,load:num('load'),note:$('workoutNote').value});['exercise','sets','load','workoutNote'].forEach(k=>$(k).value='');persist()}
+function addCardio(){let min=num('cardioMin');if(!min)return alert('Informe a duração.');(db.cardios[today()]??=[]).push({type:$('cardioType').value,min,km:num('cardioKm'),intensity:$('cardioIntensity').value});$('cardioMin').value='';$('cardioKm').value='';persist()}
+function saveRecovery(){db.recovery[today()]={sleepHours:$('sleepHours').value,sleepQuality:$('sleepQuality').value,energy:$('energy').value,recovery:$('recovery').value};persist();alert('Recuperação salva.')}
+function saveMentorNote(){let t=$('mentorNote').value.trim();if(!t)return;(db.mentorNotes??=[]).unshift({date:today(),text:t});$('mentorNote').value='';persist()}
 function fmt(d){return new Date(d+'T12:00:00').toLocaleDateString('pt-BR')}
-function sumFoods(){let a=db.foods[day]||[];return {p:a.reduce((s,x)=>s+Number(x.protein||0),0),s:a.reduce((s,x)=>s+Number(x.sugar||0),0),c:a.reduce((s,x)=>s+Number(x.carbsTotal||0),0),fat:a.reduce((s,x)=>s+Number(x.fat||0),0),fiber:a.reduce((s,x)=>s+Number(x.fiber||0),0),kcal:a.reduce((s,x)=>s+Number(x.kcal||0),0),fruit:a.reduce((s,x)=>s+Number(x.fruitGrams||0),0),legacy:a.filter(x=>x.carbsTotal==null).length}}
-function render(){let f=db.foods[day]||[],s=sumFoods(),w=db.workouts[day]||[],c=db.cardios[day]||[],r=db.recovery[day]||{};$('stMeals').textContent=f.length;$('stTrain').textContent=w.length?'Sim':'—';$('stSleep').textContent=r.sleepHours?r.sleepHours+' h':'—';$('sumProtein').textContent=s.p.toFixed(1);$('sumSugar').textContent=s.s.toFixed(1);$('sumRefined').textContent=s.c.toFixed(1);
-$('foodList').innerHTML=f.map(x=>`<div class="entry"><b>${esc(x.name)}</b> <span class="tag">${esc(x.meal)}</span><div class="muted">${esc(x.qty||'')} · proteína ${Number(x.protein||0).toFixed(1)} g · carboidratos ${x.carbsTotal==null?'não informados':Number(x.carbsTotal).toFixed(1)+' g'} · gorduras ${Number(x.fat||0).toFixed(1)} g · kcal ${x.kcal==null?'—':Number(x.kcal).toFixed(0)} · açúcar adicionado ${x.sugar==null?'não informado':Number(x.sugar).toFixed(1)+' g'} · fibras ${x.fiberGrams!=null?Number(x.fiberGrams).toFixed(1)+' g':(x.fiber===true?'quantidade não informada':'—')}</div></div>`).join('')||'<p class="muted">Nenhum alimento registrado hoje.</p>';
-$('workoutList').innerHTML=w.map(x=>`<div class="entry"><b>${esc(x.exercise)}</b> · ${esc(x.sets)} · ${x.load} kg <div class="muted">${esc(x.group)} ${esc(x.note)}</div></div>`).join('');
-$('cardioList').innerHTML=c.map(x=>`<div class="entry"><b>${esc(x.type)}</b> · ${x.min} min · ${x.km||'—'} km · ${esc(x.intensity)}</div>`).join('');
-let b=db.baseline,ts=b.sugar!=null?b.sugar*.5:null,tr=b.refined!=null?b.refined*.5:null;$('targets').innerHTML=`Meta diária calculada: açúcar adicionado <b>${ts==null?'defina a base':ts.toFixed(1)+' g'}</b>; carboidrato refinado <b>${tr==null?'defina a base':tr.toFixed(1)+' g'}</b>. Cada categoria tem sua própria linha de base e redução de 50%.`;
-let dates=Object.keys(db.days).sort().reverse();$('dayHistory').innerHTML=dates.slice(0,14).map(d=>{let x=db.days[d];return `<div class="entry"><b>${fmt(d)}</b> · ${x.strength?'Força':''} ${x.cardio?'Cardio':''} ${x.weight?'· '+x.weight+' kg':''}<div class="muted">${esc(x.dayNotes||'')}</div></div>`}).join('')||'<p class="muted">Ainda não há registros.</p>';
-let weights=dates.filter(d=>db.days[d].weight).map(d=>({d,v:Number(db.days[d].weight)}));$('weightHistory').innerHTML=weights.map(x=>`<div class="entry">${fmt(x.d)} <b>${x.v.toFixed(1)} kg</b></div>`).join('')||'<p class="muted">Sem pesagens registradas.</p>';
-let totalW=Object.values(db.workouts).reduce((n,a)=>n+a.length,0),totalC=Object.values(db.cardios).reduce((n,a)=>n+a.reduce((s,x)=>s+x.min,0),0);$('evolutionStats').innerHTML=`<div class="statgrid"><div class="stat"><strong>${dates.length}</strong><span>dias registrados</span></div><div class="stat"><strong>${totalW}</strong><span>exercícios registrados</span></div><div class="stat"><strong>${totalC}</strong><span>minutos de cardio</span></div></div>`;
-$('mentorSummary').innerHTML=`<div class="statgrid"><div class="stat"><strong>${dates.length}</strong><span>dias com registro</span></div><div class="stat"><strong>${totalW}</strong><span>exercícios</span></div><div class="stat"><strong>${totalC}</strong><span>min cardio</span></div></div><p class="muted">Açúcar adicionado hoje: ${s.s.toFixed(1)} g · carboidratos refinados hoje: ${s.r.toFixed(1)} g · proteína registrada: ${s.p.toFixed(1)} g.</p>`;
-$('mentorNotes').innerHTML=(db.mentorNotes||[]).map(n=>`<div class="entry"><b>${fmt(n.date)}</b><div>${esc(n.text)}</div></div>`).join('');renderFoodQuestionnaires();renderMenteeActivity()}
-
+function sumFoods(){let a=db.foods[today()]||[];return {p:a.reduce((s,x)=>s+Number(x.protein||0),0),s:a.reduce((s,x)=>s+Number(x.sugar||0),0),c:a.reduce((s,x)=>s+Number(x.carbsTotal||0),0),fat:a.reduce((s,x)=>s+Number(x.fat||0),0),fiber:a.reduce((s,x)=>s+Number(x.fiber||0),0),kcal:a.reduce((s,x)=>s+Number(x.kcal||0),0),fruit:a.reduce((s,x)=>s+Number(x.fruitGrams||0),0),legacy:a.filter(x=>x.carbsTotal==null).length}}
+function evolutionDayMap(){
+ const keys=new Set();
+ const sources=['days','foods','workouts','cardios','recovery','dailyFoodCheckins'];
+ sources.forEach(name=>{
+  const source=db[name]&&typeof db[name]==='object'?db[name]:{};
+  Object.keys(source).forEach(date=>{
+   const value=source[date];
+   const hasValue=Array.isArray(value)?value.length>0:(value&&typeof value==='object'?Object.values(value).some(v=>v!==null&&v!==undefined&&v!==''):!!value);
+   if(/^\\d{4}-\\d{2}-\\d{2}$/.test(date)&&hasValue)keys.add(date);
+  });
+ });
+ return [...keys].sort().reverse();
+}
+function render(){
+ refreshDateContext();
+ const currentDate=today();
+ let f=db.foods[currentDate]||[],s=sumFoods(),w=db.workouts[currentDate]||[],c=db.cardios[currentDate]||[],r=db.recovery[currentDate]||{};
+ $('stMeals').textContent=f.length;$('stTrain').textContent=w.length?'Sim':'—';$('stSleep').textContent=r.sleepHours?r.sleepHours+' h':'—';
+ $('sumProtein').textContent=s.p.toFixed(1);$('sumSugar').textContent=s.s.toFixed(1);$('sumRefined').textContent=s.c.toFixed(1);
+ $('foodList').innerHTML=f.map(x=>`<div class="entry"><b>${esc(x.name)}</b> <span class="tag">${esc(x.meal)}</span><div class="muted">${esc(x.qty||'')} · proteína ${Number(x.protein||0).toFixed(1)} g · carboidratos ${x.carbsTotal==null?'não informados':Number(x.carbsTotal).toFixed(1)+' g'} · gorduras ${Number(x.fat||0).toFixed(1)} g · kcal ${x.kcal==null?'—':Number(x.kcal).toFixed(0)} · açúcar adicionado ${x.sugar==null?'não informado':Number(x.sugar).toFixed(1)+' g'} · fibras ${x.fiberGrams!=null?Number(x.fiberGrams).toFixed(1)+' g':(x.fiber===true?'quantidade não informada':'—')}</div></div>`).join('')||'<p class="muted">Nenhum alimento registrado hoje.</p>';
+ $('workoutList').innerHTML=w.map(x=>`<div class="entry"><b>${esc(x.exercise)}</b> · ${esc(x.sets)} · ${x.load} kg <div class="muted">${esc(x.group)} ${esc(x.note)}</div></div>`).join('');
+ $('cardioList').innerHTML=c.map(x=>`<div class="entry"><b>${esc(x.type)}</b> · ${x.min} min · ${x.km||'—'} km · ${esc(x.intensity)}</div>`).join('');
+ let baseline=db.baseline||{},ts=baseline.sugar!=null?baseline.sugar*.5:null,tr=baseline.refined!=null?baseline.refined*.5:null;
+ $('targets').innerHTML=`Meta diária calculada: açúcar adicionado <b>${ts==null?'defina a base':ts.toFixed(1)+' g'}</b>; carboidrato refinado <b>${tr==null?'defina a base':tr.toFixed(1)+' g'}</b>. Cada categoria tem sua própria linha de base e redução de 50%.`;
+ const dates=evolutionDayMap();
+ $('dayHistory').innerHTML=dates.slice(0,30).map(date=>{
+  const daily=db.days[date]||{},foods=db.foods[date]||[],workouts=db.workouts[date]||[],cardios=db.cardios[date]||[],recovery=db.recovery[date]||{},checkin=(db.dailyFoodCheckins||{})[date]||{};
+  const details=[];
+  if(Object.values(daily).some(v=>v!==null&&v!==undefined&&v!==''&&v!==false))details.push('Diário');
+  if(foods.length)details.push('Alimentação: '+foods.length);
+  if(workouts.length)details.push('Treinos: '+workouts.length);
+  if(cardios.length)details.push('Cardio: '+cardios.reduce((n,x)=>n+Number(x.min||0),0)+' min');
+  if(Object.values(recovery).some(v=>v!==null&&v!==undefined&&v!==''))details.push('Recuperação');
+  if(Object.values(checkin).some(v=>v!==null&&v!==undefined&&v!==''))details.push('Check-in alimentar');
+  const weight=daily.weight?Number(daily.weight).toFixed(1)+' kg':'';
+  return `<div class="entry"><b>${fmt(date)}</b>${weight?' · '+weight:''}<div class="muted">${details.join(' · ')||'Registro'}</div>${daily.dayNotes?'<div>'+esc(daily.dayNotes)+'</div>':''}</div>`;
+ }).join('')||'<p class="muted">Ainda não há registros.</p>';
+ const weights=Object.keys(db.days||{}).sort().reverse().filter(date=>db.days[date]&&db.days[date].weight).map(date=>({d:date,v:Number(db.days[date].weight)}));
+ $('weightHistory').innerHTML=weights.map(x=>`<div class="entry">${fmt(x.d)} <b>${x.v.toFixed(1)} kg</b></div>`).join('')||'<p class="muted">Sem pesagens registradas.</p>';
+ const totalW=Object.values(db.workouts||{}).reduce((n,items)=>n+(Array.isArray(items)?items.length:0),0);
+ const totalC=Object.values(db.cardios||{}).reduce((n,items)=>n+(Array.isArray(items)?items.reduce((sum,x)=>sum+Number(x.min||0),0):0),0);
+ $('evolutionStats').innerHTML=`<div class="statgrid"><div class="stat"><strong>${dates.length}</strong><span>dias com registros</span></div><div class="stat"><strong>${totalW}</strong><span>exercícios registrados</span></div><div class="stat"><strong>${totalC}</strong><span>minutos de cardio</span></div></div>`;
+ $('mentorSummary').innerHTML=`<div class="statgrid"><div class="stat"><strong>${dates.length}</strong><span>dias com registros</span></div><div class="stat"><strong>${totalW}</strong><span>exercícios</span></div><div class="stat"><strong>${totalC}</strong><span>min cardio</span></div></div><p class="muted">Açúcar adicionado hoje: ${s.s.toFixed(1)} g · carboidratos refinados hoje: ${s.c.toFixed(1)} g · proteína registrada: ${s.p.toFixed(1)} g.</p>`;
+ $('mentorNotes').innerHTML=(db.mentorNotes||[]).map(n=>`<div class="entry"><b>${fmt(n.date)}</b><div>${esc(n.text)}</div></div>`).join('');
+ renderFoodQuestionnaires();renderMenteeActivity();
+}
 async function refreshMenteeActivity(){
  if(!sb||!participantId){setStatus('Abra um acompanhamento antes de atualizar os registros.');return}
  const button=$('menteeActivityCard')?.querySelector('button');
@@ -738,11 +786,11 @@ function saveBaselineWithEngine(){
 }
 function addFoodWithEngine(){
  const name=$('foodName').value.trim();if(!name)return alert('Informe o alimento.');
- (db.foods[day]??=[]).push({meal:$('mealType').value,name,qty:$('foodQty').value,protein:num('foodProtein'),carbsTotal:num('foodCarbs'),sugar:num('foodSugar'),fat:num('foodFat'),fruitGrams:num('foodFruit'),refined:num('foodRefined'),fiber:$('foodFiber').checked});
+ (db.foods[today()]??=[]).push({meal:$('mealType').value,name,qty:$('foodQty').value,protein:num('foodProtein'),carbsTotal:num('foodCarbs'),sugar:num('foodSugar'),fat:num('foodFat'),fruitGrams:num('foodFruit'),refined:num('foodRefined'),fiber:$('foodFiber').checked});
  ['foodName','foodQty','foodProtein'].forEach(k=>$(k).value='');['foodSugar','foodCarbs','foodFat','foodFruit','foodRefined'].forEach(k=>$(k).value='0');$('foodFiber').checked=false;persist();
 }
 function sumFoodsWithEngine(){
- const a=db.foods[day]||[];
+ const a=db.foods[today()]||[];
  return {p:a.reduce((s,x)=>s+(Number(x.protein)||0),0),s:a.reduce((s,x)=>s+(Number(x.sugar)||0),0),r:a.reduce((s,x)=>s+(Number(x.refined)||0),0),c:a.reduce((s,x)=>s+(Number(x.carbsTotal)||0),0),fat:a.reduce((s,x)=>s+(Number(x.fat)||0),0),fiber:a.reduce((s,x)=>s+(Number(x.fiberGrams)||(typeof x.fiber==='number'?Number(x.fiber):0)),0),fiberUnknown:a.filter(x=>x.fiber===true&&x.fiberGrams==null).length,kcal:a.reduce((s,x)=>s+(Number(x.kcal)||0),0),fruit:a.reduce((s,x)=>s+(Number(x.fruitGrams)||0),0),legacy:a.filter(x=>x.carbsTotal==null).length,sugarUnknown:a.filter(x=>x.sugar==null).length};
 }
 const legacyRender=render;
