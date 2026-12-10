@@ -185,7 +185,7 @@ async function syncToCloud(){
    if(localRevision!==sentRevision){
     db=mergeParticipantDelta(verified.data,baseSnapshot,db);localStorage.setItem(KEY,JSON.stringify(db));syncRequested=true;
    }else if(stableJsonStringify(verified.data)!==stableJsonStringify(db)){
-    db=mergeParticipantState(verified.data,db);localStorage.setItem(KEY,JSON.stringify(db));syncRequested=true;
+    db=mergeParticipantDelta(verified.data,baseSnapshot,db);localStorage.setItem(KEY,JSON.stringify(db));syncRequested=true;
    }else{
     confirmed=true;
     markStateSynced(activeParticipant,verified.data);
