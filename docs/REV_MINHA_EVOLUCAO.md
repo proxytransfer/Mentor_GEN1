@@ -26,9 +26,15 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 - Macronutrientes ausentes em registros antigos não são inferidos; totais com lacunas são identificados como parciais.
 - A estrutura da academia fica no estado do perfil selecionado, portanto é individual por mentorada. A visualização muscular usa os grupos e exercícios registrados; não prescreve exercícios automaticamente.
 
-## Persistência e compatibilidade
-- Novos campos ficam dentro do objeto JSON já persistido no navegador e sincronizado pelo mecanismo atual de `program_state`.
-- Não foi criada tabela paralela nem migration Supabase.
+## Persistência e sincronização
+- Novos campos ficam dentro do objeto JSON já persistido no navegador e sincronizado em `public.program_state`.
+- A migration `20261210142240_atomic_program_state_sync` adiciona a RPC `public.sync_program_state`, protegida por RLS e `SECURITY INVOKER`.
+- A mesclagem JSONB é recursiva: chaves independentes são preservadas e arrays usam união por multiplicidade máxima, evitando apagar registros de outro aparelho e evitando duplicar o mesmo payload ao reconectar.
+- O frontend serializa gravações, acompanha revisões locais, confirma a sessão, chama a RPC e faz leitura de retorno para confirmar o estado persistido.
+- Alterações concorrentes feitas enquanto uma gravação está em andamento são mescladas e reenviadas automaticamente.
+- O frontend atualiza o estado remoto ao recuperar foco/visibilidade e em intervalo de 20 segundos; o botão Atualizar registros usa o mesmo caminho de mesclagem.
+- A avaliação inicial continua com armazenamento separado em `program_assessments`; após confirmar essa tabela, o espelhamento em `program_state` usa a RPC atômica.
+- Nenhuma tabela de dados de evolução foi criada. A migration adiciona apenas funções de mesclagem e sincronização, além do schema interno `private`.
 - Chaves novas: `mobility`, `evolutionSettings`, `gymProfile`, `evolutionSchedule`, `achievementAwards` e `_achievementAwardCount`.
 - Registros anteriores de alimentação, treino, cardio, recuperação, avaliação e histórico não são apagados nem reescritos por esta revisão.
 
@@ -38,7 +44,11 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 - **Alterado:** rótulo da antiga aba “Evolução” para “Histórico”; formulário de cardio aceita calorias opcionais.
 - **Removido:** nada.
 
-## Validação pendente
-- A gravação foi feita na branch `main`.
-- A leitura posterior do arquivo confirma a presença dos componentes e funções principais.
-- Ainda é necessário executar o fluxo real no navegador/celular, validar sincronização mentor/mentorada e conferir o deploy publicado. O commit na `main` não comprova publicação do site.
+## Validação executada
+- Migration aplicada ao projeto Supabase `veuweoomdwycpgxmarjy`; versão registrada: `20261210142240`.
+- Teste SQL com papel `authenticated` e vínculo de mentorado existente executou a RPC com sucesso dentro de transação revertida (`ROLLBACK`), sem gravar dados de teste no perfil.
+- Teste SQL de duas gravações sucessivas confirmou preservação de chaves em dias diferentes e união correta de arrays, também com `ROLLBACK`.
+- Verificação de privilégios: `authenticated` pode executar a RPC; `anon` não pode; RLS existente de `program_state` permanece habilitada.
+- JavaScript inline passou na verificação sintática; IDs HTML sem duplicação e handlers inline sem referências ausentes.
+- Testes de regressão foram adicionados a `tests/session-recovery.test.cjs` e `supabase/tests/atomic_program_state_sync.sql`.
+- **Teste real reservado ao usuário:** fluxo visual em celular, troca de dados entre sessões independentes e publicação do frontend. O commit na `main` não comprova publicação do site.
