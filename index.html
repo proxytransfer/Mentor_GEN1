@@ -212,7 +212,7 @@ async function syncFoodAssessmentToCloud(options={}){
   const {data:confirmed,error:verifyError}=await sb.from('program_assessments')
    .select('assessment,saved_at').eq('participant_id',participantId).single();
   if(verifyError)throw verifyError;
-  if(JSON.stringify(confirmed.assessment)!==JSON.stringify(answers))
+  if(stableJsonStringify(confirmed.assessment)!==stableJsonStringify(answers))
    throw new Error('A confirmação retornou conteúdo diferente da avaliação enviada.');
   db.foodAssessmentCloudSavedAt=confirmed.saved_at||savedAt;
   localStorage.setItem(KEY,JSON.stringify(db));
@@ -304,12 +304,12 @@ async function loadParticipantState(id,savedConnection){
   }
   if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();
   localStorage.setItem(KEY,JSON.stringify(db));
+  const localMergeRequired=localPending&&stableJsonStringify(nextState)!==stableJsonStringify(remoteData);
+  if(!localMergeRequired)markStateSynced(id,db);
   render();
-  if(localPending&&stableJsonStringify(nextState)!==stableJsonStringify(remoteData)){
+  if(localMergeRequired){
     const synced=await syncToCloud();
     if(!synced)setStatus('Dados locais preservados; sincronização pendente. '+$('syncStatus').textContent);
-  }else{
-    markStateSynced(id,db);
   }
   if(db.foodAssessmentSavedAt&&(!db.foodAssessmentCloudSavedAt||new Date(db.foodAssessmentSavedAt)>new Date(db.foodAssessmentCloudSavedAt))){
     await syncFoodAssessmentToCloud({silent:true});
@@ -930,7 +930,6 @@ async function refreshRemoteParticipantState(force=false){
   if(mergedString!==before){
    db=merged;localRevision++;localStorage.setItem(KEY,JSON.stringify(db));
    if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();
-   render();
   }
   if(assessmentRow){
    const localAt=db.foodAssessmentSavedAt?new Date(db.foodAssessmentSavedAt).getTime():0;
@@ -940,15 +939,15 @@ async function refreshRemoteParticipantState(force=false){
     db.foodAssessmentSavedAt=assessmentRow.saved_at;
     db.foodAssessmentCloudSavedAt=assessmentRow.saved_at;
     localStorage.setItem(KEY,JSON.stringify(db));
-   }else if(db.foodAssessmentSavedAt&&sb){
+   }else if(db.foodAssessmentSavedAt){
     await syncFoodAssessmentToCloud({silent:true});
    }
   }
+  if(mergedString===remoteString)markStateSynced(activeParticipant,db);
+  if(mergedString!==before)render();
   if(mergedString!==remoteString){
    const synced=await syncToCloud();
    if(!synced)return false;
-  }else{
-   markStateSynced(activeParticipant,db);
   }
   return true;
  }catch(e){
@@ -957,7 +956,6 @@ async function refreshRemoteParticipantState(force=false){
   return false;
  }
 }
-
 async function refreshMenteeActivity(){
  if(!sb||!participantId){setStatus('Abra um acompanhamento antes de atualizar os registros.');return}
  const button=$('menteeActivityCard')?.querySelector('button');
