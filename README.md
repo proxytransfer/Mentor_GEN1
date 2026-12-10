@@ -64,7 +64,7 @@ Migration: `supabase/migrations/20261209155217_assessment_durable_storage.sql`.
 
 ## Minha Evolução — revisão visual
 
-A aba **Minha Evolução** reúne nutrição de sete dias, distribuição visual de macronutrientes por porção, caminhada, mobilidade, musculação adaptada aos equipamentos da academia de cada perfil e conquistas. A configuração das metas diárias é feita pelo Mentor. Os novos campos são persistidos no estado JSONB existente, sem tabela paralela; a migration adiciona a rotina de mesclagem atômica e a RPC de sincronização.
+A aba **Minha Evolução** reúne nutrição de sete dias, distribuição visual de macronutrientes por porção, caminhada, mobilidade, musculação adaptada aos equipamentos da academia de cada perfil e conquistas. A alimentação é acompanhada nos sete dias; os dias de musculação, cardio e mobilidade são configurados pelo Mentor conforme a academia e a rotina de cada participante. Os novos campos são persistidos no estado JSONB existente, sem tabela paralela; a migration adiciona a rotina de mesclagem atômica e a RPC de sincronização.
 
 Especificação e regras: [`docs/REV_MINHA_EVOLUCAO.md`](docs/REV_MINHA_EVOLUCAO.md).
 
