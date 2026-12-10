@@ -225,3 +225,13 @@ test('the participant weekly schedule always includes nutrition on every day', (
   assert.match(planned, /new Set\(\['nutrition'/);
   assert.match(schedule, /\['nutrition',\.\.\./);
 });
+
+
+test('evolution summary includes cumulative stars, weekly progress and award totals', () => {
+  const render = extractFunction('renderMyEvolution');
+  assert.match(render, /evoTotalStars/);
+  assert.match(render, /evoWeekStars/);
+  assert.match(render, /evoMedals/);
+  assert.match(render, /evoTrophies/);
+  assert.match(html, /estrelas acumuladas/);
+});
