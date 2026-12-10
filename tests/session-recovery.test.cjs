@@ -212,3 +212,16 @@ test('exercise-specific muscle mapping overrides inconsistent legacy group label
   const calf = bodyGroup([{group:'Inferior',exercise:'Panturrilha em pé'}]);
   assert.ok(calf.includes('muscle-calves-left'));
 });
+
+
+test('optional cardio calories remain unknown when the field is blank', () => {
+  const cardio = extractFunction('addCardio');
+  assert.match(cardio, /calories===''\?null:num\('cardioCalories'\)/);
+});
+
+test('the participant weekly schedule always includes nutrition on every day', () => {
+  const planned = extractFunction('evoPlannedGoals');
+  const schedule = extractFunction('saveEvolutionSchedule');
+  assert.match(planned, /new Set\(\['nutrition'/);
+  assert.match(schedule, /\['nutrition',\.\.\./);
+});
