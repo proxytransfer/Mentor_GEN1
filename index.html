@@ -139,6 +139,20 @@ function stableJsonStringify(value){
  if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+stableJsonStringify(value[k])).join(',')+'}';
  return JSON.stringify(value);
 }
+function stateFingerprint(value){
+ const source=stableJsonStringify(value);let hash=2166136261;
+ for(let i=0;i<source.length;i++){hash^=source.charCodeAt(i);hash=Math.imul(hash,16777619)}
+ return (hash>>>0).toString(16);
+}
+function markStateSynced(id,value){
+ localStorage.setItem(KEY+'_syncmeta',JSON.stringify({participantId:id,fingerprint:stateFingerprint(value),confirmedAt:new Date().toISOString()}));
+}
+function hasUnsyncedLocalState(id,value){
+ try{
+  const checkpoint=JSON.parse(localStorage.getItem(KEY+'_syncmeta')||'null');
+  return !checkpoint||checkpoint.participantId!==id||checkpoint.fingerprint!==stateFingerprint(value);
+ }catch(e){return true}
+}
 async function syncToCloud(){
  if(!sb||!participantId)return false;
  if(syncing){syncRequested=true;return syncPromise||false}
@@ -168,6 +182,7 @@ async function syncToCloud(){
     db=mergeParticipantState(verified.data,db);localStorage.setItem(KEY,JSON.stringify(db));syncRequested=true;
    }else{
     confirmed=true;
+    markStateSynced(activeParticipant,verified.data);
     setStatus('Sincronizado e confirmado no Supabase · '+new Date(verified.updated_at||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
    }
    pass++;
@@ -262,17 +277,18 @@ function saveParticipantRecoverySnapshot(participantKey,localData,remoteData){
 async function loadParticipantState(id,savedConnection){
   const localSnapshot=JSON.parse(localStorage.getItem(KEY)||'{}');
   const sameParticipant=!!(savedConnection&&savedConnection.participantId===id);
+  const localPending=sameParticipant&&hasUnsyncedLocalState(id,localSnapshot);
   const remote=await sb.from('program_state').select('data').eq('participant_id',id).maybeSingle();
   if(remote.error)throw remote.error;
   const remoteData=remote.data&&remote.data.data&&typeof remote.data.data==='object'?remote.data.data:{};
   let nextState=remoteData;
-  if(sameParticipant){
+  if(localPending){
     const merged=mergeParticipantState(remoteData,localSnapshot);
-    if(hasParticipantData(localSnapshot)&&JSON.stringify(merged)!==JSON.stringify(remoteData)){
+    if(hasParticipantData(localSnapshot)&&stableJsonStringify(merged)!==stableJsonStringify(remoteData)){
       saveParticipantRecoverySnapshot(id,localSnapshot,remoteData);
     }
     nextState=merged;
-  }else if(hasParticipantData(localSnapshot)){
+  }else if(!sameParticipant&&hasParticipantData(localSnapshot)){
     saveParticipantRecoverySnapshot(savedConnection&&savedConnection.participantId,localSnapshot,null);
   }
   db=nextState;
@@ -289,9 +305,11 @@ async function loadParticipantState(id,savedConnection){
   if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();
   localStorage.setItem(KEY,JSON.stringify(db));
   render();
-  if(sameParticipant&&stableJsonStringify(nextState)!==stableJsonStringify(remoteData)){
+  if(localPending&&stableJsonStringify(nextState)!==stableJsonStringify(remoteData)){
     const synced=await syncToCloud();
     if(!synced)setStatus('Dados locais preservados; sincronização pendente. '+$('syncStatus').textContent);
+  }else{
+    markStateSynced(id,db);
   }
   if(db.foodAssessmentSavedAt&&(!db.foodAssessmentCloudSavedAt||new Date(db.foodAssessmentSavedAt)>new Date(db.foodAssessmentCloudSavedAt))){
     await syncFoodAssessmentToCloud({silent:true});
@@ -905,8 +923,9 @@ async function refreshRemoteParticipantState(force=false){
   if(assessmentError)throw assessmentError;
   if(participantId!==activeParticipant)return false;
   const remoteData=stateRow&&stateRow.data&&typeof stateRow.data==='object'?stateRow.data:{};
+  const localPending=hasUnsyncedLocalState(activeParticipant,db);
   const before=stableJsonStringify(db);
-  const merged=mergeParticipantState(remoteData,db);
+  const merged=localPending?mergeParticipantState(remoteData,db):remoteData;
   const mergedString=stableJsonStringify(merged),remoteString=stableJsonStringify(remoteData);
   if(mergedString!==before){
    db=merged;localRevision++;localStorage.setItem(KEY,JSON.stringify(db));
@@ -928,6 +947,8 @@ async function refreshRemoteParticipantState(force=false){
   if(mergedString!==remoteString){
    const synced=await syncToCloud();
    if(!synced)return false;
+  }else{
+   markStateSynced(activeParticipant,db);
   }
   return true;
  }catch(e){
