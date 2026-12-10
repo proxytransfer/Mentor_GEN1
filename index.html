@@ -105,7 +105,7 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 const KEY='gessica_nivel2_v1';
 const SUPABASE_URL='https://veuweoomdwycpgxmarjy.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_BWry_ngntCV8NEzGwPUgFw_tfwVNNaO';
-let sb=null, participantId=null, syncTimer=null, syncing=false;
+let sb=null, participantId=null, syncTimer=null, syncing=false, syncPromise=null, syncRequested=false, localRevision=0;
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 let db=JSON.parse(localStorage.getItem(KEY)||'{"days":{},"foods":{},"workouts":{},"cardios":{},"recovery":{},"baseline":{},"mentorNotes":[]}');
 const $=id=>document.getElementById(id);
@@ -122,21 +122,54 @@ function refreshDateContext(){
  ['sleepHours','sleepQuality','energy','recovery'].forEach(k=>{if($(k))$(k).value=recovery[k]??''});
  if($('dailyFoodQuestionnaire'))renderQuestionnaire('dailyFoodQuestionnaire',dailyFoodQuestions,(db.dailyFoodCheckins||{})[current]||{});
 }
-function persist(){localStorage.setItem(KEY,JSON.stringify(db));render();if(participantId){clearTimeout(syncTimer);syncTimer=setTimeout(syncToCloud,500)}}
+function persist(){localRevision++;localStorage.setItem(KEY,JSON.stringify(db));render();if(participantId){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncToCloud(),450)}}
+function stableJsonStringify(value){
+ if(Array.isArray(value))return '['+value.map(stableJsonStringify).join(',')+']';
+ if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+stableJsonStringify(value[k])).join(',')+'}';
+ return JSON.stringify(value);
+}
 async function syncToCloud(){
-  if(!sb||!participantId)return false;
-  if(syncing){setStatus('Sincronização em andamento; aguarde a conclusão.');return false}
-  syncing=true;setStatus('Sincronizando…');
-  try{
-    const {data:authData,error:authError}=await sb.auth.getSession();
-    if(authError)throw new Error('Não foi possível recuperar a sessão. Seus dados locais foram preservados. Reconecte usando o código de acesso. '+authError.message);
-    if(!authData.session)throw new Error('Sessão não disponível. Seus dados locais foram preservados. Reconecte usando o código de acesso.');
-    const {error}=await sb.from('program_state').upsert({participant_id:participantId,data:db,updated_at:new Date().toISOString()},{onConflict:'participant_id'});
-    if(error)throw error;
-    setStatus('Sincronizado · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
-    return true;
-  }catch(e){setStatus('Falha na sincronização: '+(e.message||'erro'));return false}
-  finally{syncing=false}
+ if(!sb||!participantId)return false;
+ if(syncing){syncRequested=true;return syncPromise||false}
+ syncing=true;const activeParticipant=participantId;setStatus('Sincronizando e confirmando no Supabase…');
+ syncPromise=(async()=>{
+  let pass=0,confirmed=false;
+  do{
+   syncRequested=false;
+   const sentRevision=localRevision,snapshot=JSON.parse(JSON.stringify(db));
+   const {data:authData,error:authError}=await sb.auth.getSession();
+   if(authError)throw new Error('Não foi possível recuperar a sessão. Os dados locais foram preservados. '+authError.message);
+   if(!authData.session)throw new Error('Sessão não disponível. Reconecte usando o código de acesso.');
+   const {data:rpcData,error:rpcError}=await sb.rpc('sync_program_state',{p_participant_id:activeParticipant,p_data:snapshot});
+   if(rpcError)throw rpcError;
+   const rpcRow=Array.isArray(rpcData)?rpcData[0]:rpcData;
+   if(!rpcRow||!rpcRow.data||typeof rpcRow.data!=='object')throw new Error('O banco não retornou o documento mesclado. Nenhuma confirmação foi exibida.');
+   if(participantId!==activeParticipant)throw new Error('O perfil ativo mudou durante a sincronização. Repita a operação no perfil atual.');
+   db=localRevision===sentRevision?rpcRow.data:mergeParticipantState(rpcRow.data,db);
+   localStorage.setItem(KEY,JSON.stringify(db));
+   if(localRevision!==sentRevision)syncRequested=true;
+   const {data:verified,error:verifyError}=await sb.from('program_state').select('data,updated_at').eq('participant_id',activeParticipant).single();
+   if(verifyError)throw verifyError;
+   if(!verified||!verified.data)throw new Error('A gravação ocorreu, mas a leitura de confirmação não retornou o estado.');
+   if(localRevision!==sentRevision){
+    db=mergeParticipantState(verified.data,db);localStorage.setItem(KEY,JSON.stringify(db));syncRequested=true;
+   }else if(stableJsonStringify(verified.data)!==stableJsonStringify(db)){
+    db=mergeParticipantState(verified.data,db);localStorage.setItem(KEY,JSON.stringify(db));syncRequested=true;
+   }else{
+    confirmed=true;
+    setStatus('Sincronizado e confirmado no Supabase · '+new Date(verified.updated_at||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
+   }
+   pass++;
+  }while(syncRequested&&pass<5);
+  if(syncRequested){setStatus('Dados locais preservados. Há alterações simultâneas; nova sincronização será tentada automaticamente.');return false}
+  return confirmed;
+ })();
+ try{return await syncPromise}
+ catch(e){setStatus('Falha na sincronização: '+(e.message||'erro')+'. Os dados locais foram preservados.');return false}
+ finally{
+  syncing=false;syncPromise=null;
+  if(syncRequested&&participantId===activeParticipant){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncToCloud(),450)}
+ }
 }
 async function syncFoodAssessmentToCloud(options={}){
  if(!sb||!participantId)return false;
@@ -158,12 +191,10 @@ async function syncFoodAssessmentToCloud(options={}){
   db.foodAssessmentCloudSavedAt=confirmed.saved_at||savedAt;
   localStorage.setItem(KEY,JSON.stringify(db));
   setStatus('Avaliação confirmada no Supabase · '+new Date(db.foodAssessmentCloudSavedAt).toLocaleString('pt-BR'));
-  const {error:mirrorError}=await sb.from('program_state').upsert({
-   participant_id:participantId,data:db,updated_at:new Date().toISOString()
-  },{onConflict:'participant_id'});
-  if(mirrorError){
-   setStatus('Avaliação protegida no Supabase. Espelhamento do histórico geral pendente: '+mirrorError.message);
-  }
+  localRevision++;
+  localStorage.setItem(KEY,JSON.stringify(db));
+  const mirrored=await syncToCloud();
+  if(!mirrored)setStatus('Avaliação confirmada na tabela própria. Espelhamento do estado geral pendente; os dados locais permanecem preservados.');
   renderFoodQuestionnaires();
   return true;
  }catch(e){
@@ -233,6 +264,7 @@ async function loadParticipantState(id,savedConnection){
     saveParticipantRecoverySnapshot(savedConnection&&savedConnection.participantId,localSnapshot,null);
   }
   db=nextState;
+  if(sameParticipant&&stableJsonStringify(nextState)!==stableJsonStringify(remoteData))localRevision++;
   const assessmentRemote=await sb.from('program_assessments').select('assessment,saved_at').eq('participant_id',id).maybeSingle();
   if(assessmentRemote.error)throw assessmentRemote.error;
   const localAssessmentAt=db.foodAssessmentSavedAt?new Date(db.foodAssessmentSavedAt).getTime():0;
@@ -245,7 +277,7 @@ async function loadParticipantState(id,savedConnection){
   if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();
   localStorage.setItem(KEY,JSON.stringify(db));
   render();
-  if(sameParticipant&&JSON.stringify(nextState)!==JSON.stringify(remoteData)){
+  if(sameParticipant&&stableJsonStringify(nextState)!==stableJsonStringify(remoteData)){
     const synced=await syncToCloud();
     if(!synced)setStatus('Dados locais preservados; sincronização pendente. '+$('syncStatus').textContent);
   }
@@ -493,6 +525,7 @@ async function saveFoodAssessment(){
  db.foodAssessment=answers;
  db.foodAssessmentSavedAt=new Date().toISOString();
  db.foodAssessmentCloudSavedAt=null;
+ localRevision++;
  clearTimeout(syncTimer);
  localStorage.setItem(KEY,JSON.stringify(db));
  render();
@@ -513,6 +546,7 @@ async function saveFoodAssessment(){
 async function saveDailyFoodCheckin(){
  db.dailyFoodCheckins=db.dailyFoodCheckins||{};
  db.dailyFoodCheckins[today()]=collectQuestionnaire('dailyFoodQuestionnaire',dailyFoodQuestions);
+ localRevision++;
  localStorage.setItem(KEY,JSON.stringify(db));
  render();
  clearTimeout(syncTimer);
@@ -609,7 +643,7 @@ function evoEnsureAwards(){
  const mondayKey=[monday.getFullYear(),String(monday.getMonth()+1).padStart(2,'0'),String(monday.getDate()).padStart(2,'0')].join('-');
  const weekDates=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(d.getDate()+i);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')});
  const weekDone=weekDates.filter(d=>d<=now&&evoPlannedGoals(d).length>0&&evoDayCompleted(d)).length;
- const weekFinished=true;
+ const weekFinished=dayOfWeek===0;
  const weekKey=mondayKey;
  const monthPrefix=now.slice(0,7),monthDayCount=nowDate.getDate();let monthDays=0;for(let day=1;day<=monthDayCount;day++){const d=monthPrefix+'-'+String(day).padStart(2,'0');if(evoPlannedGoals(d).length>0&&evoDayCompleted(d))monthDays++;}
  if(weekFinished&&weekDone>=5&&!awards.some(x=>x.type==='weekly'&&x.period===weekKey)){
@@ -619,8 +653,8 @@ function evoEnsureAwards(){
   awards.push({type:'monthly',period:monthPrefix,date:now,criterion:'20 dias com metas programadas concluídas'});
  }
  if(awards.length!==Number(db._achievementAwardCount||0)){
-  db._achievementAwardCount=awards.length;localStorage.setItem(KEY,JSON.stringify(db));
-  if(participantId&&sb)setTimeout(()=>syncToCloud(),0);
+  db._achievementAwardCount=awards.length;localRevision++;localStorage.setItem(KEY,JSON.stringify(db));
+  if(participantId&&sb){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncToCloud(),0)}
  }
 }
 function evoSaveWalkSettings(){
@@ -840,30 +874,62 @@ function render(){
  $('mentorNotes').innerHTML=(db.mentorNotes||[]).map(n=>`<div class="entry"><b>${fmt(n.date)}</b><div>${esc(n.text)}</div></div>`).join('');
  renderFoodQuestionnaires();renderMenteeActivity();
 }
+
+async function refreshRemoteParticipantState(force=false){
+ if(!sb||!participantId)return false;
+ if(syncing){if(!force)return false;const flushed=await syncToCloud();if(!flushed)return false}
+ const activeParticipant=participantId;
+ try{
+  const [{data:stateRow,error:stateError},{data:assessmentRow,error:assessmentError}]=await Promise.all([
+   sb.from('program_state').select('data,updated_at').eq('participant_id',activeParticipant).maybeSingle(),
+   sb.from('program_assessments').select('assessment,saved_at').eq('participant_id',activeParticipant).maybeSingle()
+  ]);
+  if(stateError)throw stateError;
+  if(assessmentError)throw assessmentError;
+  if(participantId!==activeParticipant)return false;
+  const remoteData=stateRow&&stateRow.data&&typeof stateRow.data==='object'?stateRow.data:{};
+  const before=stableJsonStringify(db);
+  const merged=mergeParticipantState(remoteData,db);
+  const mergedString=stableJsonStringify(merged),remoteString=stableJsonStringify(remoteData);
+  if(mergedString!==before){
+   db=merged;localRevision++;localStorage.setItem(KEY,JSON.stringify(db));
+   if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();
+   render();
+  }
+  if(assessmentRow){
+   const localAt=db.foodAssessmentSavedAt?new Date(db.foodAssessmentSavedAt).getTime():0;
+   const remoteAt=assessmentRow.saved_at?new Date(assessmentRow.saved_at).getTime():0;
+   if(remoteAt>=localAt){
+    db.foodAssessment=assessmentRow.assessment||{};
+    db.foodAssessmentSavedAt=assessmentRow.saved_at;
+    db.foodAssessmentCloudSavedAt=assessmentRow.saved_at;
+    localStorage.setItem(KEY,JSON.stringify(db));
+   }else if(db.foodAssessmentSavedAt&&sb){
+    await syncFoodAssessmentToCloud({silent:true});
+   }
+  }
+  if(mergedString!==remoteString){
+   const synced=await syncToCloud();
+   if(!synced)return false;
+  }
+  return true;
+ }catch(e){
+  if(force)throw e;
+  setStatus('Atualização automática pendente: '+(e.message||'erro')+'. Dados locais preservados.');
+  return false;
+ }
+}
+
 async function refreshMenteeActivity(){
  if(!sb||!participantId){setStatus('Abra um acompanhamento antes de atualizar os registros.');return}
  const button=$('menteeActivityCard')?.querySelector('button');
  if(button){button.disabled=true;button.textContent='Atualizando…'}
- setStatus('Buscando os registros mais recentes da mentorada…');
  try{
-  const [{data,error},{data:assessmentData,error:assessmentError}]=await Promise.all([
-   sb.from('program_state').select('data,updated_at').eq('participant_id',participantId).maybeSingle(),
-   sb.from('program_assessments').select('assessment,saved_at').eq('participant_id',participantId).maybeSingle()
-  ]);
-  if(error)throw error;
-  if(assessmentError)throw assessmentError;
-  if(!data||!data.data)db={days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};
-  else db=data.data;
-  if(assessmentData){
-   db.foodAssessment=assessmentData.assessment||{};
-   db.foodAssessmentSavedAt=assessmentData.saved_at;
-   db.foodAssessmentCloudSavedAt=assessmentData.saved_at;
-  }
-  localStorage.setItem(KEY,JSON.stringify(db));
+  const ok=await refreshRemoteParticipantState(true);
+  if(!ok)throw new Error('Não foi possível confirmar a leitura mais recente do Supabase.');
   if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();
   render();
-  const stamp=(assessmentData&&assessmentData.saved_at?new Date(assessmentData.saved_at):data&&data.updated_at?new Date(data.updated_at):new Date()).toLocaleString('pt-BR');
-  setStatus('Registros atualizados · '+stamp);
+  setStatus('Registros atualizados e mesclados com segurança · '+new Date().toLocaleString('pt-BR'));
  }catch(e){
   setStatus('Falha ao atualizar registros: '+(e.message||'erro'));
   alert('Não foi possível atualizar os registros. '+(e.message||''));
@@ -1073,7 +1139,7 @@ if(db.mealPlanSettings){
  $('fatRatioMode').value=db.mealPlanSettings.fatRatioMode||'';
  $('fastingSafetyReviewed').checked=!!db.mealPlanSettings.fastingSafetyReviewed;
 }
-['planWeek','planMeals','planWeight','planProtein','fastingProfile','fatRatioMode','fastingSafetyReviewed'].forEach(id=>$(id).addEventListener('change',()=>{db.mealPlanSettings=readPlanSettings();db.currentPlanWeek=Number($('planWeek').value);localStorage.setItem(KEY,JSON.stringify(db));}));
+['planWeek','planMeals','planWeight','planProtein','fastingProfile','fatRatioMode','fastingSafetyReviewed'].forEach(id=>$(id).addEventListener('change',()=>{db.mealPlanSettings=readPlanSettings();db.currentPlanWeek=Number($('planWeek').value);persist();}));
 renderMealPlanUI();
 renderNutritionOptions();
 $('nutritionSearch').addEventListener('input',renderNutritionOptions);
@@ -1081,8 +1147,8 @@ $('nutritionFoodSelect').addEventListener('change',renderNutritionPreview);
 $('nutritionGrams').addEventListener('input',renderNutritionPreview);
 loadMealPlanSettings();
 
-window.addEventListener('focus',()=>{refreshDateContext();render();});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDateContext();render();}});
-setInterval(()=>{if(!document.hidden){const previous=renderedDay;refreshDateContext();if(previous!==renderedDay)render();}},30000);
+window.addEventListener('focus',()=>{refreshDateContext();render();if(participantId&&sb)refreshRemoteParticipantState();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDateContext();render();if(participantId&&sb)refreshRemoteParticipantState();}});
+setInterval(()=>{if(!document.hidden){const previous=renderedDay;refreshDateContext();if(previous!==renderedDay)render();if(participantId&&sb)refreshRemoteParticipantState();}},20000);
 init();resumeConnection().then(()=>refreshMentees());
 </script></body></html>
