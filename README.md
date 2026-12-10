@@ -7,16 +7,10 @@ Aplicativo mobile-first de acompanhamento de alimentação, treino, cardio, recu
 - Backend: Supabase Auth (sessão anônima), PostgreSQL, RPC e Row Level Security.
 - Persistência local: `localStorage`, com sincronização remota após conectar.
 
-## Configuração inicial do Supabase
-1. Abra o projeto `veuweoomdwycpgxmarjy` no Supabase.
-2. Entre em **SQL Editor → New query**.
-3. Abra `supabase/migrations/202612050001_nivel2_shared_sync.sql` neste repositório, copie o arquivo inteiro e cole no editor.
-4. Execute uma única vez.
-5. Depois, execute a migration incremental `supabase/migrations/20261207000100_session_membership_guard.sql` para impedir que uma mesma identidade seja vinculada simultaneamente como mentor e mentorado.
-6. Em **Authentication → Providers → Anonymous**, habilite sign-ins anônimos.
-7. Publique o frontend como site estático depois de concluir a integração do painel de mentorados.
+## Configuração e estado do Supabase
+O projeto conectado é `veuweoomdwycpgxmarjy`. O schema multi-mentorado, as migrations de avaliação durável e as migrations de sincronização atômica/delta foram aplicados e verificados no banco conectado. **Não execute novamente migrations antigas manualmente** nem reaplique scripts de bootstrap sobre um banco já inicializado. Para novas revisões, aplique somente migrations incrementais ainda não executadas, na ordem cronológica.
 
-**Importante:** não execute a versão antiga da migration single-participant. A migration atual substitui o modelo de participante único por uma relação mentor → múltiplos mentorados.
+A autenticação anônima e as políticas RLS fazem parte do fluxo existente. Não habilite ou altere provedores sem necessidade operacional confirmada.
 
 ## Modelo multi-mentorado incluído no banco
 - Um mentor pode ter vários participantes, sem limite artificial definido por SQL.
@@ -33,15 +27,16 @@ Os códigos iniciais do mentor e da Gessica permanecem válidos. Não publique c
 ## Plano e capacidade
 A aplicação não impõe um teto de quantidade de mentorados. No Supabase Free, a capacidade prática depende do consumo de banco, tráfego e demais cotas do projeto. O banco usa JSONB por participante; monitore o uso em **Project → Usage**.
 
-## Estado real desta entrega
-- [x] Estrutura SQL multi-mentorado versionada no GitHub.
-- [x] Funções SQL para listar, criar e excluir mentorados.
-- [x] Separação de dados por participante e políticas RLS.
-- [ ] Executar a migration no projeto Supabase.
-- [ ] Habilitar autenticação anônima.
-- [ ] Integrar as RPCs ao painel visual do mentor no frontend.
-- [ ] Testar dois participantes e duas sessões em aparelhos distintos.
-- [ ] Publicar o site estático.
+## Estado real da entrega
+- [x] Estrutura SQL multi-mentorado e RPCs versionadas e aplicadas.
+- [x] Separação de dados por participante e políticas RLS verificadas.
+- [x] Painel Mentor integrado às RPCs de gestão de mentorados.
+- [x] Persistência independente da avaliação inicial em `program_assessments`.
+- [x] Sincronização delta em três vias, checkpoint local e leitura de confirmação.
+- [x] Testes SQL de autorização, isolamento e merge executados em transações revertidas.
+- [ ] Teste real do usuário em celular e entre sessões/dispositivos independentes.
+- [ ] Confirmar publicação do frontend e validar a versão servida pelo domínio de produção.
+- [ ] Recuperar uma execução válida do GitHub Actions; a execução registrada para o commit `bc29259` terminou em `startup_failure` antes de criar jobs.
 
 ## Persistência obrigatória da avaliação inicial
 
