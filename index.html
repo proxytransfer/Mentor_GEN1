@@ -1360,5 +1360,5 @@ window.addEventListener('focus',()=>{refreshDateContext();render();if(participan
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDateContext();render();if(participantId&&sb)refreshRemoteParticipantState();}});
 window.addEventListener('online',()=>{if(participantId&&sb)syncToCloud();});
 setInterval(()=>{if(!document.hidden){const previous=renderedDay;refreshDateContext();if(previous!==renderedDay)render();if(participantId&&sb)refreshRemoteParticipantState();}},20000);
-$('nav').addEventListener('click',switchTab);$('nav').addEventListener('keydown',handleTabKeydown);document.querySelectorAll('.panel').forEach(panel=>{panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','tab-'+panel.id);panel.hidden=!panel.classList.contains('active')});init();resumeConnection().then(()=>refreshMentees());
+$('nav').addEventListener('keydown',handleTabKeydown);document.querySelectorAll('.panel').forEach(panel=>{panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','tab-'+panel.id);panel.hidden=!panel.classList.contains('active')});init();resumeConnection().then(()=>refreshMentees());
 </script></body></html>
