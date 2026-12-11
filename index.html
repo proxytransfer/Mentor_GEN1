@@ -704,8 +704,10 @@ function activateTab(tabId,{focus=false,refreshMentor=true}={}){
  }
  if(!syncTabState(tabId))return false;
  if(focus)button.focus({preventScroll:true});
- // Leva o início do painel recém-aberto para a área visível no celular.
- window.scrollTo({top:0,behavior:'auto'});
+ // Leva o painel selecionado para a área visível, preservando o menu sticky.
+ const navHeight=nav.getBoundingClientRect().height;
+ const panelTop=panel.getBoundingClientRect().top+window.scrollY;
+ window.scrollTo({top:Math.max(0,panelTop-navHeight),behavior:'auto'});
  if(tabId==='mentor'&&refreshMentor)refreshMentees();
  return true;
 }
