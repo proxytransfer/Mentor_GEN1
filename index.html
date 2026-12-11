@@ -96,6 +96,8 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 
 <section class="panel" id="evolucaoVisual">
 <div class="date">Minha Evolução</div><p class="muted">Acompanhamento construído com os registros reais do perfil.</p><div class="evo-card" id="evoRecentSummary"><h2>Dados registrados · últimos 7 dias</h2><div class="statgrid"><div class="stat"><strong id="evoRecentWorkouts">0</strong><span>registros de exercícios</span></div><div class="stat"><strong id="evoRecentExerciseCount">0</strong><span>exercícios distintos</span></div><div class="stat"><strong id="evoRecentWalkKm">0 km</strong><span>distância caminhada</span></div><div class="stat"><strong id="evoRecentWalkMin">0 min</strong><span>tempo de caminhada</span></div><div class="stat"><strong id="evoRecentFoodCheckins">0</strong><span>check-ins alimentares</span></div><div class="stat"><strong id="evoRecentRecoveryDays">0</strong><span>dias com recuperação</span></div></div><p id="evoRecentPeriod" class="muted" style="margin:10px 0 0">Aguardando registros.</p></div>
+<div class="evo-card" id="evoDailyResponses"><h2>Respostas diárias da mentorada</h2><p class="evo-sub">Histórico dos últimos 14 dias, alimentado automaticamente pelos check-ins, registros diários, refeições, treinos, cardio e recuperação salvos no perfil.</p><div id="evoDailyResponsesList"><p class="muted">Carregando registros...</p></div></div>
+
 <div class="evo-hero"><div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#d8e2d7">Meu progresso</div><div style="font:25px Georgia,serif;margin-top:3px">Consistência construída dia a dia</div><div id="evoStarIcons" aria-label="Estrelas conquistadas" style="font-size:25px;letter-spacing:4px;color:#f2cc70;margin-top:10px">☆☆☆☆☆</div><div class="evo-metrics"><div class="evo-metric"><strong id="evoStars">0/5</strong><span>estrelas hoje</span></div><div class="evo-metric"><strong id="evoWeekStars">0</strong><span>estrelas na semana</span></div><div class="evo-metric"><strong id="evoTotalStars">0</strong><span>estrelas acumuladas</span></div><div class="evo-metric"><strong id="evoMedals">0</strong><span>medalhas</span></div><div class="evo-metric"><strong id="evoTrophies">0</strong><span>troféus</span></div></div><div class="muted" style="margin-top:12px">Sequência atual: <b id="evoStreak">0 dias</b></div></div>
 <div class="evo-card"><h2>Nutrição · últimos 7 dias</h2><p class="evo-sub">Pratos e porções do registro alimentar mais recente. Toque em cada alimento para consultar proteínas, carboidratos e gorduras. Os valores refletem somente os dados informados.</p><div id="evoNutritionPlate" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0"><svg id="evoPlateSvg" viewBox="0 0 120 120" width="118" height="118" style="transform:rotate(-90deg)" role="img" aria-label="Distribuição visual de macronutrientes"><circle cx="60" cy="60" r="50" fill="none" stroke="#edf0e9" stroke-width="13"/><circle id="evoPlateProtein" cx="60" cy="60" r="50" fill="none" stroke="#57956a" stroke-width="13" stroke-dasharray="0 314"/><circle id="evoPlateCarbs" cx="60" cy="60" r="50" fill="none" stroke="#6797bf" stroke-width="13" stroke-dasharray="0 314"/><circle id="evoPlateFat" cx="60" cy="60" r="50" fill="none" stroke="#d6a15c" stroke-width="13" stroke-dasharray="0 314"/></svg><div style="flex:1;min-width:150px"><b>Distribuição do registro mais recente</b><div id="evoPlateLegend" class="muted">Sem macronutrientes registrados hoje.</div><div id="evoPlateKcal" class="muted"></div></div></div><div id="evoNutritionPlan"></div><div id="evoNutritionWeek"></div><div id="evoNutritionCheckins"></div><div id="evoNutritionMeals"></div></div>
 <div class="evo-card"><h2>Caminhada</h2><p class="evo-sub">Consolidação dos registros de caminhada e esteira nos últimos sete dias. A rota é ilustrativa; distância e tempo vêm dos lançamentos salvos.</p><svg class="evo-route" viewBox="0 0 360 164" role="img" aria-label="Percurso ilustrativo de caminhada com marcos quilométricos"><defs><linearGradient id="routeLine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6e9b70"/><stop offset="1" stop-color="#355f48"/></linearGradient><pattern id="routeDots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#dce5d8"/></pattern></defs><rect width="360" height="164" rx="14" fill="url(#routeDots)"/><path d="M22 120 C48 120 46 42 92 42 S138 132 177 105 S215 30 252 49 S281 124 311 100 S333 58 342 30" fill="none" stroke="#d9e2d5" stroke-width="20" stroke-linecap="round"/><path d="M22 120 C48 120 46 42 92 42 S138 132 177 105 S215 30 252 49 S281 124 311 100 S333 58 342 30" id="evoRouteProgress" fill="none" stroke="url(#routeLine)" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/><g fill="#fff" stroke="#668667" stroke-width="3"><circle cx="22" cy="120" r="8"/><circle cx="92" cy="42" r="7"/><circle cx="177" cy="105" r="7"/><circle cx="252" cy="49" r="7"/><circle cx="342" cy="30" r="9"/></g><g fill="#50634f" font-size="10" font-family="Arial" font-weight="700"><text x="12" y="146">INÍCIO</text><text x="78" y="24">1 KM</text><text x="164" y="128">2 KM</text><text x="239" y="29">3 KM</text><text x="304" y="15">META</text></g><text x="180" y="155" text-anchor="middle" fill="#879482" font-size="9">TRAJETO SIMBÓLICO · SEM GPS</text></svg><div class="grid"><div class="stat"><strong id="evoWalkKm">0 km</strong><span>distância no período</span></div><div class="stat"><strong id="evoWalkMin">0 min</strong><span>tempo no período</span></div><div class="stat"><strong id="evoWalkKcal">—</strong><span>calorias informadas</span></div><div class="stat"><strong id="evoWalkPct">0%</strong><span>da meta semanal</span></div></div><div class="grid"><div class="field"><label>Distância da caminhada (km)</label><input id="evoWalkDistance" type="number" min="0.1" step=".01" placeholder="Ex.: 3,2"></div><div class="field"><label>Tempo realizado (min)</label><input id="evoWalkMinutes" type="number" min="1" step="1" placeholder="Ex.: 38"></div><div class="field"><label>Calorias consumidas (kcal) · opcional</label><input id="evoWalkCalories" type="number" min="0" step="1" placeholder="Opcional"></div><div class="field"><label>Meta diária de distância (km)</label><input id="evoWalkGoal" type="number" min="0.1" step=".1" value="5"></div></div><div class="actions"><button class="btn" onclick="saveEvolutionWalkRecord()">Registrar caminhada</button><button class="btn secondary" onclick="saveEvolutionWalkSettings()">Salvar meta</button></div><p class="muted">A distância e o tempo são consolidados dos registros salvos nos últimos sete dias. Calorias não são estimadas automaticamente.</p></div>
@@ -697,6 +699,7 @@ function renderGymExerciseSuggestions(){
   return '<div class="evo-meal"><div class="evo-meal-title">'+meal+'</div><div class="evo-meal-plate-layout">'+plate+'<div class="evo-food-details">'+details+'</div></div><div class="muted">As fatias identificam os alimentos da refeição; toque em um alimento para abrir os macronutrientes da porção.</div></div>';
  }).join(''):'<div class="muted">Registre as refeições na aba Alimentação para visualizar os pratos e os macronutrientes por porção.</div>');
  $('evoAwardHistory').innerHTML=awards.length?'<h3 style="font:18px Georgia,serif;margin:14px 0 5px">Histórico de conquistas</h3>'+awards.slice().reverse().map(x=>'<div class="entry"><b>'+(x.type==='weekly'?'🏅 Medalha semanal':'🏆 Troféu mensal')+'</b><div class="muted">'+fmt(x.date)+' · '+evoEsc(x.criterion)+'</div></div>').join(''):'<p class="muted">Suas conquistas aparecerão aqui quando os critérios forem alcançados.</p>';
+ renderEvolutionDailyResponses();
  renderGymProfile();renderEvolutionSchedule();renderGymExerciseSuggestions();
 }
 
@@ -806,6 +809,154 @@ function render(){
  $('mentorSummary').innerHTML=`<div class="statgrid"><div class="stat"><strong>${dates.length}</strong><span>dias com registros</span></div><div class="stat"><strong>${totalW}</strong><span>exercícios</span></div><div class="stat"><strong>${totalC}</strong><span>min cardio</span></div></div><p class="muted">Açúcar adicionado hoje: ${s.s.toFixed(1)} g · carboidratos refinados hoje: ${s.c.toFixed(1)} g · proteína registrada: ${s.p.toFixed(1)} g.</p>`;
  $('mentorNotes').innerHTML=(db.mentorNotes||[]).map(n=>`<div class="entry"><b>${fmt(n.date)}</b><div>${esc(n.text)}</div></div>`).join('');
  renderFoodQuestionnaires();renderMenteeActivity();
+}
+
+const EVO_GOALS=[['nutrition','Alimentação'],['training','Musculação'],['cardio','Cardio'],['mobility','Mobilidade'],['habits','Hábitos']];
+const EVO_DAYS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+function evoDefaultSchedule(){
+ const schedule={};EVO_DAYS.forEach((d,i)=>{schedule[i]=['nutrition']});return schedule;
+}
+function evoSchedule(){return db.evolutionSchedule||evoDefaultSchedule()}
+function renderEvolutionSchedule(){
+ const root=$('evolutionScheduleEditor');if(!root)return;
+ const schedule=evoSchedule();
+ root.innerHTML=EVO_DAYS.map((day,i)=>'<div class="evo-food-day"><b>'+day+'</b><div class="checks" style="margin-top:7px">'+EVO_GOALS.map(g=>'<label class="check"><input type="checkbox" data-evo-day="'+i+'" value="'+g[0]+'" '+(g[0]==='nutrition'||(schedule[i]||[]).includes(g[0])?'checked':'')+' '+(g[0]==='nutrition'?'disabled':'')+'> '+g[1]+(g[0]==='nutrition'?' · todos os dias':'')+'</label>').join('')+'</div></div>').join('');
+ const card=$('evolutionScheduleCard');if(card){const c=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');card.classList.toggle('hidden',!c||c.role!=='mentor')}
+}
+function saveEvolutionSchedule(){
+ const schedule={};EVO_DAYS.forEach((d,i)=>{schedule[i]=['nutrition',...[...$('evolutionScheduleEditor').querySelectorAll('input[data-evo-day="'+i+'"]:checked')].map(x=>x.value).filter(x=>x!=='nutrition')]});
+ db.evolutionSchedule=schedule;persist();renderEvolutionSchedule();alert('Programação semanal salva para este perfil.');
+}
+function evoPlannedGoals(date){
+ const day=new Date(date+'T12:00:00').getDay(),schedule=evoSchedule();
+ return [...new Set(['nutrition',...(schedule[day]||[])])];
+}
+function evoGoalDone(date,key){
+ if(key==='nutrition')return evoDailyFoodComplete(date);
+ if(key==='training')return !!(db.workouts&&db.workouts[date]&&db.workouts[date].length);
+ if(key==='cardio')return !!(db.cardios&&db.cardios[date]&&db.cardios[date].length);
+ if(key==='mobility')return !!(db.mobility&&db.mobility[date]&&evoNum(db.mobility[date].minutes)>0);
+ if(key==='habits'){const d=db.days&&db.days[date]||{};return !!(d.water||d.vegetables)}
+ return false;
+}
+
+function evoDateOffset(days){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-days);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function evoNum(v){const n=Number(v);return Number.isFinite(n)?n:0}
+function evoEsc(v){return esc(String(v==null?'':v))}
+function evoMacro(label,value,unit){return '<div class="evo-macro"><span>'+label+'</span><b>'+value+'</b><span>'+unit+'</span></div>'}
+function evoWeekFoodData(){
+ const out=[];for(let i=6;i>=0;i--){const date=evoDateOffset(i),foods=db.foods&&db.foods[date]||[];out.push({date:date,foods:Array.isArray(foods)?foods:[]})}return out;
+}
+function evoDailyFoodComplete(date){return !!(db.foods&&Array.isArray(db.foods[date])&&db.foods[date].length)}
+function evoDayCompleted(date){
+ const goals=evoPlannedGoals(date);return goals.length>0&&goals.every(key=>evoGoalDone(date,key));
+}
+function evoPeriodProgress(){
+ const now=today(),current=new Date(now+'T12:00:00'),dow=current.getDay();
+ const monday=new Date(current);monday.setDate(monday.getDate()-(dow===0?6:dow-1));
+ let weekDone=0,weekPlanned=0,monthDone=0,monthPlanned=0;
+ for(let i=0;i<7;i++){
+  const d=new Date(monday);d.setDate(d.getDate()+i);
+  const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  if(key>now)continue;
+  if(evoPlannedGoals(key).length){weekPlanned++;if(evoDayCompleted(key))weekDone++}
+ }
+ const prefix=now.slice(0,7);
+ for(let day=1;day<=current.getDate();day++){
+  const key=prefix+'-'+String(day).padStart(2,'0');
+  if(evoPlannedGoals(key).length){monthPlanned++;if(evoDayCompleted(key))monthDone++}
+ }
+ return {weekDone,weekPlanned,monthDone,monthPlanned};
+}
+function evoStarsForDay(date){
+ const goals=evoPlannedGoals(date);return Math.min(5,goals.filter(key=>evoGoalDone(date,key)).length);
+}
+function evoEnsureAwards(){
+ db.achievementAwards=db.achievementAwards||[];
+ const awards=db.achievementAwards,now=today();
+ const nowDate=new Date(now+'T12:00:00'),dayOfWeek=nowDate.getDay();
+ const monday=new Date(nowDate);monday.setDate(monday.getDate()-(dayOfWeek===0?6:dayOfWeek-1));
+ if(dayOfWeek!==0)monday.setDate(monday.getDate()-7);
+ const mondayKey=[monday.getFullYear(),String(monday.getMonth()+1).padStart(2,'0'),String(monday.getDate()).padStart(2,'0')].join('-');
+ const weekDates=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(d.getDate()+i);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')});
+ const weekDone=weekDates.filter(d=>d<=now&&evoPlannedGoals(d).length>0&&evoDayCompleted(d)).length;
+ const weekFinished=dayOfWeek!==0;
+ const weekKey=mondayKey;
+ const monthPrefix=now.slice(0,7),monthDayCount=nowDate.getDate();let monthDays=0;for(let day=1;day<=monthDayCount;day++){const d=monthPrefix+'-'+String(day).padStart(2,'0');if(evoPlannedGoals(d).length>0&&evoDayCompleted(d))monthDays++;}
+ if(weekFinished&&weekDone>=5&&!awards.some(x=>x.type==='weekly'&&x.period===weekKey)){
+  awards.push({type:'weekly',period:weekKey,date:now,criterion:'5 de 7 dias com metas programadas concluídas'});
+ }
+ if(monthDays>=20&&!awards.some(x=>x.type==='monthly'&&x.period===monthPrefix)){
+  awards.push({type:'monthly',period:monthPrefix,date:now,criterion:'20 dias com metas programadas concluídas'});
+ }
+ if(awards.length!==Number(db._achievementAwardCount||0)){
+  db._achievementAwardCount=awards.length;localRevision++;localStorage.setItem(KEY,JSON.stringify(db));
+  if(participantId&&sb){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncToCloud(),0)}
+ }
+}
+function evoSaveWalkSettings(){
+ db.evolutionSettings=db.evolutionSettings||{};
+ db.evolutionSettings.walkGoalKm=Math.max(.1,evoNum($('evoWalkGoal').value));
+ persist();
+}
+function saveEvolutionWalkSettings(){evoSaveWalkSettings();alert('Meta de distância atualizada.')}
+function saveEvolutionWalkRecord(){
+ const min=evoNum($('evoWalkMinutes').value),km=evoNum($('evoWalkDistance').value),kcal=$('evoWalkCalories').value;
+ if(min<=0||km<=0)return alert('Informe tempo e distância válidos para registrar a caminhada.');
+ (db.cardios[today()]??=[]).push({type:'Caminhada',min:min,km:km,kcal:kcal===''?null:evoNum(kcal),intensity:'Moderada',source:'Minha Evolução'});
+ $('evoWalkMinutes').value='';$('evoWalkDistance').value='';$('evoWalkCalories').value='';
+ persist();
+}
+
+function saveGymProfile(){
+ const root=$('gymEquipmentOptions'),equipment=[...root.querySelectorAll('input:checked')].map(x=>x.value);
+ db.gymProfile={name:$('gymProfileName').value.trim(),equipment:equipment,updatedAt:new Date().toISOString()};
+ persist();$('gymProfileStatus').textContent='Estrutura salva neste perfil e sincronizada com o acompanhamento.';
+}
+function renderGymProfile(){
+ const p=db.gymProfile||{},root=$('gymEquipmentOptions');if(!root)return;
+ $('gymProfileName').value=p.name||'';
+ root.querySelectorAll('input').forEach(x=>x.checked=(p.equipment||[]).includes(x.value));
+ const mentor=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ const card=$('gymProfileCard');if(card)card.classList.toggle('hidden',!mentor||mentor.role!=='mentor');
+}
+
+
+function renderEvolutionDailyResponses(){
+ const root=$('evoDailyResponsesList');if(!root)return;
+ const dates=evolutionDayMap().slice(0,14);
+ if(!dates.length){root.innerHTML='<p class="muted">As respostas e registros diários aparecerão aqui depois que a mentorada salvar seus check-ins.</p>';return;}
+ root.innerHTML=dates.map(date=>{
+  const checkin=(db.dailyFoodCheckins&&db.dailyFoodCheckins[date])||{};
+  const answers=dailyFoodQuestions.filter(([key])=>String(checkin[key]||'').trim()).map(([key,label])=>'<div class="evo-food-detail"><b>'+evoEsc(label)+'</b><div class="muted" style="white-space:pre-wrap;margin-top:4px">'+evoEsc(checkin[key])+'</div></div>').join('');
+  const day=(db.days&&db.days[date])||{};
+  const dayItems=[];
+  if(day.water)dayItems.push('Hidratação acompanhada');
+  if(day.strength)dayItems.push('Musculação');
+  if(day.cardio)dayItems.push('Cardio');
+  if(day.vegetables)dayItems.push('Frutas ou vegetais');
+  if(day.waterCups!==undefined&&day.waterCups!=='')dayItems.push('Água: '+evoEsc(day.waterCups)+' copos');
+  if(day.weight!==undefined&&day.weight!=='')dayItems.push('Peso: '+evoEsc(day.weight)+' kg');
+  if(day.dayNotes)dayItems.push('Observações: '+evoEsc(day.dayNotes));
+  const recovery=(db.recovery&&db.recovery[date])||{};
+  const recoveryItems=[];
+  if(recovery.sleepHours)recoveryItems.push('Sono: '+evoEsc(recovery.sleepHours)+' h');
+  if(recovery.sleepQuality)recoveryItems.push('Qualidade do sono: '+evoEsc(recovery.sleepQuality));
+  if(recovery.energy)recoveryItems.push('Energia: '+evoEsc(recovery.energy));
+  if(recovery.recovery)recoveryItems.push('Recuperação: '+evoEsc(recovery.recovery));
+  const foods=(db.foods&&db.foods[date])||[];
+  const workouts=(db.workouts&&db.workouts[date])||[];
+  const cardios=(db.cardios&&db.cardios[date])||[];
+  const sections=[];
+  if(answers)sections.push('<div class="evo-food-day"><b>Check-in alimentar</b>'+answers+'</div>');
+  else sections.push('<div class="muted">Check-in alimentar não preenchido neste dia.</div>');
+  if(dayItems.length)sections.push('<div class="evo-food-day"><b>Registro diário</b><div class="muted">'+dayItems.join(' · ')+'</div></div>');
+  if(recoveryItems.length)sections.push('<div class="evo-food-day"><b>Recuperação</b><div class="muted">'+recoveryItems.join(' · ')+'</div></div>');
+  if(foods.length)sections.push('<div class="evo-food-day"><b>Alimentação registrada</b><div class="muted">'+foods.map(x=>evoEsc(x.meal||'Refeição')+': '+evoEsc(x.name||'Alimento')+' ('+evoEsc(x.qty||'quantidade não informada')+')').join(' · ')+'</div></div>');
+  if(workouts.length)sections.push('<div class="evo-food-day"><b>Exercícios</b><div class="muted">'+workouts.map(x=>evoEsc(x.exercise||'Exercício')+' · '+evoEsc(x.sets||'séries não informadas')+' · '+evoEsc(x.load||0)+' kg').join(' · ')+'</div></div>');
+  if(cardios.length)sections.push('<div class="evo-food-day"><b>Cardio</b><div class="muted">'+cardios.map(x=>evoEsc(x.type||'Cardio')+' · '+evoEsc(x.min||0)+' min · '+evoEsc(x.km||0)+' km · '+(x.kcal==null?'calorias não informadas':evoEsc(x.kcal)+' kcal')).join(' · ')+'</div></div>');
+  return '<details class="evo-food-detail" style="padding:10px 0"><summary>'+fmt(date)+' · '+(answers?'check-in respondido':'sem check-in')+' · '+(foods.length+workouts.length+cardios.length)+' registro(s)</summary>'+sections.join('')+'</details>';
+ }).join('');
 }
 
 function renderMyEvolution(){
