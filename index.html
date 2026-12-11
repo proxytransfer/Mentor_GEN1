@@ -58,7 +58,7 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 <div id="syncStatus" class="muted" style="margin-top:7px">Modo local neste aparelho. Conecte com o código para sincronizar com o mentor.</div>
 <div id="roleAccessHint" class="muted" style="margin-top:6px"></div>
 </div>
-<nav id="nav">
+<nav id="nav" onclick="switchTab(event)">
 <button class="active" data-tab="hoje">Hoje</button><button data-tab="alimentacao">Alimentação</button><button data-tab="treino">Treino & cardio</button><button data-tab="recuperacao">Recuperação</button><button data-tab="evolucaoVisual">Minha Evolução</button><button data-tab="evolucao">Histórico</button><button id="mentorNavTab" data-tab="mentor">Mentor</button>
 </nav>
 <main>
@@ -710,7 +710,8 @@ function renderGymExerciseSuggestions(){
  renderGymProfile();renderEvolutionSchedule();renderGymExerciseSuggestions();
 }
 
-function init(){ $('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(''+b.dataset.tab).classList.add('active');render();if(b.dataset.tab==='mentor')refreshMentees()});const d=dayData();['water','strength','cardio','vegetables','waterCups','weight','dayNotes'].forEach(k=>{if($(k))$(k).type==='checkbox'?$(k).checked=!!d[k]:$(k).value=d[k]??''});const r=db.recovery[today()]||{};['sleepHours','sleepQuality','energy','recovery'].forEach(k=>$(k).value=r[k]??'');$('baseSugar').value=db.baseline.sugar??'';$('baseRefined').value=db.baseline.refined??'';render()}
+function switchTab(event){const button=event.target.closest('button[data-tab]');if(!button||!$('nav').contains(button))return;const panel=$(button.dataset.tab);if(!panel)return;document.querySelectorAll('#nav button,.panel').forEach(x=>x.classList.remove('active'));button.classList.add('active');panel.classList.add('active');render();if(button.dataset.tab==='mentor')refreshMentees()}
+function init(){ $('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});const d=dayData();['water','strength','cardio','vegetables','waterCups','weight','dayNotes'].forEach(k=>{if($(k))$(k).type==='checkbox'?$(k).checked=!!d[k]:$(k).value=d[k]??''});const r=db.recovery[today()]||{};['sleepHours','sleepQuality','energy','recovery'].forEach(k=>$(k).value=r[k]??'');$('baseSugar').value=db.baseline.sugar??'';$('baseRefined').value=db.baseline.refined??'';render()}
 function saveDay(){let d={...dayData()};['water','strength','cardio','vegetables'].forEach(k=>d[k]=$(k).checked);['waterCups','weight','dayNotes'].forEach(k=>d[k]=$(k).value);db.days[today()]=d;persist();alert('Registro diário salvo.')}
 const NUTRITION_DB_VERSION='TACO-4e-curated-1';
 const nutritionCatalog=[
