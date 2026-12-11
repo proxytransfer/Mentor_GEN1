@@ -1111,7 +1111,7 @@ async function refreshRemoteParticipantState(force=false){
   return false;
  }
 }
-async function refreshMenteeActivity(){
+async async function refreshMenteeActivity(){
  if(!sb||!participantId){setStatus('Abra um acompanhamento antes de atualizar os registros.');return}
  const button=$('menteeActivityCard')?.querySelector('button');
  if(button){button.disabled=true;button.textContent='Atualizando…'}
