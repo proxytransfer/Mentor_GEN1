@@ -682,7 +682,17 @@ function renderGymExerciseSuggestions(){
 function syncTabState(tabId){
  const nav=$('nav'),button=nav?.querySelector('button[data-tab="'+tabId+'"]');
  if(!button)return false;
- syncTabState(tabId);
+ nav.querySelectorAll('button[data-tab]').forEach(item=>{
+  const selected=item===button;
+  item.classList.toggle('active',selected);
+  item.setAttribute('aria-selected',String(selected));
+  item.tabIndex=selected?0:-1;
+ });
+ document.querySelectorAll('.panel').forEach(item=>{
+  const selected=item.id===tabId;
+  item.classList.toggle('active',selected);
+  item.hidden=!selected;
+ });
  return true;
 }
 function activateTab(tabId,{focus=false,refreshMentor=true}={}){
