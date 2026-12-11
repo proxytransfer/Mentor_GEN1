@@ -666,50 +666,23 @@ const GYM_EXERCISES=[
 ];
 function renderGymExerciseSuggestions(){
  const select=$('gymExerciseSuggestion');if(!select)return;
-
- const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
- const weekPlan=db.mealPlans&&db.mealPlans[db.currentPlanWeek||1];
- const planRoot=$('evoNutritionPlan');
- if(planRoot){
-  if(!weekPlan||!Array.isArray(weekPlan.days)||(connection&&connection.role==='mentee'&&weekPlan.status!=='approved'))planRoot.innerHTML='<div class="hint">O planejamento alimentar de sete dias aparecerá aqui depois de aprovado pelo mentor.</div>';
-  else planRoot.innerHTML='<h3 style="font:18px Georgia,serif;margin:14px 0 5px">Planejamento · 7 dias</h3>'+weekPlan.days.map(d=>'<div class="evo-food-day"><b>'+evoEsc(d.day)+'</b>'+d.meals.map(m=>'<div class="muted" style="margin-top:6px"><b>'+evoEsc(m.name)+'</b> · proteína '+evoNum(m.proteinTargetG).toFixed(1)+' g · carboidratos '+(m.carbsTargetG==null?'não definidos':evoNum(m.carbsTargetG).toFixed(1)+' g')+'<br>'+((m.suggestions||[]).map(x=>evoEsc(x.name)+' ('+evoNum(x.portionGrams).toFixed(0)+' g): '+evoNum(x.proteinG).toFixed(1)+' g proteína · '+evoNum(x.carbsG).toFixed(1)+' g carboidratos · '+evoNum(x.fatG).toFixed(1)+' g gorduras').join(' OU ')||'Porções a revisar pelo mentor')+'</div>').join('')+'</div>').join('');
- }
- const nutritionDate=recentDates.slice().reverse().find(d=>Array.isArray(db.foods&&db.foods[d])&&db.foods[d].length)||date;
- const todayFoodsForPlate=db.foods&&db.foods[nutritionDate]||[];
- const plateTotals=todayFoodsForPlate.reduce((a,x)=>({p:a.p+evoNum(x.protein),c:a.c+evoNum(x.carbsTotal),fat:a.fat+evoNum(x.fat),kcal:a.kcal+evoNum(x.kcal)}),{p:0,c:0,fat:0,kcal:0});
- const macroSum=plateTotals.p+plateTotals.c+plateTotals.fat||1, circumference=314;
- const plateSegments=[['evoPlateProtein',plateTotals.p],['evoPlateCarbs',plateTotals.c],['evoPlateFat',plateTotals.fat]];
- let offset=0;plateSegments.forEach(([id,value])=>{const length=value/macroSum*circumference,el=$(id);el.setAttribute('stroke-dasharray',length+' '+(circumference-length));el.setAttribute('stroke-dashoffset',String(-offset));offset+=length});
- const plateUnknown=todayFoodsForPlate.filter(x=>x.protein==null||x.carbsTotal==null||x.fat==null).length;
- $('evoPlateLegend').innerHTML=todayFoodsForPlate.length?'Distribuição de '+fmt(nutritionDate)+'<br>Proteínas <b>'+plateTotals.p.toFixed(1)+' g</b><br>Carboidratos <b>'+plateTotals.c.toFixed(1)+' g</b><br>Gorduras <b>'+plateTotals.fat.toFixed(1)+' g</b>'+(plateUnknown?'<br><span class="muted">Totais parciais: '+plateUnknown+' porção(ões) com dados incompletos.</span>':''):'Nenhuma porção alimentar registrada nos últimos sete dias.';
- $('evoPlateKcal').textContent=todayFoodsForPlate.length?(plateTotals.kcal>0?plateTotals.kcal.toFixed(0)+' kcal registradas':'Energia não informada nas porções.'):'A distribuição será preenchida quando houver refeições salvas.';
-
- const all7=foods7.map(x=>{
-  const totals=x.foods.reduce((a,f)=>({p:a.p+evoNum(f.protein),c:a.c+evoNum(f.carbsTotal),fat:a.fat+evoNum(f.fat)}),{p:0,c:0,fat:0});
-  const macroUnknown=x.foods.some(f=>f.protein==null||f.carbsTotal==null||f.fat==null);
-  return '<div class="evo-food-day"><div class="evo-meal-title"><span>'+fmt(x.date)+'</span><span class="tag">'+x.foods.length+' porções</span></div>'+(x.foods.length?'<div class="evo-macro-grid">'+evoMacro('Proteínas',totals.p.toFixed(1),'g')+evoMacro('Carboidratos',totals.c.toFixed(1),'g')+evoMacro('Gorduras',totals.fat.toFixed(1),'g')+'</div>'+(macroUnknown?'<div class="muted">Há porções com macronutrientes não informados; totais parciais.</div>':''):'<div class="muted">Sem refeições registradas.</div>')+'</div>';
- }).join('');
- $('evoNutritionWeek').innerHTML=all7;
- $('evoNutritionCheckins').innerHTML=recentFoodCheckins.length?'<div class="hint">'+recentFoodCheckins.length+' check-in(s) alimentar(es) registrado(s) em '+recentFoodCheckins.map(fmt).join(', ')+'. O check-in é preservado como registro de acompanhamento; não é convertido em porções ou macronutrientes.</div>':'';
- const todayFoods=todayFoodsForPlate;
- const meals=['Café da manhã','Almoço','Lanche','Jantar','Ceia'];
- const plateColors=['#57956a','#6797bf','#d6a15c','#b48cbd','#d17d62','#8aa7a0','#c3a46d','#8795b5'];
- $('evoNutritionMeals').innerHTML='<h3 style="font:18px Georgia,serif;margin:12px 0 4px">Pratos e porções · '+fmt(nutritionDate)+'</h3>'+ (todayFoods.length?meals.map(meal=>{
-  const list=todayFoods.filter(x=>x.meal===meal);if(!list.length)return '';
-  const segment=list.map((x,i)=>{const from=i/list.length*100,to=(i+1)/list.length*100;return plateColors[i%plateColors.length]+' '+from.toFixed(2)+'% '+to.toFixed(2)+'%'}).join(',');
-  const plate='<div class="evo-food-plate" style="background:conic-gradient('+segment+')" role="img" aria-label="Prato dividido em '+list.length+' alimentos"><div class="evo-food-plate-center">Prato<br>'+list.length+' itens</div></div>';
-  const details=list.map((x,i)=>{
-   const known=[['Proteínas',x.protein],['Carboidratos',x.carbsTotal],['Gorduras',x.fat]].filter(a=>a[1]!==null&&a[1]!==undefined&&a[1]!=='');
-   const macros=known.length?known.map(a=>evoMacro(a[0],evoNum(a[1]).toFixed(1),'g')).join(''):'<div class="muted">Macronutrientes não informados nesta porção.</div>';
-   return '<details class="evo-food-detail"><summary><span class="evo-food-swatch" style="background:'+plateColors[i%plateColors.length]+'"></span>'+evoEsc(x.name)+' <span class="muted">· '+evoEsc(x.qty||'porção não informada')+'</span></summary><div class="evo-macro-grid">'+macros+'</div>'+(known.length<2?'<div class="muted">Registro antigo/incompleto: menos de dois macronutrientes disponíveis.</div>':'')+'</details>';
-  }).join('');
-  return '<div class="evo-meal"><div class="evo-meal-title">'+meal+'</div><div class="evo-meal-plate-layout">'+plate+'<div class="evo-food-details">'+details+'</div></div><div class="muted">As fatias identificam os alimentos da refeição; toque em um alimento para abrir os macronutrientes da porção.</div></div>';
- }).join(''):'<div class="muted">Registre as refeições na aba Alimentação para visualizar os pratos e os macronutrientes por porção.</div>');
- $('evoAwardHistory').innerHTML=awards.length?'<h3 style="font:18px Georgia,serif;margin:14px 0 5px">Histórico de conquistas</h3>'+awards.slice().reverse().map(x=>'<div class="entry"><b>'+(x.type==='weekly'?'🏅 Medalha semanal':'🏆 Troféu mensal')+'</b><div class="muted">'+fmt(x.date)+' · '+evoEsc(x.criterion)+'</div></div>').join(''):'<p class="muted">Suas conquistas aparecerão aqui quando os critérios forem alcançados.</p>';
- renderEvolutionDailyResponses();
- renderGymProfile();renderEvolutionSchedule();renderGymExerciseSuggestions();
+ const profile=db.gymProfile||{},available=Array.isArray(profile.equipment)?profile.equipment:[];
+ const previous=select.value;
+ const matching=GYM_EXERCISES.filter(item=>!available.length||item.equipment.some(code=>available.includes(code)));
+ select.replaceChildren();
+ const placeholder=document.createElement('option');
+ placeholder.value='';
+ placeholder.textContent=available.length?'Selecione um exercício compatível com a academia':'Configure os equipamentos no painel Mentor';
+ select.append(placeholder);
+ matching.forEach(item=>{
+  const option=document.createElement('option');
+  option.value=item.name;
+  option.textContent=item.name+' · '+item.group;
+  option.dataset.group=item.group;
+  select.append(option);
+ });
+ if(matching.some(item=>item.name===previous))select.value=previous;
 }
-
 function switchTab(event){const button=event.target.closest('button[data-tab]');if(!button||!$('nav').contains(button))return;const panel=$(button.dataset.tab);if(!panel)return;document.querySelectorAll('#nav button,.panel').forEach(x=>x.classList.remove('active'));button.classList.add('active');panel.classList.add('active');render();if(button.dataset.tab==='mentor')refreshMentees()}
 function init(){ $('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});const d=dayData();['water','strength','cardio','vegetables','waterCups','weight','dayNotes'].forEach(k=>{if($(k))$(k).type==='checkbox'?$(k).checked=!!d[k]:$(k).value=d[k]??''});const r=db.recovery[today()]||{};['sleepHours','sleepQuality','energy','recovery'].forEach(k=>$(k).value=r[k]??'');$('baseSugar').value=db.baseline.sugar??'';$('baseRefined').value=db.baseline.refined??'';render()}
 function saveDay(){let d={...dayData()};['water','strength','cardio','vegetables'].forEach(k=>d[k]=$(k).checked);['waterCups','weight','dayNotes'].forEach(k=>d[k]=$(k).value);db.days[today()]=d;persist();alert('Registro diário salvo.')}
