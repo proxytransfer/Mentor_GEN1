@@ -79,3 +79,11 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 - O histórico é derivado do mesmo objeto `db` sincronizado em `program_state`; não cria tabelas nem altera registros no Supabase.
 - A renderização do histórico é executada junto com `renderMyEvolution()` após cada `render()`.
 
+## REV — Recuperação do painel de acompanhamento do mentor
+
+- O cartão **Meus mentorados** não é mais ocultado quando a RPC `list_mentees` retorna erro de sessão/permissão; agora exibe orientação explícita para reconectar como mentor.
+- Adicionado o botão **Atualizar lista de usuários**.
+- A lista é consultada novamente sempre que a aba Mentor é aberta.
+- A ação por usuário passou a se chamar **Acompanhar usuário** e continua abrindo o perfil selecionado pela função existente `selectMentee`.
+- Nenhuma regra de autorização foi afrouxada: a consulta e a abertura continuam exigindo sessão válida de mentor e as RPCs existentes.
+- Nenhum dado do Supabase foi alterado.
