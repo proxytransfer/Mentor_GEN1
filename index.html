@@ -59,7 +59,7 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 <div id="roleAccessHint" class="muted" style="margin-top:6px"></div>
 </div>
 <nav id="nav" role="tablist" aria-label="Navegação principal">
-<button type="button" class="active" id="tab-hoje" role="tab" aria-controls="hoje" aria-selected="true" tabindex="0" data-tab="hoje">Hoje</button><button type="button" id="tab-alimentacao" role="tab" aria-controls="alimentacao" aria-selected="false" tabindex="-1" data-tab="alimentacao">Alimentação</button><button type="button" id="tab-treino" role="tab" aria-controls="treino" aria-selected="false" tabindex="-1" data-tab="treino">Treino & cardio</button><button type="button" id="tab-recuperacao" role="tab" aria-controls="recuperacao" aria-selected="false" tabindex="-1" data-tab="recuperacao">Recuperação</button><button type="button" id="tab-evolucaoVisual" role="tab" aria-controls="evolucaoVisual" aria-selected="false" tabindex="-1" data-tab="evolucaoVisual">Minha Evolução</button><button type="button" id="tab-evolucao" role="tab" aria-controls="evolucao" aria-selected="false" tabindex="-1" data-tab="evolucao">Histórico</button><button type="button" id="mentorNavTab" role="tab" aria-controls="mentor" aria-selected="false" tabindex="-1" data-tab="mentor">Mentor</button>
+<button type="button" class="active" id="tab-hoje" role="tab" aria-controls="hoje" aria-selected="true" tabindex="0" data-tab="hoje" onclick="activateTab('hoje')">Hoje</button><button type="button" id="tab-alimentacao" role="tab" aria-controls="alimentacao" aria-selected="false" tabindex="-1" data-tab="alimentacao" onclick="activateTab('alimentacao')">Alimentação</button><button type="button" id="tab-treino" role="tab" aria-controls="treino" aria-selected="false" tabindex="-1" data-tab="treino" onclick="activateTab('treino')">Treino & cardio</button><button type="button" id="tab-recuperacao" role="tab" aria-controls="recuperacao" aria-selected="false" tabindex="-1" data-tab="recuperacao" onclick="activateTab('recuperacao')">Recuperação</button><button type="button" id="tab-evolucaoVisual" role="tab" aria-controls="evolucaoVisual" aria-selected="false" tabindex="-1" data-tab="evolucaoVisual" onclick="activateTab('evolucaoVisual')">Minha Evolução</button><button type="button" id="tab-evolucao" role="tab" aria-controls="evolucao" aria-selected="false" tabindex="-1" data-tab="evolucao" onclick="activateTab('evolucao')">Histórico</button><button type="button" id="mentorNavTab" role="tab" aria-controls="mentor" aria-selected="false" tabindex="-1" data-tab="mentor" onclick="activateTab('mentor')">Mentor</button>
 </nav>
 <main>
 <section class="panel active" id="hoje">
@@ -702,21 +702,10 @@ function activateTab(tabId,{focus=false,refreshMentor=true}={}){
   let connection=null;try{connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null')}catch(e){}
   if(!connection||connection.role!=='mentor')return false;
  }
- try{render()}catch(error){console.error('Falha ao atualizar conteúdo antes da troca de aba:',error)}
- if(button.classList.contains('hidden')||panel.classList.contains('hidden'))return false;
- nav.querySelectorAll('button[data-tab]').forEach(item=>{
-  const selected=item===button;
-  item.classList.toggle('active',selected);
-  item.setAttribute('aria-selected',String(selected));
-  item.tabIndex=selected?0:-1;
- });
- document.querySelectorAll('.panel').forEach(item=>{
-  const selected=item.id===tabId;
-  item.classList.toggle('active',selected);
-  item.hidden=!selected;
- });
+ // A navegação é independente da renderização dos formulários e indicadores.
+ if(!syncTabState(tabId))return false;
  if(focus)button.focus({preventScroll:true});
- button.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
+ try{render()}catch(error){console.error('Falha ao atualizar o conteúdo da aba '+tabId+':',error)}
  if(tabId==='mentor'&&refreshMentor)refreshMentees();
  return true;
 }
@@ -1371,5 +1360,5 @@ window.addEventListener('focus',()=>{refreshDateContext();render();if(participan
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDateContext();render();if(participantId&&sb)refreshRemoteParticipantState();}});
 window.addEventListener('online',()=>{if(participantId&&sb)syncToCloud();});
 setInterval(()=>{if(!document.hidden){const previous=renderedDay;refreshDateContext();if(previous!==renderedDay)render();if(participantId&&sb)refreshRemoteParticipantState();}},20000);
-$('nav').addEventListener('click',switchTab);$('nav').addEventListener('keydown',handleTabKeydown);document.querySelectorAll('.panel').forEach(panel=>{panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','tab-'+panel.id);panel.hidden=!panel.classList.contains('active')});init();resumeConnection().then(()=>refreshMentees());
+$('nav').addEventListener('keydown',handleTabKeydown);document.querySelectorAll('.panel').forEach(panel=>{panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','tab-'+panel.id);panel.hidden=!panel.classList.contains('active')});init();resumeConnection().then(()=>refreshMentees());
 </script></body></html>
