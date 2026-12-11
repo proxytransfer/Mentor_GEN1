@@ -114,12 +114,27 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 <div class="card" id="evolutionScheduleCard"><h2>Metas programadas por dia</h2><p class="muted">Configure o que será acompanhado em cada dia. Alimentação fica programada nos sete dias; treino, cardio e mobilidade só entram nos dias definidos para esta pessoa. Dias sem atividade programada não são considerados falha.</p><div id="evolutionScheduleEditor"></div><div class="actions"><button class="btn secondary" onclick="saveEvolutionSchedule()">Salvar programação semanal</button></div></div><div class="card" id="gymProfileCard"><h2>Estrutura da academia desta pessoa</h2><p class="muted">Configure os equipamentos realmente disponíveis para que o acompanhamento e a seleção de exercícios respeitem a academia individual. Esta configuração pertence ao perfil selecionado.</p><div class="field"><label>Academia / local de treino</label><input id="gymProfileName" placeholder="Nome da academia ou treino em casa"></div><div class="checks" id="gymEquipmentOptions"><label class="check"><input type="checkbox" value="halteres">Halteres</label><label class="check"><input type="checkbox" value="barras">Barras e anilhas</label><label class="check"><input type="checkbox" value="maquinas">Máquinas</label><label class="check"><input type="checkbox" value="cabos">Polias e cabos</label><label class="check"><input type="checkbox" value="smith">Smith</label><label class="check"><input type="checkbox" value="elásticos">Elásticos</label><label class="check"><input type="checkbox" value="peso_corporal">Peso corporal</label><label class="check"><input type="checkbox" value="cardio">Equipamentos de cardio</label></div><div class="actions"><button class="btn secondary" onclick="saveGymProfile()">Salvar estrutura desta academia</button></div><div id="gymProfileStatus" class="muted"></div></div><div class="card"><h2>Resumo do período</h2><div id="mentorSummary"></div></div><div class="card" id="menteeActivityCard"><h2>Respostas do protocolo e registros diários</h2><p class="muted">Respostas do check-in alimentar diário, refeições, treino, cardio e recuperação. A avaliação alimentar inicial aparece separadamente, quando existir.</p><div class="actions"><button class="btn secondary" onclick="refreshMenteeActivity()">Atualizar registros</button></div><div id="menteeActivity"></div></div><div class="card" id="menteeManager"><h2>Meus mentorados</h2><p class="muted">Crie acompanhamentos individuais. Cada pessoa recebe um código próprio.</p><div class="field"><label>Nome do novo mentorado</label><input id="newMenteeName" placeholder="Nome completo"></div><div class="actions"><button class="btn" onclick="createMentee()">Criar novo perfil</button><button class="btn secondary" onclick="refreshMentees()">Atualizar lista de usuários</button></div><div id="newMenteeCode" class="hint hidden" style="margin-top:10px"></div><div id="menteeList" style="margin-top:12px"></div></div><div class="card"><h2>Observações do mentor</h2><div class="field"><label>Comentário / orientação</label><textarea id="mentorNote" placeholder="Registre uma orientação para a próxima semana..."></textarea></div><button class="btn" onclick="saveMentorNote()">Salvar comentário</button><div id="mentorNotes"></div></div><div class="card"><h2>Transferir acompanhamento</h2><p class="muted">Exporte uma cópia de segurança. Com a sincronização ativa, mentor e participante compartilham os mesmos registros.</p><div class="actions"><button class="btn secondary" onclick="exportData()">Exportar dados</button><button class="btn secondary" onclick="exportRecoveryBundle()">Backup completo do aparelho</button><label class="btn secondary" for="importFile">Importar dados</label><input class="hidden" id="importFile" type="file" accept="application/json" onchange="importData(event)"></div></div></section>
 </main><footer>GESSICA MARQUES · NÍVEL 2 · A próxima etapa da sua evolução</footer></div>
 <script>
+const tabNav=document.getElementById('nav');
+if(tabNav){tabNav.addEventListener('click',switchTab);tabNav.addEventListener('keydown',handleTabKeydown);}
 const KEY='gessica_nivel2_v1';
 const SUPABASE_URL='https://veuweoomdwycpgxmarjy.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_BWry_ngntCV8NEzGwPUgFw_tfwVNNaO';
 let sb=null, participantId=null, syncTimer=null, syncing=false, syncPromise=null, syncRequested=false, localRevision=0;
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-let db=JSON.parse(localStorage.getItem(KEY)||'{"days":{},"foods":{},"workouts":{},"cardios":{},"recovery":{},"baseline":{},"mentorNotes":[]}');
+function isDbRecord(value){return value!==null&&typeof value==='object'&&!Array.isArray(value)}
+function normalizeDbState(value){
+ const state=isDbRecord(value)?value:{};
+ const objectFields=['days','foods','workouts','cardios','recovery','baseline','mealPlans','mealPlanSettings','foodAssessment','dailyFoodCheckins','evolutionSchedule','evolutionSettings','mobility','gymProfile'];
+ for(const key of objectFields)if(!isDbRecord(state[key]))state[key]={};
+ const arrayFields=['mentorNotes','customNutritionFoods','achievementAwards','mealPlanHistory'];
+ for(const key of arrayFields)if(!Array.isArray(state[key]))state[key]=[];
+ if(!Number.isFinite(Number(state._achievementAwardCount)))state._achievementAwardCount=0;
+ if(!Number.isFinite(Number(state.currentPlanWeek)))state.currentPlanWeek=1;
+ return state;
+}
+let db;
+try{db=normalizeDbState(JSON.parse(localStorage.getItem(KEY)||'{}'))}
+catch(error){console.error('Falha ao ler os dados locais do Mentor_GEN1; o armazenamento original foi mantido.',error);db=normalizeDbState({})}
 const $=id=>document.getElementById(id);
 let renderedDay=today();
 function refreshDateContext(){
@@ -1366,5 +1381,5 @@ window.addEventListener('focus',()=>{refreshDateContext();render();if(participan
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDateContext();render();if(participantId&&sb)refreshRemoteParticipantState();}});
 window.addEventListener('online',()=>{if(participantId&&sb)syncToCloud();});
 setInterval(()=>{if(!document.hidden){const previous=renderedDay;refreshDateContext();if(previous!==renderedDay)render();if(participantId&&sb)refreshRemoteParticipantState();}},20000);
-const tabNav=document.getElementById('nav');tabNav.addEventListener('click',switchTab);tabNav.addEventListener('keydown',handleTabKeydown);document.querySelectorAll('main .panel').forEach(panel=>{panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','tab-'+panel.id);panel.hidden=!panel.classList.contains('active');panel.setAttribute('aria-hidden',panel.hidden?'true':'false')});init();resumeConnection().then(()=>refreshMentees());
+document.querySelectorAll('main .panel').forEach(panel=>{panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','tab-'+panel.id);panel.hidden=!panel.classList.contains('active');panel.setAttribute('aria-hidden',panel.hidden?'true':'false')});init();resumeConnection().then(()=>refreshMentees());
 </script></body></html>
