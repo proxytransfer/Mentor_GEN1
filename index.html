@@ -56,6 +56,7 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 <div style="font-weight:700;font-size:13px">Conectar acompanhamento</div>
 <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input id="inviteCode" type="password" autocomplete="off" placeholder="Código de acesso" style="flex:1;min-width:180px;border:1px solid #cbd2c5;border-radius:9px;padding:11px;font:inherit"><button class="btn" id="connectBtn" onclick="connectApp()">Conectar</button></div>
 <div id="syncStatus" class="muted" style="margin-top:7px">Modo local neste aparelho. Conecte com o código para sincronizar com o mentor.</div>
+<div id="roleAccessHint" class="muted" style="margin-top:6px"></div>
 </div>
 <nav id="nav">
 <button class="active" data-tab="hoje">Hoje</button><button data-tab="alimentacao">Alimentação</button><button data-tab="treino">Treino & cardio</button><button data-tab="recuperacao">Recuperação</button><button data-tab="evolucaoVisual">Minha Evolução</button><button data-tab="evolucao">Histórico</button><button id="mentorNavTab" data-tab="mentor">Mentor</button>
@@ -564,9 +565,14 @@ function renderFoodQuestionnaires(){
  const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
  const isMentee=!!(connection&&connection.role==='mentee');
  const isMentor=!!(connection&&connection.role==='mentor');
- const mentorNav=$('mentorNavTab'),mentorPanel=$('mentor');
+ const mentorNav=$('mentorNavTab'),mentorPanel=$('mentor'),roleHint=$('roleAccessHint');
  if(mentorNav)mentorNav.classList.toggle('hidden',!isMentor);
  if(mentorPanel)mentorPanel.classList.toggle('hidden',!isMentor);
+ if(roleHint){
+  roleHint.textContent=isMentor?'':(isMentee
+   ?'Área Mentor indisponível nesta sessão de mentorada. Para acompanhar usuários, conecte o código do mentor em uma sessão separada.'
+   :'Conecte usando o código do mentor para acessar Meus mentorados e Acompanhar usuário.');
+ }
  if(!isMentor&&mentorPanel&&mentorPanel.classList.contains('active')){
   mentorPanel.classList.remove('active');
   $('hoje')?.classList.add('active');
