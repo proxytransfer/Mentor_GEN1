@@ -7,7 +7,7 @@
 :root{--green:#26312b;--olive:#64745d;--sand:#f1ece3;--terra:#a87558;--soft:#e2e8dd;--ink:#29312b;--muted:#77796f;--white:#fff;--line:#e5e0d7}
 *{box-sizing:border-box}body{margin:0;background:var(--sand);color:var(--ink);font:15px/1.45 Arial,sans-serif}.app{max-width:760px;margin:auto;min-height:100vh;background:#faf8f4}
 header{background:var(--green);color:white;padding:26px 22px 22px}header small{letter-spacing:2px;text-transform:uppercase;color:#c8d0c2;font-size:10px}h1{font:36px Georgia,serif;margin:5px 0}header p{margin:0;color:#d6ddd2;font-size:13px}
-nav{display:flex;gap:4px;overflow:auto;padding:10px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}nav button{border:0;background:transparent;padding:10px 12px;border-radius:20px;color:var(--muted);white-space:nowrap;font-weight:600}nav button.active{background:var(--green);color:white}
+nav{display:flex;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;padding:9px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;isolation:isolate;white-space:nowrap;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-x}nav button{appearance:none;flex:0 0 auto;min-height:44px;border:1px solid transparent;background:transparent;padding:10px 14px;border-radius:22px;color:var(--muted);white-space:nowrap;font:600 13px/1.2 Arial,sans-serif;cursor:pointer;touch-action:manipulation}nav button:hover{background:#f3f4ef;color:var(--green)}nav button.active{background:var(--green);color:white;border-color:var(--green)}nav button:focus-visible{outline:3px solid #a87558;outline-offset:2px}nav button:disabled{opacity:.45;cursor:not-allowed}.panel[hidden]{display:none!important}
 main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29px Georgia,serif;margin:8px 0 2px}.muted{color:var(--muted);font-size:12px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin:13px 0}.card h2{font:22px Georgia,serif;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin:9px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px;background:#fff;color:var(--ink);font:inherit}.field textarea{min-height:75px}.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.check{display:flex;gap:8px;align-items:center;background:#f7f6f1;padding:10px;border-radius:9px;font-size:13px}.check input{accent-color:var(--olive)}.btn{border:0;border-radius:10px;background:var(--green);color:white;padding:12px 16px;font-weight:700;cursor:pointer}.btn.secondary{background:var(--soft);color:var(--green)}.btn.danger{background:#8c4c3b}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--soft);border-radius:11px;padding:12px}.stat strong{display:block;font:25px Georgia,serif}.stat span{font-size:11px;color:var(--muted)}.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border:0}.tag{display:inline-block;background:var(--soft);border-radius:20px;padding:3px 8px;font-size:11px;margin:2px}.bar{height:9px;background:#eee;border-radius:8px;overflow:hidden;margin:7px 0}.bar i{display:block;height:100%;background:var(--olive)}.foodrow{display:grid;grid-template-columns:1.3fr .7fr .7fr;gap:7px;align-items:end}.hint{background:#f4eee6;border-left:3px solid var(--terra);padding:10px 12px;border-radius:6px;font-size:12px}.hidden{display:none!important}footer{padding:20px;text-align:center;color:var(--muted);font-size:11px}
 @media(max-width:520px){main{padding:13px}.grid{grid-template-columns:1fr 1fr}.statgrid{grid-template-columns:repeat(3,1fr)}.foodrow{grid-template-columns:1fr 1fr}.foodrow .field:first-child{grid-column:1/-1}}
 
@@ -58,8 +58,8 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 <div id="syncStatus" class="muted" style="margin-top:7px">Modo local neste aparelho. Conecte com o código para sincronizar com o mentor.</div>
 <div id="roleAccessHint" class="muted" style="margin-top:6px"></div>
 </div>
-<nav id="nav" onclick="switchTab(event)">
-<button class="active" data-tab="hoje">Hoje</button><button data-tab="alimentacao">Alimentação</button><button data-tab="treino">Treino & cardio</button><button data-tab="recuperacao">Recuperação</button><button data-tab="evolucaoVisual">Minha Evolução</button><button data-tab="evolucao">Histórico</button><button id="mentorNavTab" data-tab="mentor">Mentor</button>
+<nav id="nav" role="tablist" aria-label="Navegação principal">
+<button type="button" class="active" id="tab-hoje" role="tab" aria-controls="hoje" aria-selected="true" tabindex="0" data-tab="hoje">Hoje</button><button type="button" id="tab-alimentacao" role="tab" aria-controls="alimentacao" aria-selected="false" tabindex="-1" data-tab="alimentacao">Alimentação</button><button type="button" id="tab-treino" role="tab" aria-controls="treino" aria-selected="false" tabindex="-1" data-tab="treino">Treino & cardio</button><button type="button" id="tab-recuperacao" role="tab" aria-controls="recuperacao" aria-selected="false" tabindex="-1" data-tab="recuperacao">Recuperação</button><button type="button" id="tab-evolucaoVisual" role="tab" aria-controls="evolucaoVisual" aria-selected="false" tabindex="-1" data-tab="evolucaoVisual">Minha Evolução</button><button type="button" id="tab-evolucao" role="tab" aria-controls="evolucao" aria-selected="false" tabindex="-1" data-tab="evolucao">Histórico</button><button type="button" id="mentorNavTab" role="tab" aria-controls="mentor" aria-selected="false" tabindex="-1" data-tab="mentor">Mentor</button>
 </nav>
 <main>
 <section class="panel active" id="hoje">
@@ -452,10 +452,7 @@ async function selectMentee(id,displayName){
     setProfileName(saved.displayName);
     render();
     setStatus('Acompanhamento de '+saved.displayName+' aberto · sincronização ativa');
-    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-    document.querySelector('nav button[data-tab="hoje"]').classList.add('active');
-    $('hoje').classList.add('active');
+    activateTab('hoje',{refreshMentor:false});
   }catch(e){
     setStatus('Falha ao abrir acompanhamento: '+(e.message||'erro'));
     alert('Não foi possível abrir o acompanhamento. '+(e.message||'Verifique a conexão e as permissões no Supabase.'));
@@ -683,7 +680,51 @@ function renderGymExerciseSuggestions(){
  });
  if(matching.some(item=>item.name===previous))select.value=previous;
 }
-function switchTab(event){const button=event.target.closest('button[data-tab]');if(!button||!$('nav').contains(button))return;const panel=$(button.dataset.tab);if(!panel)return;document.querySelectorAll('#nav button,.panel').forEach(x=>x.classList.remove('active'));button.classList.add('active');panel.classList.add('active');render();if(button.dataset.tab==='mentor')refreshMentees()}
+function activateTab(tabId,{focus=false,refreshMentor=true}={}){
+ const nav=$('nav'),button=nav?.querySelector('button[data-tab="'+tabId+'"]'),panel=$(tabId);
+ if(!button||!panel||button.disabled||button.classList.contains('hidden')||panel.classList.contains('hidden'))return false;
+ if(tabId==='mentor'){
+  let connection=null;try{connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null')}catch(e){}
+  if(!connection||connection.role!=='mentor')return false;
+ }
+ try{render()}catch(error){console.error('Falha ao atualizar conteúdo antes da troca de aba:',error)}
+ if(button.classList.contains('hidden')||panel.classList.contains('hidden'))return false;
+ nav.querySelectorAll('button[data-tab]').forEach(item=>{
+  const selected=item===button;
+  item.classList.toggle('active',selected);
+  item.setAttribute('aria-selected',String(selected));
+  item.tabIndex=selected?0:-1;
+ });
+ document.querySelectorAll('.panel').forEach(item=>{
+  const selected=item.id===tabId;
+  item.classList.toggle('active',selected);
+  item.hidden=!selected;
+ });
+ if(focus)button.focus({preventScroll:true});
+ button.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
+ if(tabId==='mentor'&&refreshMentor)refreshMentees();
+ return true;
+}
+function switchTab(event){
+ const button=event.target instanceof Element?event.target.closest('#nav button[data-tab]'):null;
+ if(!button)return;
+ event.preventDefault();
+ activateTab(button.dataset.tab);
+}
+function handleTabKeydown(event){
+ const button=event.target instanceof Element?event.target.closest('#nav button[data-tab]'):null;
+ if(!button)return;
+ const tabs=[...$('nav').querySelectorAll('button[data-tab]:not(.hidden):not(:disabled)')];
+ const index=tabs.indexOf(button);if(index<0)return;
+ let next=index;
+ if(event.key==='ArrowRight')next=(index+1)%tabs.length;
+ else if(event.key==='ArrowLeft')next=(index-1+tabs.length)%tabs.length;
+ else if(event.key==='Home')next=0;
+ else if(event.key==='End')next=tabs.length-1;
+ else if(event.key==='Enter'||event.key===' '){event.preventDefault();activateTab(button.dataset.tab,{focus:true});return}
+ else return;
+ event.preventDefault();activateTab(tabs[next].dataset.tab,{focus:true});
+}
 function init(){ $('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});const d=dayData();['water','strength','cardio','vegetables','waterCups','weight','dayNotes'].forEach(k=>{if($(k))$(k).type==='checkbox'?$(k).checked=!!d[k]:$(k).value=d[k]??''});const r=db.recovery[today()]||{};['sleepHours','sleepQuality','energy','recovery'].forEach(k=>$(k).value=r[k]??'');$('baseSugar').value=db.baseline.sugar??'';$('baseRefined').value=db.baseline.refined??'';render()}
 function saveDay(){let d={...dayData()};['water','strength','cardio','vegetables'].forEach(k=>d[k]=$(k).checked);['waterCups','weight','dayNotes'].forEach(k=>d[k]=$(k).value);db.days[today()]=d;persist();alert('Registro diário salvo.')}
 const NUTRITION_DB_VERSION='TACO-4e-curated-1';
@@ -1315,5 +1356,5 @@ window.addEventListener('focus',()=>{refreshDateContext();render();if(participan
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshDateContext();render();if(participantId&&sb)refreshRemoteParticipantState();}});
 window.addEventListener('online',()=>{if(participantId&&sb)syncToCloud();});
 setInterval(()=>{if(!document.hidden){const previous=renderedDay;refreshDateContext();if(previous!==renderedDay)render();if(participantId&&sb)refreshRemoteParticipantState();}},20000);
-init();resumeConnection().then(()=>refreshMentees());
+$('nav').addEventListener('click',switchTab);$('nav').addEventListener('keydown',handleTabKeydown);document.querySelectorAll('.panel').forEach(panel=>{panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby','tab-'+panel.id);panel.hidden=!panel.classList.contains('active')});init();resumeConnection().then(()=>refreshMentees());
 </script></body></html>
