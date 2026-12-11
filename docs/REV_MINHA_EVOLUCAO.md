@@ -69,3 +69,13 @@ Entregar uma área de acompanhamento visual para a mentorada, integrada ao estad
 - **Preservado:** campos de minutos/meta, indicador de mobilidade, dados e renderização dos exercícios, contexto da academia, sincronização e demais componentes da aba.
 - **Removido:** apenas os SVGs vetoriais anatômicos rejeitados e seus estilos específicos. Nenhum dado foi removido.
 - **Limite da integração:** o iframe depende de o site externo permitir incorporação no navegador. O Modelo 1 está representado pela prévia oficial; a integração 3D animada completa ainda depende do arquivo licenciado.
+
+## REV — Integração das respostas diárias
+
+- Restaurados os helpers de cálculo que haviam sido removidos junto com os cartões visuais, incluindo programação de metas, pontuação, sequência, medalhas e troféus.
+- Restauradas as funções de configuração do cronograma e do perfil da academia usadas pelo painel Mentor.
+- Mantidos removidos os cartões Mobilidade e Musculação da aba Minha Evolução; nenhuma função de renderização desses cartões foi reintroduzida.
+- Adicionado histórico dos últimos 14 dias com as respostas textuais do check-in alimentar e os registros diários, refeições, exercícios, cardio e recuperação.
+- O histórico é derivado do mesmo objeto `db` sincronizado em `program_state`; não cria tabelas nem altera registros no Supabase.
+- A renderização do histórico é executada junto com `renderMyEvolution()` após cada `render()`.
+
