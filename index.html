@@ -400,7 +400,7 @@ async function resumeConnection(){
     setStatus('Sessão salva, mas a recuperação/sincronização falhou. Os dados locais foram preservados: '+(e.message||'erro'));
   }
 }
-async async function refreshMentees(){
+async function refreshMentees(){
   if(!sb)return;
   const box=$('menteeManager');
   if(!box)return;
