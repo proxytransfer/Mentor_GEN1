@@ -572,8 +572,7 @@ function renderFoodQuestionnaires(){
  }
  if(!isMentor&&mentorPanel&&mentorPanel.classList.contains('active')){
   mentorPanel.classList.remove('active');
-  $('hoje')?.classList.add('active');
-  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab==='hoje'));
+  syncTabState('hoje');
  }
  const mentorTools=['mealEngineCard','baselineTargetsCard','customNutritionAdminCard'];
  mentorTools.forEach(id=>{const el=$(id);if(el)el.classList.toggle('hidden',isMentee)});
@@ -679,6 +678,12 @@ function renderGymExerciseSuggestions(){
   select.append(option);
  });
  if(matching.some(item=>item.name===previous))select.value=previous;
+}
+function syncTabState(tabId){
+ const nav=$('nav'),button=nav?.querySelector('button[data-tab="'+tabId+'"]');
+ if(!button)return false;
+ syncTabState(tabId);
+ return true;
 }
 function activateTab(tabId,{focus=false,refreshMentor=true}={}){
  const nav=$('nav'),button=nav?.querySelector('button[data-tab="'+tabId+'"]'),panel=$(tabId);
