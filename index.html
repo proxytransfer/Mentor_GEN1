@@ -236,7 +236,7 @@ async function loadParticipantState(id,remoteValue){
  const {data:assessmentRow,error:assessmentError}=await sb.from('program_assessments').select('assessment,saved_at').eq('participant_id',id).maybeSingle();
  if(assessmentError)throw assessmentError;
  if(assessmentRow&&assessmentRow.assessment){db.foodAssessment=assessmentRow.assessment;db.foodAssessmentSavedAt=assessmentRow.saved_at||db.foodAssessmentSavedAt;localStorage.setItem(KEY,JSON.stringify(db));render()}
- else if(db.foodAssessmentSavedAt&&Object.keys(db.foodAssessment).length){await syncFoodAssessmentToCloud()}
+ else if(Object.keys(db.foodAssessment).length){if(!db.foodAssessmentSavedAt)db.foodAssessmentSavedAt=new Date().toISOString();await syncFoodAssessmentToCloud()}
 }
 async function syncToCloud(){
  if(!sb||!participantId)return false;
