@@ -201,6 +201,15 @@ function wireTabs(){
     button.setAttribute('aria-selected',button.classList.contains('active')?'true':'false');
     button.setAttribute('tabindex',button.classList.contains('active')?'0':'-1');
   });
+  // Delegação própria: a navegação não depende de onclick inline nem de init().
+  // Capture também impede handlers inline antigos de executar uma segunda troca.
+  nav.addEventListener('click',event=>{
+    const button=event.target.closest('button[data-tab]');
+    if(!button||!nav.contains(button))return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    activateAppTab(button.dataset.tab);
+  },true);
   nav.addEventListener('keydown',event=>{
     if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
     const tabs=[...nav.querySelectorAll('button[data-tab]')];
