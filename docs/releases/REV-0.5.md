@@ -16,7 +16,7 @@
 1. Objetivo: redução de gordura, manutenção/recomposição ou ganho de massa. Redução exige peso-meta inferior ao atual; ganho aceita peso-meta igual (recomposição) ou superior.
 2. Perfil de treino: musculação/resistência, misto, cardio/endurance ou sem treino; sessões semanais.
 3. Metas: redução com déficit limitado ao menor entre 500 kcal/dia e 20% do TDEE; manutenção no TDEE; ganho com superávit até 5% do TDEE e limitado a 250 kcal/dia.
-4. Proteína inicial: ganho 1,8 g/kg do peso atual; redução com resistência/misto 1,7 g/kg do menor entre peso atual e meta; redução sem resistência 1,4 g/kg. Faixas visíveis e revisão do mentor mantidas.
+4. Proteína inicial: ganho 1,8 g/kg do peso atual; redução com resistência/misto 1,7 g/kg do menor entre peso atual e meta; redução sem resistência 1,4 g/kg. A meta progride da linha de base até a meta clínica ao longo das seis semanas. Faixas visíveis e revisão do mentor mantidas.
 5. Periodização semanal: dias de resistência/misto recebem até +5%; cardio até +3%; descanso compensa proporcionalmente, mantendo média semanal.
 6. Otimizador de porções por beam search com 120 estados. Ajusta proteína, fontes de carboidrato e azeite; resolução de 5 g para alimentos e 1 g para azeite. Faixas: proteína 30–300 g; carboidratos 20–300 g; azeite 0–10 g. Minimiza desvio energético e mantém proteína próxima da meta. Registra diferença e sinaliza dias fora de ±5%.
 7. Catálogo TACO ampliado para 39 alimentos: arroz integral, batata-doce, batata inglesa, mandioca, milho, pão integral e azeite de oliva adicionados.
@@ -61,4 +61,4 @@
 - Condições clínicas especiais continuam exigindo avaliação individual.
 
 ## Estado
-Implementação e testes isolados concluídos na branch; aguardando revisão final do diff e integração em main.
+Integrado à main pelo PR #42. Commit de integração: e89bd1fac265aa361fe8f978e024a303bfb6a5e6. Render publicou esse commit como live (dep-dcgsjlfb9u1s73bt9630). Ajuste de apresentação pós-merge na main: c54fa4d4df63c8c7b4b9ed96b95afe3655c1a221; novo deploy automático em andamento.
