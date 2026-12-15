@@ -1443,7 +1443,7 @@ function trainingDayAllocation(settings,dayIndex,baseKcal){
 }
 function optimizeMenuDayPortions(dayPlan,targetKcal,proteinTargetG,settings,dayIndex){
  const flexible=dayPlan.meals.flatMap((meal,mi)=>meal.components.map((component,ci)=>({meal,mi,component,ci}))).filter(x=>x.component.foodId&&/^(taco-3|taco-7)$/.test(x.component.foodId));
- const score=()=>{const totals=sumMealComponents(dayPlan.meals.flatMap(m=>m.components));return Math.abs(totals.kcal-targetKcal)+Math.abs(totals.proteinG-proteinTargetG)*10;};
+ const score=()=>{const totals=sumMealComponents(dayPlan.meals.flatMap(m=>m.components)),proteinDeficit=Math.max(0,proteinTargetG-totals.proteinG),proteinExcess=Math.max(0,totals.proteinG-proteinTargetG*1.3);return Math.abs(totals.kcal-targetKcal)+proteinDeficit*15+proteinExcess*2;};
  for(let pass=0;pass<3;pass++)for(const item of flexible){const food=getNutritionFood(item.component.foodId);if(!food)continue;let best={grams:item.component.portionGrams,score:score()};for(let grams=20;grams<=250;grams+=5){item.meal.components[item.ci]=mealComponent(food,grams);const candidate=score();if(candidate<best.score)best={grams,score:candidate};}item.meal.components[item.ci]=mealComponent(food,best.grams);}
  recalculateMealPlanTotals({days:[dayPlan]});
  const totals=dayPlan.totals,gap=targetKcal-totals.kcal;
