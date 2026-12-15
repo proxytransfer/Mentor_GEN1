@@ -1249,7 +1249,7 @@ function calculateClinicalTargets(settings){
  const factors={sedentary:1.2,low:1.4,active:1.6,very_active:1.9},factor=factors[p.activity];
  if(!factor)return {error:"Selecione um nível de atividade válido."};
  const ree=10*weight+6.25*height-5*age+(p.sex==="male"?5:-161);
- const tdee=ree*factor,goalMode=settings.goalMode||'fat_loss',pace=Math.max(0,Math.min(0.5,Number(p.pace)||0));
+ const tdee=ree*factor,pace=Math.max(0,Math.min(0.5,Number(p.pace)||0));
  const requestedDeficit=goalMode==='fat_loss'?(pace>0?pace*7700/7:Math.min(350,tdee*.15)):0;
  const deficit=goalMode==='fat_loss'?Math.min(requestedDeficit,Math.min(500,tdee*.20)):0;
  const requestedSurplus=goalMode==='muscle_gain'?Math.min(250,tdee*.05):0;
