@@ -105,4 +105,5 @@ assert.equal(after.status, 'draft', 'An edited approved plan must return to draf
 assert.equal(portionDb.mealPlanHistory.length, 1, 'The approved version must be archived before editing');
 assert.equal(after.portionAdjustments.length, 1, 'Portion change must be auditable');
 assert.equal(after.weeklyTotals.kcal, after.days[0].totals.kcal);
-\nconsole.log('PASS: 7-day menu, macros, fruit cap, vegetables, legumes, carbohydrate taper, allergy exclusion and auditable portion adjustment.');
+
+console.log('PASS: 7-day menu, macros, fruit cap, vegetables, legumes, carbohydrate taper, allergy exclusion and auditable portion adjustment.');
