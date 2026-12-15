@@ -1238,6 +1238,10 @@ $('baseRefined').value=db.baseline&&db.baseline.refined||'';
 function calculateClinicalTargets(settings){
  const p=settings.clinicalProfile||{},weight=Number(settings.weightKg),height=Number(db.bodyProfile?.heightCm),age=Number(p.age);
  if(!Number.isFinite(weight)||weight<30||weight>300)return {error:"Informe o peso atual entre 30 e 300 kg."};
+ const goalWeight=Number(db.bodyProfile?.targetWeightKg),goalMode=settings.goalMode||"fat_loss";
+ if(!Number.isFinite(goalWeight)||goalWeight<30||goalWeight>300)return {error:"Cadastre a meta de peso no perfil corporal antes de calcular as metas."};
+ if(goalMode==="fat_loss"&&goalWeight>=weight)return {error:"Para reduzir gordura, a meta de peso precisa ser menor que o peso atual."};
+ if(goalMode==="muscle_gain"&&goalWeight<=weight)return {error:"Para ganho de massa, defina uma meta de peso superior ao peso atual."};
  if(!Number.isFinite(height)||height<100||height>230)return {error:"Informe a altura no perfil corporal antes do cálculo."};
  if(!Number.isInteger(age)||age<19||age>78)return {error:"A equação original foi validada em adultos de 19 a 78 anos."};
  if(!["female","male"].includes(p.sex))return {error:"Selecione o sexo utilizado pela equação Mifflin–St Jeor."};
@@ -1252,7 +1256,7 @@ function calculateClinicalTargets(settings){
  const surplus=goalMode==='muscle_gain'?requestedSurplus:0;
  const energyTarget=Math.round((tdee-deficit+surplus)/25)*25;
  if(energyTarget<800)return {error:"A estimativa ficou abaixo de 800 kcal/dia. O motor não gera automaticamente dietas de muito baixa energia; é necessária avaliação em serviço especializado."};
- const proteinReferenceWeight=Math.min(weight,Number(db.bodyProfile?.targetWeightKg)>0?Number(db.bodyProfile.targetWeightKg):weight);
+ const proteinReferenceWeight=goalMode==="muscle_gain"?weight:Math.min(weight,goalWeight);
  const trainingResistance=settings.trainingType==='resistance'||settings.trainingType==='mixed';
  const proteinFactor=goalMode==='muscle_gain'?1.8:(trainingResistance?1.7:1.4);
  const proteinRange=goalMode==='muscle_gain'?{min:proteinReferenceWeight*1.6,max:proteinReferenceWeight*2.0}:{min:proteinReferenceWeight*(trainingResistance?1.6:1.2),max:proteinReferenceWeight*(trainingResistance?2.0:1.6)};
@@ -1263,7 +1267,8 @@ function calculateClinicalTargets(settings){
 function renderClinicalGoalsPreview(result){
  const root=$("clinicalGoalsPreview");if(!root)return;
  if(result.error){root.textContent=result.error;return;}
- root.innerHTML="<b>Estimativa · "+esc(result.method)+"</b><br>Gasto de repouso: "+result.reeKcal+" kcal/dia · gasto total estimado: "+result.tdeeKcal+" kcal/dia<br>Déficit aplicado: "+result.appliedDeficitKcal+" kcal/dia · meta energética: <b>"+result.energyTargetKcal+" kcal/dia</b><br>Proteína: <b>"+result.proteinTargetG+" g/dia</b> · faixa estimada "+result.proteinRangeG.min+"–"+result.proteinRangeG.max+" g/dia (peso de referência "+result.proteinReferenceWeightKg+" kg).<br><span class='muted'>"+esc(result.warning)+"</span>";
+ const energyMode=result.goalMode==="muscle_gain"?"Superávit aplicado: "+result.appliedSurplusKcal+" kcal/dia":result.goalMode==="fat_loss"?"Déficit aplicado: "+result.appliedDeficitKcal+" kcal/dia":"Manutenção energética";
+ root.innerHTML="<b>Estimativa · "+esc(result.method)+"</b><br>Gasto de repouso: "+result.reeKcal+" kcal/dia · gasto total estimado: "+result.tdeeKcal+" kcal/dia<br>"+energyMode+" · meta energética: <b>"+result.energyTargetKcal+" kcal/dia</b><br>Proteína: <b>"+result.proteinTargetG+" g/dia</b> · faixa estimada "+result.proteinRangeG.min+"–"+result.proteinRangeG.max+" g/dia (peso de referência "+result.proteinReferenceWeightKg+" kg).<br><span class='muted'>"+esc(result.warning)+"</span>";
 }
 function calculateClinicalGoals(){
  const settings=readPlanSettings(),result=calculateClinicalTargets(settings);
