@@ -486,8 +486,12 @@ const dailyFoodQuestions=[
 function renderQuestionnaire(containerId,questions,values,force=false){
 const root=$(containerId);if(!root)return;
 const expected=questions.map(([key])=>key);
-const current=[...root.querySelectorAll('[data-question]')].map(el=>el.dataset.question);
-if(!force&&current.length===expected.length&&current.every((key,index)=>key===expected[index]))return;
+const fields=[...root.querySelectorAll('[data-question]')];
+const current=fields.map(el=>el.dataset.question);
+if(!force&&current.length===expected.length&&current.every((key,index)=>key===expected[index])){
+questions.forEach(([key])=>{const field=fields.find(el=>el.dataset.question===key),value=String(values[key]??'');if(field&&document.activeElement!==field&&field.value!==value)field.value=value;});
+return;
+}
 root.innerHTML=questions.map(([key,label])=>'<div class="field"><label>'+esc(label)+'</label><textarea data-question="'+key+'" placeholder="Registre a resposta...">'+esc(values[key]||'')+'</textarea></div>').join('');
 }
 function renderFoodQuestionnaires(force=false){
