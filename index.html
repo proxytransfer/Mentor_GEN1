@@ -1403,14 +1403,24 @@ function buildMenuDay(dayIndex,settings,proteinTargetG,rules,mealTimes){
   proteins.sort((a,b)=>(Number(rules.preferredFamilies.includes(proteinFoodFamily(b)))-Number(rules.preferredFamilies.includes(proteinFoodFamily(a))))+(foodPreferenceScore(b)-foodPreferenceScore(a)));
   const protein=proteins.length?proteins[(dayIndex*settings.meals+index)%proteins.length]:null;
   if(protein){const grams=Math.min(300,Math.max(30,Math.ceil((mealProteinTarget/(protein.protein/100))/5)*5));components.push(mealComponent(protein,grams));}
-  if(index===0){const fruit=allNutritionFoods().filter(x=>x.group==="fruit"&&!foodIsExcluded(x,rules)).sort((a,b)=>foodPreferenceScore(b)-foodPreferenceScore(a));if(fruit.length)components.push(mealComponent(fruit[(dayIndex+index)%fruit.length],100));}
-  if(index===1||index===settings.meals-1){const veg=allNutritionFoods().filter(x=>x.group==="vegetable"&&!foodIsExcluded(x,rules)).sort((a,b)=>foodPreferenceScore(b)-foodPreferenceScore(a));if(veg.length)components.push(mealComponent(veg[(dayIndex+index)%veg.length],150));}
-  if(index===1){const legumes=allNutritionFoods().filter(x=>x.group==="legume"&&!foodIsExcluded(x,rules)).sort((a,b)=>foodPreferenceScore(b)-foodPreferenceScore(a));if(legumes.length)components.push(mealComponent(legumes[dayIndex%legumes.length],80));}
-  const totals=sumMealComponents(components);
-  return {name:name+(mealTimes[index]?" · "+mealTimes[index]:""),proteinTargetG:Number(mealProteinTarget.toFixed(1)),proteinGapG:Math.max(0,mealProteinTarget-totals.proteinG),components,totals};
- });
- if(index===0){const oats=allNutritionFoods().find(x=>x.group==='other'&&/aveia/i.test(x.name)&&!foodIsExcluded(x,rules));if(oats)components.push(mealComponent(oats,30));}
-  if(index>0){const rice=allNutritionFoods().find(x=>x.group==='other'&&/arroz/i.test(x.name)&&!foodIsExcluded(x,rules));if(rice)components.push(mealComponent(rice,100));}
+  if(index===0){
+   const fruit=allNutritionFoods().filter(x=>x.group==="fruit"&&!foodIsExcluded(x,rules)).sort((a,b)=>foodPreferenceScore(b)-foodPreferenceScore(a));
+   if(fruit.length)components.push(mealComponent(fruit[(dayIndex+index)%fruit.length],100));
+   const oats=allNutritionFoods().find(x=>x.group==="other"&&/aveia/i.test(x.name)&&!foodIsExcluded(x,rules));
+   if(oats)components.push(mealComponent(oats,30));
+  }
+  if(index===1||index===settings.meals-1){
+   const veg=allNutritionFoods().filter(x=>x.group==="vegetable"&&!foodIsExcluded(x,rules)).sort((a,b)=>foodPreferenceScore(b)-foodPreferenceScore(a));
+   if(veg.length)components.push(mealComponent(veg[(dayIndex+index)%veg.length],150));
+  }
+  if(index===1){
+   const legumes=allNutritionFoods().filter(x=>x.group==="legume"&&!foodIsExcluded(x,rules)).sort((a,b)=>foodPreferenceScore(b)-foodPreferenceScore(a));
+   if(legumes.length)components.push(mealComponent(legumes[dayIndex%legumes.length],80));
+  }
+  if(index>0){
+   const rice=allNutritionFoods().find(x=>x.group==="other"&&/arroz/i.test(x.name)&&!foodIsExcluded(x,rules));
+   if(rice)components.push(mealComponent(rice,100));
+  }
   const totals=sumMealComponents(components);
   return {name:name+(mealTimes[index]?" · "+mealTimes[index]:""),proteinTargetG:Number(mealProteinTarget.toFixed(1)),proteinGapG:Math.max(0,mealProteinTarget-totals.proteinG),components,totals};
  });
