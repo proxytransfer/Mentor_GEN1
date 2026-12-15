@@ -60,3 +60,36 @@ Carboidratos totais são exibidos apenas como informação e não recebem corte 
 - Ajustes são registrados com data, refeição, alimento e peso anterior/novo.
 - Sem meta energética informada, o sistema continua exibindo os resultados calculados sem classificar dias como acima/abaixo da meta.
 - Não altera a redução separada de açúcar adicionado e carboidratos refinados, nem o limite de 200 g de frutas.
+
+
+## REV 0.4 — Metas clínicas estimadas e substituições equivalentes
+
+### Motor de metas clínicas
+- Estima gasto energético de repouso pela equação Mifflin–St Jeor, usando idade, sexo da equação, peso atual e altura.
+- Estima gasto energético total multiplicando o repouso pelo fator de atividade selecionado: sedentário 1,20; leve 1,40; ativo 1,60; muito ativo 1,90.
+- Para redução de peso, converte o ritmo selecionado (0,25 ou 0,50 kg/semana) em déficit energético teórico e limita o déficit automático ao menor valor entre 500 kcal/dia e 20% do gasto total estimado. Manutenção usa déficit zero.
+- Calcula uma meta proteica inicial de 1,4 g/kg do menor valor entre peso atual e meta de peso, exibindo também a faixa de 1,2–1,6 g/kg. A meta final continua sujeita à revisão e pode ser ajustada pelo mentor.
+- Estimativas abaixo de 1.200 kcal/dia para mulheres ou 1.500 kcal/dia para homens recebem alerta de avaliação individual; não são autorizadas silenciosamente.
+- Gestação/lactação, doença renal, transtorno alimentar, diabetes em uso de medicação, cirurgia bariátrica ou doença ativa podem ser marcados como condição especial; nesse caso o cálculo automático é bloqueado e as metas devem ser definidas individualmente.
+- A geração do plano exige confirmação explícita do mentor quando uma meta foi calculada pelo motor. Os valores, entradas, método, déficit aplicado e aviso são copiados para o snapshot semanal.
+- Valores manuais continuam aceitos quando o mentor optar por não usar o cálculo automático. Alterar entradas ou metas invalida a confirmação anterior.
+
+### Substituições e variedade
+- O mentor pode solicitar substituição equivalente em cada alimento do rascunho.
+- O motor procura alternativas da mesma categoria nutricional, respeita alergias, intolerâncias, recusas e exclusões, evita repetir alimentos já usados naquele dia e seleciona a alternativa pela distância dos macros calculados.
+- A porção substituta é ajustada para aproximar a energia da porção original; proteína, carboidratos, gordura, fibras e energia são recalculados em seguida.
+- Toda substituição registra alimento e porção anteriores/novos, data, refeição e distância nutricional calculada.
+- Substituir ou ajustar um plano aprovado arquiva a versão anterior, reabre a atual como rascunho e exige nova aprovação. A participante não recebe controles de edição.
+
+### Referências e limites do cálculo
+- Mifflin–St Jeor é uma equação preditiva, não medição de calorimetria. O gasto total depende da classificação de atividade e precisa ser recalibrado com evolução real.
+- O ritmo semanal é convertido usando 7.700 kcal/kg como aproximação matemática; a resposta fisiológica não é linear e não deve ser interpretada como promessa de perda de peso.
+- A meta proteica de 1,4 g/kg é um ponto inicial configurável, não uma recomendação universal. Doença renal, gestação, lactação, condições clínicas, medicamentos e histórico bariátrico exigem avaliação individual.
+- Dietas de baixa ou muito baixa energia não são liberadas como estratégia autônoma pelo motor. Alertas de faixa energética exigem avaliação clínica e suporte profissional.
+- As estimativas e substituições não diagnosticam doenças. A aprovação humana permanece obrigatória.
+
+### Fontes técnicas consultadas
+- Mifflin et al., equação de gasto energético de repouso: https://doi.org/10.1093/ajcn/51.2.241
+- ABESO, posicionamento sobre terapia nutricional para sobrepeso e obesidade (2022): https://pmc.ncbi.nlm.nih.gov/articles/PMC10251611/
+- VA/DoD Clinical Practice Guideline for Management of Overweight and Obesity in Adults (2025): https://www.healthquality.va.gov/HEALTHQUALITY/guidelines/CD/obesity/OBE-CPG_2025-Guideline_final_20251105.pdf
+- NICE NG246, Physical activity and diet (2025): https://www.nice.org.uk/guidance/ng246/chapter/Physical-activity-and-diet
