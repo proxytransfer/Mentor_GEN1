@@ -28,5 +28,16 @@ assert.match(source, /function\s+findEquivalentFood\s*\(/, 'Macro-equivalent sub
 assert.match(source, /function\s+substituteMealComponent\s*\(/, 'Audited substitution action is missing');
 assert.match(html, /id="clinicalAge"/, 'Clinical age input is missing');
 assert.match(html, /id="clinicalCalculationReviewed"/, 'Clinical calculation review gate is missing');
+assert.match(html, /data-tab="cardapios"/, 'Daily menus tab is missing from navigation');
+assert.match(html, /id="cardapios"/, 'Daily menus panel is missing');
+assert.match(html, /id="menuDayPicker"/, 'Day selector is missing');
+assert.match(html, /id="dailyMenuOutput"/, 'Daily menu output is missing');
+assert.match(source, /function\s+renderDailyMenuTab\s*\(/, 'Daily menu renderer is missing');
+assert.match(source, /function\s+optimizeMenuDayPortions\s*\(/, 'Adaptive portion optimizer is missing');
+assert.match(source, /beam_search_120_states_5g/, 'Beam-search optimizer is missing');
+assert.match(html, /id="planGoalMode"/, 'Goal mode selector is missing');
+assert.match(html, /id="planTrainingType"/, 'Training type selector is missing');
+assert.match(html, /id="planTrainingDays"/, 'Training frequency selector is missing');
+assert.match(source, /TACO-4e-curated-3/, 'Expanded nutrition catalog version is missing');
 assert.match(html, /Substituir equivalente/, 'Substitution control is missing');
 console.log('PASS: complete inline script compiles; tabs, meal engine, energy comparison, portion controls and Nível 2 carbohydrate rules are present.');
