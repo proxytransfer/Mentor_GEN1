@@ -15,4 +15,9 @@ new Function(source);
 
 assert.match(source, /function\s+wireTabs\s*\(/, 'Tab wiring function is missing');
 assert.match(source, /function\s+activateAppTab\s*\(/, 'Tab activation function is missing');
-console.log('PASS: complete inline application script compiles; tab functions are present.');
+assert.match(source, /function\s+buildMenuDay\s*\(/, 'Seven-day menu builder is missing');
+assert.match(source, /function\s+weeklyFoodEvolutionSnapshot\s*\(/, 'Weekly food evolution snapshot is missing');
+assert.match(source, /function\s+assessmentFoodConstraints\s*\(/, 'Assessment constraints are missing');
+assert.match(source, /refinedG:refinedBase\*factor/, 'Refined-carbohydrate taper is missing');
+assert.doesNotMatch(source, /phase\.carbsG|targets\.carbsG/, 'Total carbohydrates must not receive an automatic taper');
+console.log('PASS: complete inline script compiles; tabs, meal engine and Nível 2 carbohydrate rules are present.');
