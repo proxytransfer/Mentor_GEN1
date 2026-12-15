@@ -20,4 +20,7 @@ assert.match(source, /function\s+weeklyFoodEvolutionSnapshot\s*\(/, 'Weekly food
 assert.match(source, /function\s+assessmentFoodConstraints\s*\(/, 'Assessment constraints are missing');
 assert.match(source, /refinedG:refinedBase\*factor/, 'Refined-carbohydrate taper is missing');
 assert.doesNotMatch(source, /phase\.carbsG|targets\.carbsG/, 'Total carbohydrates must not receive an automatic taper');
-console.log('PASS: complete inline script compiles; tabs, meal engine and Nível 2 carbohydrate rules are present.');
+assert.match(source, /function\s+adjustMealPortion\s*\(/, 'Interactive portion adjustment is missing');
+assert.match(source, /function\s+recalculateMealPlanTotals\s*\(/, 'Meal macro recalculation is missing');
+assert.match(html, /id="planEnergy"/, 'Professional energy target input is missing');
+console.log('PASS: complete inline script compiles; tabs, meal engine, energy comparison, portion controls and Nível 2 carbohydrate rules are present.');
