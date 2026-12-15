@@ -20,7 +20,7 @@ function extract(name) {
   return source.slice(start, end < 0 ? source.length : end);
 }
 const names = [
-  'normalizePreferenceText', 'assessmentProteinRules', 'proteinFoodFamily', 'calculateClinicalTargets', 'findEquivalentFood',
+  'normalizePreferenceText', 'assessmentProteinRules', 'proteinFoodFamily', 'calculateClinicalTargets', 'findEquivalentFood', 'substituteMealComponent',
   'foodPreferenceScore', 'assessmentFoodConstraints', 'foodIsExcluded',
   'mealComponent', 'sumMealComponents', 'buildMenuDay', 'phaseTargets', 'recalculateMealPlanTotals', 'adjustMealPortion'
 ];
@@ -58,6 +58,29 @@ const chickenForSwap = catalog.find(x => /frango/i.test(x.name));
 const equivalent = api.findEquivalentFood(chickenForSwap, 120, api.assessmentFoodConstraints(), new Set());
 assert.ok(equivalent && equivalent.food.id !== chickenForSwap.id, 'Equivalent substitution must select another catalog item');
 assert.ok(equivalent.grams >= 5 && equivalent.grams <= 500);
+
+const substitutionPlan = {
+  status: 'approved',
+  days: [{ day: 'Segunda-feira', meals: [{ name: 'Almoço', components: [{
+    foodId: chickenForSwap.id, name: chickenForSwap.name, portionGrams: 100,
+    ...nutritionForPortion(chickenForSwap, 100)
+  }] }] }]
+};
+const substitutionDb = { ...db, mealPlans: { 1: substitutionPlan }, mealPlanHistory: [] };
+const substitute = new Function(
+  'db', 'allNutritionFoods', 'nutritionForPortion', 'localStorage', 'KEY',
+  'persist', 'renderMealPlanUI', 'alert',
+  definitions + '; return substituteMealComponent;'
+)(
+  substitutionDb, () => catalog, nutritionForPortion, { getItem: () => null }, 'test-key',
+  () => {}, () => {}, message => { throw new Error(message); }
+);
+substitute(1, 0, 0, 0);
+assert.equal(substitutionPlan.status, 'draft');
+assert.equal(substitutionDb.mealPlanHistory.length, 1);
+assert.equal(substitutionPlan.substitutionHistory.length, 1);
+assert.notEqual(substitutionPlan.substitutionHistory[0].fromFoodId, substitutionPlan.substitutionHistory[0].toFoodId);
+
 
 const rules = api.assessmentFoodConstraints();
 const days = Array.from({ length: 7 }, (_, i) =>
@@ -123,4 +146,4 @@ assert.equal(portionDb.mealPlanHistory.length, 1, 'The approved version must be 
 assert.equal(after.portionAdjustments.length, 1, 'Portion change must be auditable');
 assert.equal(after.weeklyTotals.kcal, after.days[0].totals.kcal);
 
-console.log('PASS: 7-day menu, macros, fruit cap, vegetables, legumes, carbohydrate taper, allergy exclusion, clinical energy/protein targets, equivalent substitution and auditable portion adjustment.');
+console.log('PASS: 7-day menu, macros, fruit cap, vegetables, legumes, carbohydrate taper, allergy exclusion, clinical energy/protein targets, audited equivalent substitution and auditable portion adjustment.');
