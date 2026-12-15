@@ -22,7 +22,7 @@ function extract(name) {
 const names = [
   'normalizePreferenceText', 'assessmentProteinRules', 'proteinFoodFamily',
   'foodPreferenceScore', 'assessmentFoodConstraints', 'foodIsExcluded',
-  'mealComponent', 'sumMealComponents', 'buildMenuDay', 'phaseTargets'
+  'mealComponent', 'sumMealComponents', 'buildMenuDay', 'phaseTargets', 'recalculateMealPlanTotals', 'adjustMealPortion'
 ];
 const definitions = names.map(extract).join('\n');
 const nutritionForPortion = (food, grams) => {
@@ -72,4 +72,47 @@ assert.equal(allergyRules.allergiesDeclared, true);
 assert.equal(allergyApi.foodIsExcluded(catalog.find(x => x.id === 'taco-488'), allergyRules), true);
 assert.equal(api.proteinFoodFamily(catalog.find(x => x.id === 'taco-301')), 'fish');
 
-console.log('PASS: 7-day menu, macros, fruit cap, vegetables, legumes, carbohydrate taper and allergy exclusion.');
+
+const chicken = catalog.find(x => /frango/i.test(x.name));
+assert.ok(chicken, 'Chicken item is required for portion adjustment test');
+const editablePlan = {
+  status: 'approved',
+  days: [{ day: 'Segunda-feira', meals: [{
+    name: 'Almoço', proteinTargetG: 30, components: [
+      { ...api.mealComponent(chicken, 100) }
+    ], totals: {}
+  }], totals: {} }],
+  weeklyTotals: {}, settings: { energyTargetKcal: 1800 }
+};
+const portionApi = new Function(
+  'db', 'allNutritionFoods', 'nutritionForPortion', 'localStorage', 'KEY', 'persist', 'renderMealPlanUI', 'alert',
+  definitions + '; return {recalculateMealPlanTotals, adjustMealPortion};'
+)(
+  { mealPlans: { 1: editablePlan }, mealPlanHistory: [] },
+  () => catalog,
+  nutritionForPortion,
+  { getItem: () => null },
+  'test-key',
+  () => {},
+  () => {},
+  message => { throw new Error(message); }
+);
+const portionDb = { mealPlans: { 1: editablePlan }, mealPlanHistory: [] };
+// Execute against a separate closure so archive and status transitions are verified.
+const adjust = new Function(
+  'db', 'allNutritionFoods', 'nutritionForPortion', 'localStorage', 'KEY', 'persist', 'renderMealPlanUI', 'alert',
+  definitions + '; return (w,d,m,c,delta)=>adjustMealPortion(w,d,m,c,delta);'
+)(
+  portionDb, () => catalog, nutritionForPortion, { getItem: () => null }, 'test-key',
+  () => {}, () => {}, message => { throw new Error(message); }
+);
+const beforeKcal = editablePlan.days[0].meals[0].components[0].kcal;
+adjust(1, 0, 0, 0, 5);
+const after = portionDb.mealPlans[1];
+assert.equal(after.days[0].meals[0].components[0].portionGrams, 105);
+assert.ok(after.days[0].meals[0].components[0].kcal > beforeKcal);
+assert.equal(after.status, 'draft', 'An edited approved plan must return to draft');
+assert.equal(portionDb.mealPlanHistory.length, 1, 'The approved version must be archived before editing');
+assert.equal(after.portionAdjustments.length, 1, 'Portion change must be auditable');
+assert.equal(after.weeklyTotals.kcal, after.days[0].totals.kcal);
+\nconsole.log('PASS: 7-day menu, macros, fruit cap, vegetables, legumes, carbohydrate taper, allergy exclusion and auditable portion adjustment.');
