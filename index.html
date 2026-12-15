@@ -174,8 +174,12 @@ function activateAppTab(tabId,options={}){
   document.querySelectorAll('main .panel').forEach(panel=>{
     const selected=panel===target;
     panel.classList.toggle('active',selected);
+    panel.classList.toggle('hidden',!selected);
+    panel.hidden=!selected;
+    panel.style.setProperty('display',selected?'block':'none','important');
     panel.setAttribute('aria-hidden',selected?'false':'true');
   });
+  target.scrollTop=0;
   if(options.render===true&&typeof render==='function'){
     try{render()}catch(e){console.error('Erro ao renderizar aba:',e)}
   }
