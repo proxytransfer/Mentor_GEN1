@@ -245,9 +245,9 @@ async function syncToCloud(){
   if(error)throw error;
   const {data:verified,error:verifyError}=await sb.from('program_state').select('data,updated_at').eq('participant_id',id).maybeSingle();
   if(verifyError)throw verifyError;if(!verified||!verified.data)throw new Error('O banco não retornou o estado persistido para verificação.');
-  const remoteData=verified.data,latestLocal=JSON.parse(JSON.stringify(db)),merged=mergeParticipantDelta(remoteData,sentSnapshot,latestLocal);
+  const remoteData=verified.data,latestLocal=JSON.parse(JSON.stringify(db)),localChangedDuringRequest=sentFingerprint!==stableJsonStringify(latestLocal),merged=mergeParticipantDelta(remoteData,sentSnapshot,latestLocal);
   markStateSynced(id,remoteData);
-  if(stateFingerprint(merged)!==stateFingerprint(remoteData)||sentFingerprint!==stableJsonStringify(sentSnapshot)){db=merged;localStorage.setItem(KEY,JSON.stringify(db));clearTimeout(syncTimer);syncTimer=setTimeout(syncToCloud,0)}
+  if(stateFingerprint(merged)!==stateFingerprint(remoteData)||localChangedDuringRequest){db=merged;localStorage.setItem(KEY,JSON.stringify(db));clearTimeout(syncTimer);syncTimer=setTimeout(syncToCloud,0)}
   setStatus('Sincronizado e verificado · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));return true;
  }catch(e){setStatus('Falha na sincronização: '+(e.message||'erro'));return false}
  finally{syncing=false}
