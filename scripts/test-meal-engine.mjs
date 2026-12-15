@@ -66,7 +66,9 @@ assert.equal(api.calculateClinicalTargets({ ...clinicalSettings, goalMode: 'fat_
 assert.ok(catalog.length >= 39, 'Expanded TACO catalog is missing');
 assert.ok(catalog.some(food => food.id === 'taco-260' && food.group === 'added_fat'), 'Olive oil entry missing');
 
+db.bodyProfile.targetWeightKg = 35;
 assert.match(api.calculateClinicalTargets({ weightKg: 40, goalMode: 'fat_loss', clinicalProfile: { age: 78, sex: 'female', activity: 'sedentary', pace: 0.5, specialCase: false } }).error, /abaixo de 800 kcal/);
+db.bodyProfile.targetWeightKg = 75;
 const chickenForSwap = catalog.find(x => /frango/i.test(x.name));
 const equivalent = api.findEquivalentFood(chickenForSwap, 120, api.assessmentFoodConstraints(), new Set());
 assert.ok(equivalent && equivalent.food.id !== chickenForSwap.id, 'Equivalent substitution must select another catalog item');
