@@ -9,14 +9,14 @@ assert.ok(scriptStart >= 0 && scriptEnd > scriptStart, 'Inline application scrip
 const source = html.slice(scriptStart + 8, scriptEnd);
 new Function(source);
 
-const catalogMatch = source.match(/const nutritionCatalog=(\\[[\\s\\S]*?\\]);\\nfunction allNutritionFoods/);
+const catalogMatch = source.match(/const nutritionCatalog=(\[[\s\S]*?\]);\nfunction allNutritionFoods/);
 assert.ok(catalogMatch, 'Nutrition catalog not found');
 const catalog = new Function('return ' + catalogMatch[1])();
 
 function extract(name) {
   const start = source.indexOf('function ' + name + '(');
   assert.ok(start >= 0, 'Missing function: ' + name);
-  const end = source.indexOf('\\nfunction ', start + 10);
+  const end = source.indexOf('\nfunction ', start + 10);
   return source.slice(start, end < 0 ? source.length : end);
 }
 const names = [
@@ -24,7 +24,7 @@ const names = [
   'foodPreferenceScore', 'assessmentFoodConstraints', 'foodIsExcluded',
   'mealComponent', 'sumMealComponents', 'buildMenuDay', 'phaseTargets'
 ];
-const definitions = names.map(extract).join('\\n');
+const definitions = names.map(extract).join('\n');
 const nutritionForPortion = (food, grams) => {
   const k = grams / 100;
   return { kcal: food.kcal*k, protein: food.protein*k, carbs: food.carbs*k, fat: food.fat*k, fiber: food.fiber*k };
