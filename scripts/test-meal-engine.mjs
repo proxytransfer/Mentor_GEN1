@@ -53,6 +53,7 @@ assert.equal(clinical.energyTargetKcal, 2000);
 assert.equal(clinical.proteinTargetG, 105);
 assert.deepEqual(clinical.proteinRangeG, { min: 90, max: 120 });
 assert.match(api.calculateClinicalTargets({ ...clinicalSettings, clinicalProfile: { ...clinicalSettings.clinicalProfile, specialCase: true } }).error, /Condição clínica especial/);
+assert.match(api.calculateClinicalTargets({ weightKg: 30, clinicalProfile: { age: 78, sex: 'female', activity: 'sedentary', pace: 0.5, specialCase: false } }).error, /abaixo de 800 kcal/);
 const chickenForSwap = catalog.find(x => /frango/i.test(x.name));
 const equivalent = api.findEquivalentFood(chickenForSwap, 120, api.assessmentFoodConstraints(), new Set());
 assert.ok(equivalent && equivalent.food.id !== chickenForSwap.id, 'Equivalent substitution must select another catalog item');
