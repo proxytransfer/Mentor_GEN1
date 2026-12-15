@@ -914,7 +914,7 @@ function assessmentProteinRules(){
  const raw=normalizePreferenceText(db.foodAssessment&&db.foodAssessment.proteinPreferences||'');
  const segments=raw.split(/[;,\n.]+/).map(x=>x.trim()).filter(Boolean);
  const families=[
-  {key:'beef',aliases:['carne bovina','patinho','alcatra','carne','boi']},
+  {key:'beef',aliases:['carne bovina','carne vermelha','patinho','alcatra','boi']},
   {key:'chicken',aliases:['frango','galinha']},
   {key:'fish',aliases:['peixe','salmao','sardinha','atum']},
   {key:'eggs',aliases:['ovo','ovos']}
@@ -923,7 +923,7 @@ function assessmentProteinRules(){
  for(const family of families){
   const matching=segments.filter(segment=>family.aliases.some(alias=>segment.includes(alias)));
   if(matching.some(segment=>/\b(nao|evito|alergia|intolerancia|recuso)\b/.test(segment)))excluded.push(family.key);
-  else if(matching.some(segment=>/\b(prefiro|gosto|aceito|consumo|adoro)\b/.test(segment)))preferred.push(family.key);
+  else if(matching.length)preferred.push(family.key);
  }
  return {preferred,excluded};
 }
