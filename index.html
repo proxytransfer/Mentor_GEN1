@@ -1563,7 +1563,7 @@ $('fastingSafetyReviewed').checked=!!db.mealPlanSettings.fastingSafetyReviewed;
 $('allergySafetyReviewed').checked=!!db.mealPlanSettings.allergySafetyReviewed;
 }
 ['planWeek','planMeals','planWeight','planProtein','planEnergy','fastingProfile','fatRatioMode','fastingSafetyReviewed','allergySafetyReviewed'].forEach(id=>$(id).addEventListener('change',()=>{db.mealPlanSettings=readPlanSettings();db.currentPlanWeek=Number($('planWeek').value);localStorage.setItem(KEY,JSON.stringify(db));}));
-['clinicalAge','clinicalSex','clinicalActivity','clinicalPace','clinicalSpecialCase','planWeight'].forEach(id=>$(id).addEventListener('change',()=>{if(db.mealPlanSettings?.clinicalCalculation){db.mealPlanSettings.clinicalCalculation=null;db.mealPlanSettings.clinicalCalculationReviewed=false;}$('clinicalCalculationReviewed').checked=false;$('clinicalGoalsPreview').textContent='Dados alterados. Recalcule e revise as metas clínicas.'; }));
+['clinicalAge','clinicalSex','clinicalActivity','clinicalPace','clinicalSpecialCase','planWeight','planProtein','planEnergy'].forEach(id=>$(id).addEventListener('change',()=>{if(db.mealPlanSettings?.clinicalCalculation){db.mealPlanSettings.clinicalCalculation=null;db.mealPlanSettings.clinicalCalculationReviewed=false;}$('clinicalCalculationReviewed').checked=false;$('clinicalGoalsPreview').textContent='Dados alterados. Recalcule e revise as metas clínicas.'; }));
 $('clinicalCalculationReviewed').addEventListener('change',()=>{db.mealPlanSettings=db.mealPlanSettings||{};db.mealPlanSettings.clinicalCalculationReviewed=$('clinicalCalculationReviewed').checked;localStorage.setItem(KEY,JSON.stringify(db));});
 renderMealPlanUI();
 renderNutritionOptions();
