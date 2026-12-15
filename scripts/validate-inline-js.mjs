@@ -23,9 +23,9 @@ assert.doesNotMatch(source, /phase\.carbsG|targets\.carbsG/, 'Total carbohydrate
 assert.match(source, /function\s+adjustMealPortion\s*\(/, 'Interactive portion adjustment is missing');
 assert.match(source, /function\s+recalculateMealPlanTotals\s*\(/, 'Meal macro recalculation is missing');
 assert.match(html, /id="planEnergy"/, 'Professional energy target input is missing');
-assert.match(source, /function\\s+calculateClinicalTargets\\s*\\(/, 'Clinical target calculation is missing');
-assert.match(source, /function\\s+findEquivalentFood\\s*\\(/, 'Macro-equivalent substitution is missing');
-assert.match(source, /function\\s+substituteMealComponent\\s*\\(/, 'Audited substitution action is missing');
+assert.match(source, /function\s+calculateClinicalTargets\s*\(/, 'Clinical target calculation is missing');
+assert.match(source, /function\s+findEquivalentFood\s*\(/, 'Macro-equivalent substitution is missing');
+assert.match(source, /function\s+substituteMealComponent\s*\(/, 'Audited substitution action is missing');
 assert.match(html, /id="clinicalAge"/, 'Clinical age input is missing');
 assert.match(html, /id="clinicalCalculationReviewed"/, 'Clinical calculation review gate is missing');
 assert.match(html, /Substituir equivalente/, 'Substitution control is missing');
