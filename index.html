@@ -42,6 +42,14 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 .evo-route{max-height:190px;box-shadow:inset 0 0 0 1px #e2eee5}
 .evo-figure{max-height:250px;box-shadow:0 5px 18px rgba(83,65,76,.08);border:1px solid #f0dce5}
 @media(max-width:520px){.evo-photo,.evo-food-photo,.evo-cardio-photo-frame .evo-photo,.evo-mobility-photo-frame .evo-photo{height:190px}}
+
+/* Vector Art / Clean Line Art / Cel Shading para os painéis da Evolução. */
+.evo-vector-mobility,.evo-vector-muscles{display:block;width:100%;height:auto;max-height:none;overflow:visible;border:1px solid #efdce5;box-shadow:0 8px 22px rgba(78,59,75,.09)}
+.evo-vector-mobility{margin:10px 0 14px}
+.evo-vector-muscles{margin:6px 0 12px}
+.evo-muscle{fill:#e7cbd7;stroke:#765b70;stroke-width:1.6;transition:fill .2s ease,filter .2s ease}
+.evo-muscle.active{fill:#e58caf;stroke:#9d5578;filter:drop-shadow(0 1px 1px rgba(100,55,80,.2))}
+.evo-muscles span{border:1px solid #d6e8dc;background:linear-gradient(135deg,#eff8f1,#fff3f7);color:#5d4960}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body><div class="app">
 <header><small>Programa pessoal de evolução</small><h1 id="profileName">PãoFit</h1><p id="profileSubtitle">Performance</p></header>
@@ -702,20 +710,73 @@ function renderMyEvolution(){
  const cardio=db.cardios[day]||[],km=cardio.reduce((n,x)=>n+Number(x.km||0),0),minutes=cardio.reduce((n,x)=>n+Number(x.min||0),0),calories=cardio.some(x=>x.calories!=null)?cardio.reduce((n,x)=>n+Number(x.calories||0),0):null;
  $('evoCardio').innerHTML='<div class="evo-photo-frame evo-cardio-photo-frame"><img class="evo-photo" src="https://images.pexels.com/photos/8455413/pexels-photo-8455413.jpeg?auto=compress&cs=tinysrgb&w=1400" alt="Mulher caminhando em pista ao ar livre" loading="lazy" onerror="this.hidden=true"><a class="evo-photo-credit" href="https://www.pexels.com/pt-br/foto/mulher-caminhando-andando-feliz-8455413/" target="_blank" rel="noopener">Foto: Mikhail Nilov · Pexels</a></div><svg class="evo-route" viewBox="0 0 320 150" role="img" aria-label="Rota ilustrada de caminhada"><path d="M22 125 C55 125 48 25 105 32 S140 120 184 100 S235 24 298 28" fill="none" stroke="#9ac9a7" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 2"/><circle cx="22" cy="125" r="10" fill="#e7b5cc"/><circle cx="105" cy="32" r="9" fill="#e7b5cc"/><circle cx="184" cy="100" r="9" fill="#e7b5cc"/><circle cx="298" cy="28" r="10" fill="#e7b5cc"/><g fill="#547d62" font-size="10"><text x="12" y="145">Início</text><text x="89" y="18">0,5 km</text><text x="168" y="122">1 km</text><text x="275" y="14">2 km</text></g></svg><div class="evo-food-detail"><div><strong>'+km.toFixed(1)+' km</strong><span>Distância</span></div><div><strong>'+minutes+' min</strong><span>Tempo</span></div><div><strong>'+(calories==null?'—':calories+' kcal')+'</strong><span>Calorias informadas</span></div></div>';
  const mobility=db.mobility&&db.mobility[day]||{},mobilityMinutes=Number(mobility.minutes||0),mobilityPct=mobility.completed?100:0;
- $('evoMobility').innerHTML='<div class="evo-photo-frame evo-mobility-photo-frame"><img class="evo-photo" src="https://images.pexels.com/photos/5384008/pexels-photo-5384008.jpeg?auto=compress&cs=tinysrgb&w=1400" alt="Atleta realizando alongamento de mobilidade em ambiente esportivo" loading="lazy" onerror="this.hidden=true"><a class="evo-photo-credit" href="https://www.pexels.com/photo/active-young-ethnic-lady-stretching-arms-before-training-in-climbing-gym-5384008/" target="_blank" rel="noopener">Foto: Allan Mas · Pexels</a></div><div style="display:flex;align-items:center;gap:14px"><svg class="evo-ring" viewBox="0 0 100 100" role="img" aria-label="Progresso de mobilidade '+mobilityPct+' por cento"><circle cx="50" cy="50" r="42" fill="none" stroke="#f1e2e9" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="#7fbd96" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(263*mobilityPct/100)+' 263" transform="rotate(-90 50 50)"/><text x="50" y="55" text-anchor="middle" font-size="20" fill="#805b78">'+mobilityPct+'%</text></svg><div><b>'+mobilityMinutes+' minutos registrados</b><p class="muted">Registre sua sessão de mobilidade para concluir a meta programada.</p></div></div><svg class="evo-figure" viewBox="0 0 320 180" role="img" aria-label="Ilustração de mobilidade com braços abertos"><circle cx="160" cy="34" r="15" fill="#e8b7cf"/><path d="M160 50 L160 112 M160 65 L75 83 L45 58 M160 65 L245 83 L275 58 M160 112 L115 160 M160 112 L205 160" fill="none" stroke="#8dbb9c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path d="M150 54 Q160 47 170 54" fill="none" stroke="#b77d9b" stroke-width="4"/><text x="160" y="174" text-anchor="middle" font-size="10" fill="#805b78">Movimento leve e amplitude confortável</text></svg><div class="field"><label>Minutos de mobilidade hoje</label><input id="evoMobilityMinutes" type="number" min="1" max="180" value="'+(mobilityMinutes||'')+'" placeholder="Ex.: 10"></div><button class="btn secondary" onclick="saveMobility()">Salvar mobilidade</button>';
+ $('evoMobility').innerHTML='<div class="evo-photo-frame evo-mobility-photo-frame"><img class="evo-photo" src="https://images.pexels.com/photos/5384008/pexels-photo-5384008.jpeg?auto=compress&cs=tinysrgb&w=1400" alt="Atleta realizando alongamento de mobilidade em ambiente esportivo" loading="lazy" onerror="this.hidden=true"><a class="evo-photo-credit" href="https://www.pexels.com/photo/active-young-ethnic-lady-stretching-arms-before-training-in-climbing-gym-5384008/" target="_blank" rel="noopener">Foto: Allan Mas · Pexels</a></div><div style="display:flex;align-items:center;gap:14px"><svg class="evo-ring" viewBox="0 0 100 100" role="img" aria-label="Progresso de mobilidade '+mobilityPct+' por cento"><circle cx="50" cy="50" r="42" fill="none" stroke="#f1e2e9" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="#7fbd96" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(263*mobilityPct/100)+' 263" transform="rotate(-90 50 50)"/><text x="50" y="55" text-anchor="middle" font-size="20" fill="#805b78">'+mobilityPct+'%</text></svg><div><b>'+mobilityMinutes+' minutos registrados</b><p class="muted">Registre sua sessão de mobilidade para concluir a meta programada.</p></div></div><svg class="evo-figure evo-vector-mobility" viewBox="0 0 360 250" role="img" aria-label="Atleta em posição de mobilidade com braços abertos, ilustração vetorial clean line art e cel shading">
+<defs><linearGradient id="mobBg" x2="1" y2="1"><stop stop-color="#fff4f7"/><stop offset="1" stop-color="#edf7f1"/></linearGradient></defs>
+<rect x="5" y="5" width="350" height="238" rx="22" fill="url(#mobBg)"/>
+<circle cx="180" cy="112" r="83" fill="#fff" opacity=".42"/>
+<path d="M42 211 Q180 190 318 211" fill="none" stroke="#c9dfd0" stroke-width="3" stroke-linecap="round"/>
+<!-- hair and face -->
+<path d="M161 42 Q155 17 179 16 Q205 17 201 49 L196 69 L163 66Z" fill="#493b48" stroke="#302a35" stroke-width="2.5"/>
+<ellipse cx="181" cy="48" rx="18" ry="23" fill="#f2c6ad" stroke="#493b48" stroke-width="2.5"/>
+<path d="M164 43 Q167 20 189 25 Q199 28 201 43 Q190 33 180 34 Q172 42 164 43" fill="#493b48"/>
+<path d="M175 52 Q181 56 187 52" fill="none" stroke="#a96e78" stroke-width="2" stroke-linecap="round"/>
+<!-- torso and outfit -->
+<path d="M165 70 Q180 64 196 71 L205 116 Q181 128 157 116Z" fill="#d889aa" stroke="#513e55" stroke-width="3" stroke-linejoin="round"/>
+<path d="M169 76 L180 91 L192 76 L198 112 Q181 120 164 112Z" fill="#f4b8ce"/>
+<path d="M157 113 Q181 124 205 113 L211 145 Q181 157 151 145Z" fill="#536c8d" stroke="#35465e" stroke-width="3"/>
+<path d="M158 124 Q181 134 208 124 L206 137 Q181 147 154 137Z" fill="#7895b5"/>
+<!-- arms extended, clean outlines -->
+<path d="M164 78 Q145 70 127 77 L82 92 Q67 96 54 83 L35 66" fill="none" stroke="#513e55" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M164 78 Q145 70 127 77 L82 92 Q67 96 54 83 L35 66" fill="none" stroke="#f2c6ad" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M195 78 Q214 70 232 77 L277 92 Q292 96 305 83 L324 66" fill="none" stroke="#513e55" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M195 78 Q214 70 232 77 L277 92 Q292 96 305 83 L324 66" fill="none" stroke="#f2c6ad" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M35 66 L26 55 M35 66 L22 69 M324 66 L333 55 M324 66 L337 69" stroke="#513e55" stroke-width="4" stroke-linecap="round"/>
+<!-- legs in stable wide stance -->
+<path d="M157 144 L151 175 L115 204 Q107 211 98 205 L92 201" fill="none" stroke="#35465e" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M157 144 L151 175 L115 204" fill="none" stroke="#7895b5" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M202 144 L211 174 L249 201 Q258 207 267 200 L274 195" fill="none" stroke="#35465e" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M202 144 L211 174 L249 201" fill="none" stroke="#7895b5" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M92 201 Q82 204 78 211 L112 214 Q119 210 115 204 M274 195 Q284 196 291 204 L258 211 Q250 208 249 201" fill="#f2c6ad" stroke="#513e55" stroke-width="3" stroke-linejoin="round"/>
+<!-- flat shadow accents -->
+<path d="M165 83 Q178 91 193 83 L197 110 Q181 116 166 109Z" fill="#b96691" opacity=".55"/>
+<path d="M145 177 L115 202 L126 207 L153 185Z M214 177 L249 199 L239 207 L208 185Z" fill="#405878" opacity=".65"/>
+<g fill="#d78aaa"><circle cx="45" cy="34" r="4"/><circle cx="315" cy="34" r="4"/></g>
+<text x="180" y="232" text-anchor="middle" font-size="10" font-weight="700" fill="#76566e">MOBILIDADE · MOVIMENTO CONTROLADO</text>
+</svg><div class="field"><label>Minutos de mobilidade hoje</label><input id="evoMobilityMinutes" type="number" min="1" max="180" value="'+(mobilityMinutes||'')+'" placeholder="Ex.: 10"></div><button class="btn secondary" onclick="saveMobility()">Salvar mobilidade</button>';
  const exercises=db.workouts[day]||[],muscles=evoBodyGroup(exercises);
- $('evoBodyMap').innerHTML='<svg class="evo-figure" viewBox="0 0 320 190" role="img" aria-label="Mapa muscular simplificado">'+
- '<circle cx="160" cy="23" r="13" fill="#e8b7cf"/>'+
- '<path class="evo-muscle '+(muscles.includes('muscle-chest')?'active':'')+'" d="M137 43 Q160 34 183 43 L190 85 Q160 100 130 85 Z"/>'+
- '<path class="evo-muscle '+(muscles.includes('muscle-back')?'active':'')+'" d="M145 44 L175 44 L181 91 L139 91 Z"/>'+
- '<path class="evo-muscle '+(muscles.includes('muscle-shoulders')?'active':'')+'" d="M128 44 Q138 34 145 44 L140 61 L123 61 Z M175 44 Q182 34 192 44 L197 61 L180 61 Z"/>'+
- '<path class="evo-muscle '+(muscles.includes('muscle-biceps')?'active':'')+'" d="M123 60 L137 62 L130 104 L116 99 Z M183 62 L197 60 L204 99 L190 104 Z"/>'+
- '<path class="evo-muscle '+(muscles.includes('muscle-triceps')?'active':'')+'" d="M113 99 L128 103 L125 127 L110 123 Z M192 103 L207 99 L210 123 L195 127 Z"/>'+
- '<path class="evo-muscle '+(muscles.includes('muscle-quads-left')?'active':'')+'" d="M137 91 L159 96 L154 145 L130 145 Z M161 96 L183 91 L190 145 L166 145 Z"/>'+
- '<path class="evo-muscle '+(muscles.includes('muscle-hamstrings-left')?'active':'')+'" d="M140 100 L157 105 L151 145 L134 145 Z M163 105 L180 100 L186 145 L169 145 Z"/>'+
- '<path class="evo-muscle '+(muscles.includes('muscle-glutes')?'active':'')+'" d="M137 86 Q160 77 183 86 L180 107 Q160 116 140 107 Z"/>'+
- '<path class="evo-muscle '+(muscles.includes('muscle-calves-left')?'active':'')+'" d="M132 145 L153 145 L149 178 L136 178 Z M167 145 L188 145 L184 178 L171 178 Z"/>'+
- '</svg><div class="evo-muscles">'+(muscles.length?muscles.map(x=>'<span>'+x.replace('muscle-','').replace('-left','')+'</span>').join(''):'<span>Nenhum grupo muscular registrado hoje</span>')+'</div><p class="muted">Mapa ilustrativo por exercício registrado; não representa medição clínica ou ativação muscular exata.</p>';
+ $('evoBodyMap').innerHTML='<svg class="evo-figure evo-vector-muscles" viewBox="0 0 360 270" role="img" aria-label="Mapa vetorial dos grupos musculares do corpo feminino, vista frontal e posterior">'+
+'<defs><linearGradient id="muscleBg" x2="1" y2="1"><stop stop-color="#fff4f7"/><stop offset="1" stop-color="#eef6ff"/></linearGradient></defs>'+
+'<rect x="5" y="5" width="350" height="260" rx="22" fill="url(#muscleBg)"/>'+
+'<text x="105" y="25" text-anchor="middle" font-size="10" font-weight="800" fill="#76566e">FRENTE</text><text x="255" y="25" text-anchor="middle" font-size="10" font-weight="800" fill="#76566e">COSTAS</text>'+
+'<g stroke="#59475a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">'+
+'<!-- front silhouette -->'+
+'<circle cx="105" cy="48" r="14" fill="#f1c5ae"/><path d="M91 46 Q91 28 106 29 Q121 31 119 48 L114 39 Q104 44 94 39Z" fill="#493b48"/>'+
+'<path d="M91 66 Q105 59 119 66 L130 104 L120 132 L116 177 L111 226 L97 226 L91 179 L84 226 L70 226 L76 177 L72 132 L62 104Z" fill="#d98eaa"/>'+
+'<path d="M91 66 Q105 60 119 66 L126 100 L105 111 L84 100Z" fill="#e8a9bf"/>'+
+'<path d="M91 66 L76 72 L57 117 L66 123 L88 91 M119 66 L134 72 L153 117 L144 123 L122 91" fill="#f1c5ae"/>'+
+'<path d="M57 117 L66 123 L62 139 L53 136Z M153 117 L144 123 L148 139 L157 136Z" fill="#f1c5ae"/>'+
+'<path d="M83 99 Q105 107 127 99 L123 124 Q105 132 87 124Z" fill="#a9d3b3"/>'+
+'<path class="evo-muscle '+(muscles.includes('muscle-shoulders')?'active':'')+'" d="M76 70 Q83 63 91 68 L88 88 L70 88Z M119 68 Q127 63 134 70 L140 88 L122 88Z"/>'+
+'<path class="evo-muscle '+(muscles.includes('muscle-chest')?'active':'')+'" d="M88 73 Q105 67 122 73 L124 96 Q105 104 86 96Z"/>'+
+'<path class="evo-muscle '+(muscles.includes('muscle-biceps')?'active':'')+'" d="M66 91 L79 94 L69 120 L58 116Z M131 94 L144 91 L152 116 L141 120Z"/>'+
+'<path class="evo-muscle '+(muscles.includes('muscle-triceps')?'active':'')+'" d="M57 116 L68 120 L64 137 L53 134Z M142 120 L153 116 L157 134 L146 137Z"/>'+
+'<path class="evo-muscle '+(muscles.includes('muscle-glutes')?'active':'')+'" d="M84 119 Q105 111 126 119 L121 141 Q105 149 89 141Z"/>'+
+'<path class="evo-muscle '+(muscles.includes('muscle-quads-left')?'active':'')+'" d="M84 139 L103 144 L99 181 L79 181Z M107 144 L126 139 L131 181 L111 181Z"/>'+
+'<path class="evo-muscle '+(muscles.includes('muscle-calves-left')?'active':'')+'" d="M79 183 L98 183 L94 217 L82 217Z M112 183 L131 183 L128 217 L116 217Z"/>'+
+'<path d="M70 226 L97 226 L95 235 L67 235 Q63 232 70 226 M97 226 L111 226 L116 235 L95 235Z" fill="#f1c5ae"/>'+
+'<!-- back silhouette -->'+
+'<circle cx="255" cy="48" r="14" fill="#f1c5ae"/><path d="M241 46 Q241 28 256 29 Q271 31 269 48 L264 39 Q254 44 244 39Z" fill="#493b48"/>'+
+'<path d="M241 66 Q255 59 269 66 L280 104 L270 132 L266 177 L261 226 L247 226 L241 179 L234 226 L220 226 L226 177 L222 132 L212 104Z" fill="#d98eaa"/>'+
+'<path d="M241 66 L226 72 L207 117 L216 123 L238 91 M269 66 L284 72 L303 117 L294 123 L272 91" fill="#f1c5ae"/>'+
+'<path d="M255 68 L242 92 L246 119 L255 127 L264 119 L268 92Z" fill="#a9d3b3"/>'+
+'<path class="evo-muscle '+(muscles.includes('muscle-back')?'active':'')+'" d="M242 68 Q255 61 268 68 L276 102 L255 120 L234 102Z"/>'+
+'<path class="evo-muscle '+(muscles.includes('muscle-shoulders')?'active':'')+'" d="M226 70 Q234 63 242 68 L239 89 L220 89Z M268 68 Q276 63 284 70 L290 89 L271 89Z"/>'+
+'<path class="evo-muscle '+(muscles.includes('muscle-triceps')?'active':'')+'" d="M216 113 L228 117 L224 137 L213 133Z M282 117 L294 113 L297 133 L286 137Z"/>'+
+'<path class="evo-muscle '+(muscles.includes('muscle-glutes')?'active':'')+'" d="M234 119 Q255 111 276 119 L271 141 Q255 149 239 141Z"/>'+
+'<path class="evo-muscle '+(muscles.includes('muscle-hamstrings-left')?'active':'')+'" d="M234 141 L252 145 L249 181 L229 181Z M258 145 L276 141 L281 181 L261 181Z"/>'+
+'<path class="evo-muscle '+(muscles.includes('muscle-calves-left')?'active':'')+'" d="M229 183 L248 183 L244 217 L232 217Z M262 183 L281 183 L278 217 L266 217Z"/>'+
+'<path d="M220 226 L247 226 L245 235 L217 235 Q213 232 220 226 M247 226 L261 226 L266 235 L245 235Z" fill="#f1c5ae"/>'+
+'</g></svg><div class="evo-muscles">'+(muscles.length?muscles.map(x=>'<span>'+x.replace('muscle-','').replace('-left','')+'</span>').join(''):'<span>Nenhum grupo muscular registrado hoje</span>')+'</div><p class="muted">Ilustração vetorial dos grupos associados aos exercícios registrados; não representa medição clínica ou ativação muscular exata.</p>'
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gessica-nivel2-dados.json';a.click();URL.revokeObjectURL(a.href)}
