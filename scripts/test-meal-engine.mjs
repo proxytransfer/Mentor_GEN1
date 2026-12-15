@@ -20,7 +20,7 @@ function extract(name) {
   return source.slice(start, end < 0 ? source.length : end);
 }
 const names = [
-  'normalizePreferenceText', 'assessmentProteinRules', 'proteinFoodFamily',
+  'normalizePreferenceText', 'assessmentProteinRules', 'proteinFoodFamily', 'calculateClinicalTargets', 'findEquivalentFood',
   'foodPreferenceScore', 'assessmentFoodConstraints', 'foodIsExcluded',
   'mealComponent', 'sumMealComponents', 'buildMenuDay', 'phaseTargets', 'recalculateMealPlanTotals', 'adjustMealPortion'
 ];
@@ -31,6 +31,7 @@ const nutritionForPortion = (food, grams) => {
 };
 const db = {
   baseline: { sugar: 40, refined: 80, carbsTotal: 250, protein: 90 },
+  bodyProfile: { heightCm: 153, targetWeightKg: 75 },
   foodAssessment: {
     proteinPreferences: 'Prefiro carne bovina e frango; não aceito peixe',
     foodsLiked: 'banana, brócolis e patinho',
@@ -39,8 +40,23 @@ const db = {
   }
 };
 const api = new Function('db', 'allNutritionFoods', 'nutritionForPortion',
-  definitions + '; return {assessmentFoodConstraints, foodIsExcluded, buildMenuDay, phaseTargets, proteinFoodFamily};'
+  definitions + '; return {assessmentFoodConstraints, foodIsExcluded, buildMenuDay, phaseTargets, proteinFoodFamily, calculateClinicalTargets, findEquivalentFood};'
 )(db, () => catalog, nutritionForPortion);
+
+const clinicalSettings = { weightKg: 96, clinicalProfile: { age: 37, sex: 'female', activity: 'active', pace: 0.5, specialCase: false } };
+const clinical = api.calculateClinicalTargets(clinicalSettings);
+assert.equal(clinical.method, 'Mifflin–St Jeor');
+assert.equal(clinical.reeKcal, 1570);
+assert.equal(clinical.tdeeKcal, 2512);
+assert.equal(clinical.appliedDeficitKcal, 500, 'Requested deficit must be capped at 20% TDEE or 500 kcal');
+assert.equal(clinical.energyTargetKcal, 2000);
+assert.equal(clinical.proteinTargetG, 105);
+assert.deepEqual(clinical.proteinRangeG, { min: 90, max: 120 });
+assert.match(api.calculateClinicalTargets({ ...clinicalSettings, clinicalProfile: { ...clinicalSettings.clinicalProfile, specialCase: true } }).error, /Condição clínica especial/);
+const chickenForSwap = catalog.find(x => /frango/i.test(x.name));
+const equivalent = api.findEquivalentFood(chickenForSwap, 120, rules, new Set());
+assert.ok(equivalent && equivalent.food.id !== chickenForSwap.id, 'Equivalent substitution must select another catalog item');
+assert.ok(equivalent.grams >= 5 && equivalent.grams <= 500);
 
 const rules = api.assessmentFoodConstraints();
 const days = Array.from({ length: 7 }, (_, i) =>
@@ -106,4 +122,4 @@ assert.equal(portionDb.mealPlanHistory.length, 1, 'The approved version must be 
 assert.equal(after.portionAdjustments.length, 1, 'Portion change must be auditable');
 assert.equal(after.weeklyTotals.kcal, after.days[0].totals.kcal);
 
-console.log('PASS: 7-day menu, macros, fruit cap, vegetables, legumes, carbohydrate taper, allergy exclusion and auditable portion adjustment.');
+console.log('PASS: 7-day menu, macros, fruit cap, vegetables, legumes, carbohydrate taper, allergy exclusion, clinical energy/protein targets, equivalent substitution and auditable portion adjustment.');
