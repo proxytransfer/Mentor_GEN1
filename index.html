@@ -1409,8 +1409,15 @@ function adjustMealPortion(week,dayIndex,mealIndex,componentIndex,delta){
  if(!component)return alert("Porção não encontrada.");
  const food=allNutritionFoods().find(x=>x.id===component.foodId);
  if(!food)return alert("Alimento não encontrado na base nutricional.");
- const grams=Math.max(5,Math.min(500,Math.round((Number(component.portionGrams)+Number(delta))/5)*5));
+ const previousGrams=Number(component.portionGrams)||0;
+ const grams=Math.max(5,Math.min(500,Math.round((previousGrams+Number(delta))/5)*5));
+ if(plan.status==="approved"){
+  db.mealPlanHistory=db.mealPlanHistory||[];
+  db.mealPlanHistory.push(JSON.parse(JSON.stringify(plan)));
+ }
  plan.days[dayIndex].meals[mealIndex].components[componentIndex]=mealComponent(food,grams);
+ plan.portionAdjustments=plan.portionAdjustments||[];
+ plan.portionAdjustments.push({at:new Date().toISOString(),day:plan.days[dayIndex].day,meal:plan.days[dayIndex].meals[mealIndex].name,foodId:food.id,foodName:food.name,fromGrams:previousGrams,toGrams:grams});
  recalculateMealPlanTotals(plan);
  plan.status="draft";delete plan.approvedAt;delete plan.approvedBy;
  persist();renderMealPlanUI();
