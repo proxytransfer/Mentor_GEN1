@@ -62,6 +62,10 @@ const gain = gainApi({ ...clinicalSettings, goalMode: 'muscle_gain', clinicalPro
 assert.equal(gain.appliedSurplusKcal, Math.round(gain.tdeeKcal * 0.05));
 assert.equal(gain.energyTargetKcal, 2650);
 assert.equal(gain.proteinTargetG, 173);
+const maintenance = api.calculateClinicalTargets({ ...clinicalSettings, goalMode: 'maintenance', clinicalProfile: { ...clinicalSettings.clinicalProfile, pace: 0 } });
+assert.equal(maintenance.appliedDeficitKcal, 0);
+assert.equal(maintenance.appliedSurplusKcal, 0);
+assert.equal(maintenance.energyTargetKcal, maintenance.tdeeKcal);
 assert.equal(api.calculateClinicalTargets({ ...clinicalSettings, goalMode: 'fat_loss', weightKg: 96 }).goalMode, 'fat_loss');
 assert.ok(catalog.length >= 39, 'Expanded TACO catalog is missing');
 assert.ok(catalog.some(food => food.id === 'taco-260' && food.group === 'added_fat'), 'Olive oil entry missing');
