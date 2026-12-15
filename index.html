@@ -1450,15 +1450,31 @@ function trainingDayAllocation(settings,dayIndex,baseKcal){
  return {isTrainingDay,targetKcal:Math.round(target/25)*25,adjustmentKcal:Math.round(target-baseKcal)};
 }
 function optimizeMenuDayPortions(dayPlan,targetKcal,proteinTargetG,settings,dayIndex){
- const flexible=dayPlan.meals.flatMap((meal,mi)=>meal.components.map((component,ci)=>({meal,mi,component,ci}))).filter(x=>{const food=getNutritionFood(x.component.foodId);return food&&(food.group==='added_fat'||(food.group==='other'&&/arroz|aveia|batata|mandioca|milho|integral/i.test(normalizePreferenceText(food.name))));});
- const score=()=>{const totals=sumMealComponents(dayPlan.meals.flatMap(m=>m.components)),proteinDeficit=Math.max(0,proteinTargetG-totals.proteinG);return Math.abs(totals.kcal-targetKcal)+proteinDeficit*15;};
- for(let pass=0;pass<3;pass++)for(const item of flexible){const food=getNutritionFood(item.component.foodId);if(!food)continue;let min=20,max=250,step=5;if(food.group==='added_fat'){min=0;max=20;step=1;const fatTargetG=settings.week>=3?fatTarget(proteinTargetG,settings.fatRatioMode,settings.week):null;if(fatTargetG){const totals=sumMealComponents(dayPlan.meals.flatMap(m=>m.components));max=Math.min(max,Math.max(0,Math.floor(fatTargetG-totals.fatG+Number(item.meal.components[item.ci]?.fatG||0))));}}let best={grams:item.component.portionGrams,score:score()};for(let grams=min;grams<=max;grams+=step){item.meal.components[item.ci]=mealComponent(food,grams);const candidate=score();if(candidate<best.score)best={grams,score:candidate};}item.meal.components[item.ci]=mealComponent(food,best.grams);}
+ const flexible=dayPlan.meals.flatMap((meal,mi)=>meal.components.map((component,ci)=>({meal,mi,component,ci,food:getNutritionFood(component.foodId)}))).filter(x=>x.food&&(x.food.group==='added_fat'||(x.food.group==='other'&&/arroz|aveia|batata|mandioca|milho|integral/i.test(normalizePreferenceText(x.food.name)))));
+ const total=()=>sumMealComponents(dayPlan.meals.flatMap(m=>m.components));
+ const fatTargetG=settings.week>=3?fatTarget(proteinTargetG,settings.fatRatioMode,settings.week):null;
+ const score=t=>Math.abs(t.kcal-targetKcal)+Math.max(0,proteinTargetG-t.proteinG)*15+(fatTargetG?Math.max(0,t.fatG-fatTargetG)*12:0);
+ let beam=[{grams:[],totals:total(),score:score(total())}];
+ for(let j=0;j<flexible.length;j++){
+  const item=flexible[j],food=item.food,old=item.component,min=food.group==='added_fat'?0:20,maxBase=food.group==='added_fat'?10:300,step=food.group==='added_fat'?1:5,next=[];
+  for(const state of beam){
+   const otherFat=state.totals.fatG-old.fatG;
+   const max=food.group==='added_fat'&&fatTargetG?Math.min(maxBase,Math.max(0,Math.floor(fatTargetG-otherFat))):maxBase;
+   for(let grams=min;grams<=max;grams+=step){
+    const portion=mealComponent(food,grams),totals={kcal:state.totals.kcal-old.kcal+portion.kcal,proteinG:state.totals.proteinG-old.proteinG+portion.proteinG,carbsG:state.totals.carbsG-old.carbsG+portion.carbsG,fatG:state.totals.fatG-old.fatG+portion.fatG,fiberG:state.totals.fiberG-old.fiberG+portion.fiberG};
+    const gramsList=state.grams.concat(grams);next.push({grams:gramsList,totals,score:score(totals)});
+   }
+  }
+  next.sort((a,b)=>a.score-b.score);beam=next.slice(0,120);
+ }
+ const best=beam[0];
+ flexible.forEach((item,i)=>{item.meal.components[item.ci]=mealComponent(item.food,best.grams[i]);});
  dayPlan.meals.forEach(m=>{m.components=m.components.filter(x=>Number(x.portionGrams)>0)});
  recalculateMealPlanTotals({days:[dayPlan]});
  const totals=dayPlan.totals,gap=targetKcal-totals.kcal;
  dayPlan.training=trainingDayAllocation(settings,dayIndex,Number(settings.energyTargetKcal)||Number(settings.clinicalCalculation?.energyTargetKcal)||targetKcal);
  dayPlan.energyTargetKcal=targetKcal;
- dayPlan.optimization={status:Math.abs(gap)<=targetKcal*.05?'within_5_percent':'outside_5_percent',energyGapKcal:Math.round(gap),proteinGapG:Number((proteinTargetG-totals.proteinG).toFixed(1)),flexibleFoods:flexible.length,method:'coordinate_descent_5g'};
+ dayPlan.optimization={status:Math.abs(gap)<=targetKcal*.05?'within_5_percent':'outside_5_percent',energyGapKcal:Math.round(gap),proteinGapG:Number((proteinTargetG-totals.proteinG).toFixed(1)),flexibleFoods:flexible.length,method:'beam_search_120_states_5g'};
  return dayPlan;
 }
 function weeklyFoodEvolutionSnapshot(){
