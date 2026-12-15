@@ -174,11 +174,12 @@ const $=id=>document.getElementById(id);let day=today();
 function stableJsonStringify(value){if(Array.isArray(value))return '['+value.map(stableJsonStringify).join(',')+']';if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+stableJsonStringify(value[k])).join(',')+'}';return JSON.stringify(value)}
 function stateFingerprint(value){return stableJsonStringify(value??{})}
 function mergeParticipantState(remote,local){
+ const stable=value=>{if(Array.isArray(value))return '['+value.map(stable).join(',')+']';if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+stable(value[k])).join(',')+'}';return JSON.stringify(value)};
  const blank=v=>v===''||v===null||v===undefined;
  const merge=(r,l)=>{
   if(Array.isArray(r)||Array.isArray(l)){
    const ra=Array.isArray(r)?r:[],la=Array.isArray(l)?l:[],counts=new Map(),out=[];
-   for(const x of [...ra,...la]){const k=stableJsonStringify(x),n=(counts.get(k)||0)+1;counts.set(k,n);const target=Math.max(ra.filter(y=>stableJsonStringify(y)===k).length,la.filter(y=>stableJsonStringify(y)===k).length);if(n<=target)out.push(x)}
+   for(const x of [...ra,...la]){const k=stable(x),n=(counts.get(k)||0)+1;counts.set(k,n);const target=Math.max(ra.filter(y=>stable(y)===k).length,la.filter(y=>stable(y)===k).length);if(n<=target)out.push(x)}
    return out;
   }
   if(r&&typeof r==='object'&&l&&typeof l==='object'){
