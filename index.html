@@ -1173,6 +1173,7 @@ function saveBodyProfile(){
  if($('bodyStartWeight').value.trim()&&(start<30||start>300))return alert('Confira o peso inicial informado.');
  const first=Object.entries(db.days||{}).filter(([,v])=>v&&v.weight!==''&&v.weight!=null&&Number(v.weight)>0).sort((a,b)=>a[0].localeCompare(b[0]))[0];
  db.bodyProfile={heightCm:height,startingWeightKg:start||Number(db.bodyProfile?.startingWeightKg)||(first?Number(first[1].weight):0),targetWeightKg:target,updatedAt:new Date().toISOString()};
+ if(db.mealPlanSettings?.clinicalCalculation){db.mealPlanSettings.clinicalCalculation=null;db.mealPlanSettings.clinicalCalculationReviewed=false;}
  persist();
 }
 function loadBodyProfile(){
@@ -1611,7 +1612,7 @@ function selectMenuDay(index){
 }
 function renderDailyMenuTab(){
  const root=$('dailyMenuOutput'),picker=$('menuDayPicker');if(!root||!picker)return;
- const week=Number($('menuWeekSelect')?.value||$('planWeek')?.value||db.currentPlanWeek||1),plan=db.mealPlans?.[week];
+ const week=Number($('planWeek')?.value||db.currentPlanWeek||$('menuWeekSelect')?.value||1),plan=db.mealPlans?.[week];
  if($('menuWeekSelect'))$('menuWeekSelect').value=String(week);
  const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null'),canEdit=!(connection&&connection.role==='mentee');
  if(connection&&connection.role==='mentee'&&(!plan||plan.status!=='approved')){picker.innerHTML='';root.innerHTML="<p class='muted'>O mentor ainda não disponibilizou o cardápio desta semana.</p>";return;}
