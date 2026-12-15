@@ -14,7 +14,7 @@
 
 ## ADICIONADO
 1. **Estimativa de metas clínicas**
-   - Mifflin–St Jeor para gasto de repouso.
+   - Mifflin–St Jeor para gasto de repouso; idade limitada à faixa de validação original de 19–78 anos.
    - Fatores de atividade selecionáveis: 1,20 / 1,40 / 1,60 / 1,90.
    - Ritmo de redução de 0,25 ou 0,50 kg/semana, ou manutenção.
    - Déficit teórico limitado ao menor valor entre 500 kcal/dia e 20% do gasto energético total estimado.
