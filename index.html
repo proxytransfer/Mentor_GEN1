@@ -1429,7 +1429,7 @@ function optimizeMenuDayPortions(dayPlan,targetKcal,proteinTargetG,settings,dayI
  for(let pass=0;pass<3;pass++)for(const item of flexible){const food=getNutritionFood(item.component.foodId);if(!food)continue;let best={grams:item.component.portionGrams,score:score()};for(let grams=20;grams<=250;grams+=5){item.meal.components[item.ci]=mealComponent(food,grams);const candidate=score();if(candidate<best.score)best={grams,score:candidate};}item.meal.components[item.ci]=mealComponent(food,best.grams);}
  recalculateMealPlanTotals({days:[dayPlan]});
  const totals=dayPlan.totals,gap=targetKcal-totals.kcal;
- dayPlan.training=trainingDayAllocation(settings,dayIndex,targetKcal);
+ dayPlan.training=trainingDayAllocation(settings,dayIndex,Number(settings.energyTargetKcal)||Number(settings.clinicalCalculation?.energyTargetKcal)||targetKcal);
  dayPlan.energyTargetKcal=targetKcal;
  dayPlan.optimization={status:Math.abs(gap)<=targetKcal*.05?'within_5_percent':'outside_5_percent',energyGapKcal:Math.round(gap),proteinGapG:Number((proteinTargetG-totals.proteinG).toFixed(1)),flexibleFoods:flexible.length,method:'coordinate_descent_5g'};
  return dayPlan;
