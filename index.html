@@ -1210,6 +1210,9 @@ function loadMealPlanSettings(){
 const s=db.mealPlanSettings||{};
 $('planWeek').value=String(db.currentPlanWeek||1);
 $('planMeals').value=s.meals||assessmentMealCount();
+$('planGoalMode').value=s.goalMode||'fat_loss';
+$('planTrainingType').value=s.trainingType||'resistance';
+$('planTrainingDays').value=String(s.trainingDaysPerWeek??3);
 $('planWeight').value=s.weightKg||latestRecordedWeight()?.kg||db.bodyProfile?.startingWeightKg||'';
 $('planProtein').value=s.proteinTargetG||'';
 $('planEnergy').value=s.energyTargetKcal||'';
@@ -1403,7 +1406,33 @@ function buildMenuDay(dayIndex,settings,proteinTargetG,rules,mealTimes){
   const totals=sumMealComponents(components);
   return {name:name+(mealTimes[index]?" · "+mealTimes[index]:""),proteinTargetG:Number(mealProteinTarget.toFixed(1)),proteinGapG:Math.max(0,mealProteinTarget-totals.proteinG),components,totals};
  });
+ if(index===0){const oats=allNutritionFoods().find(x=>x.group==='other'&&/aveia/i.test(x.name)&&!foodIsExcluded(x,rules));if(oats)components.push(mealComponent(oats,30));}
+  if(index>0){const rice=allNutritionFoods().find(x=>x.group==='other'&&/arroz/i.test(x.name)&&!foodIsExcluded(x,rules));if(rice)components.push(mealComponent(rice,100));}
+  const totals=sumMealComponents(components);
+  return {name:name+(mealTimes[index]?" · "+mealTimes[index]:""),proteinTargetG:Number(mealProteinTarget.toFixed(1)),proteinGapG:Math.max(0,mealProteinTarget-totals.proteinG),components,totals};
+ });
  return {day:["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"][dayIndex],meals,totals:sumMealComponents(meals.flatMap(m=>m.components))};
+}
+function trainingDayAllocation(settings,dayIndex,baseKcal){
+ const count=Math.max(0,Math.min(7,Number(settings.trainingDaysPerWeek)||0)),type=settings.trainingType||'none';
+ if(!count||type==='none')return {isTrainingDay:false,targetKcal:baseKcal,adjustmentKcal:0};
+ const indices=Array.from({length:count},(_,i)=>Math.floor(i*7/count));
+ const isTrainingDay=indices.includes(dayIndex),uplift=type==='cardio'?.03:.05;
+ if(count===7)return {isTrainingDay:true,targetKcal:baseKcal,adjustmentKcal:0};
+ const trainingTarget=baseKcal*(1+uplift),restTarget=(7*baseKcal-count*trainingTarget)/(7-count);
+ const target=isTrainingDay?trainingTarget:restTarget;
+ return {isTrainingDay,targetKcal:Math.round(target/25)*25,adjustmentKcal:Math.round(target-baseKcal)};
+}
+function optimizeMenuDayPortions(dayPlan,targetKcal,proteinTargetG,settings,dayIndex){
+ const flexible=dayPlan.meals.flatMap((meal,mi)=>meal.components.map((component,ci)=>({meal,mi,component,ci}))).filter(x=>x.component.foodId&&/^(taco-3|taco-7)$/.test(x.component.foodId));
+ const score=()=>{const totals=sumMealComponents(dayPlan.meals.flatMap(m=>m.components));return Math.abs(totals.kcal-targetKcal)+Math.abs(totals.proteinG-proteinTargetG)*10;};
+ for(let pass=0;pass<3;pass++)for(const item of flexible){const food=getNutritionFood(item.component.foodId);if(!food)continue;let best={grams:item.component.portionGrams,score:score()};for(let grams=20;grams<=250;grams+=5){item.meal.components[item.ci]=mealComponent(food,grams);const candidate=score();if(candidate<best.score)best={grams,score:candidate};}item.meal.components[item.ci]=mealComponent(food,best.grams);}
+ recalculateMealPlanTotals({days:[dayPlan]});
+ const totals=dayPlan.totals,gap=targetKcal-totals.kcal;
+ dayPlan.training=trainingDayAllocation(settings,dayIndex,targetKcal);
+ dayPlan.energyTargetKcal=targetKcal;
+ dayPlan.optimization={status:Math.abs(gap)<=targetKcal*.05?'within_5_percent':'outside_5_percent',energyGapKcal:Math.round(gap),proteinGapG:Number((proteinTargetG-totals.proteinG).toFixed(1)),flexibleFoods:flexible.length,method:'coordinate_descent_5g'};
+ return dayPlan;
 }
 function weeklyFoodEvolutionSnapshot(){
  const base=new Date(day+"T12:00:00"),records=[];
@@ -1433,7 +1462,9 @@ function generateMealPlan(){
  if(!proteins.length)return alert("Não há proteínas compatíveis com as preferências e exclusões. Revise a avaliação e a base nutricional.");
  if(settings.energyTargetKcal&&(!Number.isFinite(settings.energyTargetKcal)||settings.energyTargetKcal<500||settings.energyTargetKcal>8000))return alert("Confira a meta energética informada (500 a 8.000 kcal/dia).");
  const proteinTargetG=progressiveProteinTarget(settings),mealTimes=assessmentMealTimes();
- const days=Array.from({length:7},(_,i)=>buildMenuDay(i,settings,proteinTargetG,rules,mealTimes));
+ const baseEnergyTarget=Number(settings.energyTargetKcal)||Number(settings.clinicalCalculation?.energyTargetKcal)||0;
+ if(!baseEnergyTarget)return alert('Calcule ou informe a meta energética antes de gerar o cardápio.');
+ const days=Array.from({length:7},(_,i)=>{const allocation=trainingDayAllocation(settings,i,baseEnergyTarget);const built=buildMenuDay(i,settings,proteinTargetG,rules,mealTimes);return optimizeMenuDayPortions(built,allocation.targetKcal,proteinTargetG,settings,i);});
  const prior=db.mealPlans&&db.mealPlans[settings.week];if(prior){db.mealPlanHistory=db.mealPlanHistory||[];db.mealPlanHistory.push(prior);}
  const totals=days.reduce((t,d)=>({kcal:t.kcal+d.totals.kcal,proteinG:t.proteinG+d.totals.proteinG,carbsG:t.carbsG+d.totals.carbsG,fatG:t.fatG+d.totals.fatG,fiberG:t.fiberG+d.totals.fiberG}),{kcal:0,proteinG:0,carbsG:0,fatG:0,fiberG:0});
  const plan={week:settings.week,personalization:{mealTimes,preferredProteinFamilies:rules.preferredFamilies,excludedProteinFamilies:rules.excludedFamilies,assessmentMealCount:assessmentMealCount(),allergiesReviewed:settings.allergySafetyReviewed},bodyMetrics:{heightCm:Number(db.bodyProfile?.heightCm)||null,weightKg:settings.weightKg||null,targetWeightKg:Number(db.bodyProfile?.targetWeightKg)||null},generatedAt:new Date().toISOString(),status:"draft",settings,targets,clinicalCalculation:settings.clinicalCalculation||null,fastingHours:fastingHours(settings),progressiveProteinTargetG:proteinTargetG,fatTargetG:settings.week>=3?fatTarget(proteinTargetG,settings.fatRatioMode,settings.week):null,days,weeklyTotals:totals,weeklyEvolution:weeklyFoodEvolutionSnapshot(),methodology:{reducedOnly:["added_sugar","refined_carbohydrates"],preserved:["fruit","vegetables","legumes","fiber"],totalCarbohydratesAreInformational:true,fruitLimitG:200}};
