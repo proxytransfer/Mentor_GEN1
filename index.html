@@ -1241,7 +1241,7 @@ function calculateClinicalTargets(settings){
  const goalWeight=Number(db.bodyProfile?.targetWeightKg),goalMode=settings.goalMode||"fat_loss";
  if(!Number.isFinite(goalWeight)||goalWeight<30||goalWeight>300)return {error:"Cadastre a meta de peso no perfil corporal antes de calcular as metas."};
  if(goalMode==="fat_loss"&&goalWeight>=weight)return {error:"Para reduzir gordura, a meta de peso precisa ser menor que o peso atual."};
- if(goalMode==="muscle_gain"&&goalWeight<=weight)return {error:"Para ganho de massa, defina uma meta de peso superior ao peso atual."};
+ if(goalMode==="muscle_gain"&&goalWeight<weight)return {error:"Para ganho de massa, a meta de peso não pode ser inferior ao peso atual; recomposição com peso estável é permitida."};
  if(!Number.isFinite(height)||height<100||height>230)return {error:"Informe a altura no perfil corporal antes do cálculo."};
  if(!Number.isInteger(age)||age<19||age>78)return {error:"A equação original foi validada em adultos de 19 a 78 anos."};
  if(!["female","male"].includes(p.sex))return {error:"Selecione o sexo utilizado pela equação Mifflin–St Jeor."};
