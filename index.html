@@ -1216,9 +1216,11 @@ $('planEnergy').value=s.energyTargetKcal||'';
 $('fastingProfile').value=s.fastingProfile||'none';
 $('fatRatioMode').value=s.fatRatioMode||'';
 $('fastingSafetyReviewed').checked=!!s.fastingSafetyReviewed;
+$('allergySafetyReviewed').checked=!!s.allergySafetyReviewed;
 $('baseCarbs').value=db.baseline&&db.baseline.carbsTotal||'';
 $('baseProtein').value=db.baseline&&db.baseline.protein||'';
 $('baseSugar').value=db.baseline&&db.baseline.sugar||'';
+$('baseRefined').value=db.baseline&&db.baseline.refined||'';
 }
 function readPlanSettings(){
 return {
