@@ -168,4 +168,4 @@ assert.equal(portionDb.mealPlanHistory.length, 1, 'The approved version must be 
 assert.equal(after.portionAdjustments.length, 1, 'Portion change must be auditable');
 assert.equal(after.weeklyTotals.kcal, after.days[0].totals.kcal);
 
-console.log('PASS: 7-day menu, macros, fruit cap, vegetables, legumes, carbohydrate taper, allergy exclusion, clinical energy/protein targets, audited equivalent substitution and auditable portion adjustment.');
+console.log('PASS: adaptive fat-loss, maintenance and muscle-gain targets; 7-day menus; training/rest energy allocation; beam-search portion optimization; macros; fruit cap; vegetables; legumes; carbohydrate taper; allergy exclusion; audited substitution and portion adjustment.');
