@@ -69,7 +69,7 @@ Carboidratos totais são exibidos apenas como informação e não recebem corte 
 - Estima gasto energético total multiplicando o repouso pelo fator de atividade selecionado: sedentário 1,20; leve 1,40; ativo 1,60; muito ativo 1,90.
 - Para redução de peso, converte o ritmo selecionado (0,25 ou 0,50 kg/semana) em déficit energético teórico e limita o déficit automático ao menor valor entre 500 kcal/dia e 20% do gasto total estimado. Manutenção usa déficit zero.
 - Calcula uma meta proteica inicial de 1,4 g/kg do menor valor entre peso atual e meta de peso, exibindo também a faixa de 1,2–1,6 g/kg. A meta final continua sujeita à revisão e pode ser ajustada pelo mentor.
-- Estimativas abaixo de 1.200 kcal/dia para mulheres ou 1.500 kcal/dia para homens recebem alerta de avaliação individual; não são autorizadas silenciosamente.
+- Estimativas abaixo de 800 kcal/dia são bloqueadas pelo cálculo automático. Valores abaixo de 1.200 kcal/dia para mulheres ou 1.500 kcal/dia para homens recebem alerta de avaliação individual e exigem revisão antes de uso.
 - Gestação/lactação, doença renal, transtorno alimentar, diabetes em uso de medicação, cirurgia bariátrica ou doença ativa podem ser marcados como condição especial; nesse caso o cálculo automático é bloqueado e as metas devem ser definidas individualmente.
 - A geração do plano exige confirmação explícita do mentor quando uma meta foi calculada pelo motor. Os valores, entradas, método, déficit aplicado e aviso são copiados para o snapshot semanal.
 - Valores manuais continuam aceitos quando o mentor optar por não usar o cálculo automático. Alterar entradas ou metas invalida a confirmação anterior.
