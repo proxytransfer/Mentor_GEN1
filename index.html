@@ -240,14 +240,14 @@ async function syncToCloud(){
  try{
   const {data:sessionData,error:sessionError}=await sb.auth.getSession();if(sessionError)throw sessionError;
   if(!sessionData.session){setStatus('Sessão expirada; dados locais preservados. Reconecte usando seu código de acesso.');return false}
-  const id=participantId,baseSnapshot=getSyncBase(id),sentSnapshot=JSON.parse(JSON.stringify(db));
+  const id=participantId,baseSnapshot=getSyncBase(id),sentSnapshot=JSON.parse(JSON.stringify(db)),sentFingerprint=stableJsonStringify(sentSnapshot);
   const {data:rpcData,error}=await sb.rpc('sync_program_state_delta',{p_participant_id:id,p_data:sentSnapshot,p_base_data:baseSnapshot});
   if(error)throw error;
   const {data:verified,error:verifyError}=await sb.from('program_state').select('data,updated_at').eq('participant_id',id).maybeSingle();
   if(verifyError)throw verifyError;if(!verified||!verified.data)throw new Error('O banco não retornou o estado persistido para verificação.');
   const remoteData=verified.data,latestLocal=JSON.parse(JSON.stringify(db)),merged=mergeParticipantDelta(remoteData,sentSnapshot,latestLocal);
   markStateSynced(id,remoteData);
-  if(stateFingerprint(merged)!==stateFingerprint(remoteData)){db=merged;localStorage.setItem(KEY,JSON.stringify(db));clearTimeout(syncTimer);syncTimer=setTimeout(syncToCloud,0)}
+  if(stateFingerprint(merged)!==stateFingerprint(remoteData)||sentFingerprint!==stableJsonStringify(sentSnapshot)){db=merged;localStorage.setItem(KEY,JSON.stringify(db));clearTimeout(syncTimer);syncTimer=setTimeout(syncToCloud,0)}
   setStatus('Sincronizado e verificado · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));return true;
  }catch(e){setStatus('Falha na sincronização: '+(e.message||'erro'));return false}
  finally{syncing=false}
@@ -829,7 +829,7 @@ $('nutritionFoodSelect').addEventListener('change',renderNutritionPreview);
 $('nutritionGrams').addEventListener('input',renderNutritionPreview);
 loadMealPlanSettings();
 try{
-init();resumeConnection().then(()=>refreshMentees());setInterval(()=>{if(!document.hidden&&participantId&&sb)refreshRemoteParticipantState(participantId);refreshCurrentDay()},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshCurrentDay();if(participantId&&sb)refreshRemoteParticipantState(participantId)}});
+init();resumeConnection().then(()=>refreshMentees());setInterval(()=>{if(!document.hidden){refreshRemoteParticipantState(participantId)}refreshCurrentDay()},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshCurrentDay();if(participantId&&sb)refreshRemoteParticipantState(participantId)}});
 }catch(e){
 console.error('Erro ao iniciar o app:',e);
 wireTabs();
