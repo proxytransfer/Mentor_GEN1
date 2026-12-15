@@ -102,7 +102,7 @@ Carboidratos totais são exibidos apenas como informação e não recebem corte 
 - Peso-meta e altura: perfil corporal já existente.
 - Idade e sexo da equação: avaliação clínica do motor Mifflin–St Jeor.
 - Objetivo explícito: redução de gordura, manutenção/recomposição ou ganho de massa muscular.
-- Tipo de treino: musculação/resistência, misto, cardio/endurance ou sem treino estruturado.
+- Tipo de treino: musculação/resistência, misto, cardio/endurance ou sem treino estruturado; número de sessões semanais.
 - Sessões semanais e refeições diárias; horários vêm da avaliação alimentar.
 - Preferências, alergias, intolerâncias, exclusões e progressão Nível 2 permanecem aplicadas.
 
@@ -110,14 +110,14 @@ Carboidratos totais são exibidos apenas como informação e não recebem corte 
 - Redução de gordura: déficit calculado pelo ritmo escolhido ou padrão moderado automático, limitado a 500 kcal/dia e 20% do TDEE estimado.
 - Manutenção/recomposição: TDEE estimado, sem déficit/superávit automático.
 - Ganho de massa: superávit conservador de até 5% do TDEE, limitado a 250 kcal/dia. O peso-meta pode ser igual ao peso atual para permitir recomposição.
-- Proteína: referência inicial diferenciada por objetivo e treino. Ganho muscular: 1,8 g/kg do peso atual, faixa de 1,6–2,0. Redução com musculação/misto: 1,7 g/kg do menor entre peso atual e meta, faixa de 1,6–2,0. Redução sem treino de resistência: 1,4 g/kg, faixa de 1,2–1,6. A meta pode ser revisada pelo mentor.
+- Proteína: referência inicial diferenciada por objetivo e treino. Ganho muscular: 1,8 g/kg do peso atual, faixa de 1,6–2,0. Redução com musculação/misto: 1,7 g/kg do menor entre peso atual e meta, faixa de 1,6–2,0. Redução sem treino de resistência: 1,4 g/kg, faixa de 1,2–1,6. A busca ajusta as porções proteicas para manter o total próximo da meta (tolerância superior operacional de 15%); a meta pode ser revisada pelo mentor.
 - A atividade diária continua compondo o TDEE. Tipo e frequência do treino também orientam a distribuição semanal de energia, sem somar novamente calorias estimadas de treino ao TDEE.
 - Sessões de treino recebem até +5% de energia diária (cardio +3%); dias sem treino compensam proporcionalmente, preservando a média semanal. Isso é uma distribuição operacional de carboidratos/energia, não uma estimativa de calorias queimadas por sessão.
 
 ### Otimizador de porções
-- Inclui aveia no café da manhã e arroz nas refeições principais quando disponíveis na base nutricional.
-- Otimiza as porções flexíveis em incrementos de 5 g por busca coordenada, minimizando a diferença entre energia calculada e meta diária, com penalização para desvio proteico.
-- Limites operacionais por alimento flexível: 20–250 g. O motor não finge atingir a meta quando a composição do catálogo não permite; grava status, diferença energética e diferença proteica para revisão.
+- Catálogo passa a 39 alimentos TACO curados, incluindo arroz integral, batata-doce, batata inglesa, mandioca, milho, pão integral e azeite de oliva. O gerador varia as fontes de carboidrato por dia; aveia pode entrar no café da manhã.
+- Otimiza em conjunto porções de proteínas, fontes de carboidratos e gordura adicionada por beam search (120 estados), com resolução de 5 g para alimentos e 1 g para azeite. A função objetivo minimiza diferença energética, déficit/excesso proteico fora da faixa e excesso de gordura quando há meta de gordura.
+- Limites operacionais: proteínas 30–300 g, carboidratos 20–300 g e azeite 0–10 g por porção ajustável. O motor não finge atingir a meta quando a composição do catálogo não permite; grava status, diferença energética e diferença proteica para revisão.
 - Recalcula energia, proteína, carboidratos, gorduras e fibras por refeição e dia.
 - Mantém frutas até 200 g/dia, vegetais, leguminosas e fibras; a redução de açúcar adicionado e refinados continua independente, sem impor teto aos carboidratos totais.
 - Cardápio de sete dias tem navegação dedicada por dia na nova aba **Cardápios**. A participante vê apenas planos aprovados; os controles de porção e substituição continuam exclusivos do mentor.
