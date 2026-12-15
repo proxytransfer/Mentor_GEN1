@@ -93,3 +93,53 @@ Carboidratos totais são exibidos apenas como informação e não recebem corte 
 - ABESO, posicionamento sobre terapia nutricional para sobrepeso e obesidade (2022): https://pmc.ncbi.nlm.nih.gov/articles/PMC10251611/
 - VA/DoD Clinical Practice Guideline for Management of Overweight and Obesity in Adults (2025): https://www.healthquality.va.gov/HEALTHQUALITY/guidelines/CD/obesity/OBE-CPG_2025-Guideline_final_20251105.pdf
 - NICE NG246, Physical activity and diet (2025): https://www.nice.org.uk/guidance/ng246/chapter/Physical-activity-and-diet
+
+
+## REV 0.5 — Planejador adaptativo por objetivo, treino e dia
+
+### Variáveis usadas
+- Peso atual: última pesagem registrada; mentor pode corrigir no campo do plano.
+- Peso-meta e altura: perfil corporal já existente.
+- Idade e sexo da equação: avaliação clínica do motor Mifflin–St Jeor.
+- Objetivo explícito: redução de gordura, manutenção/recomposição ou ganho de massa muscular.
+- Tipo de treino: musculação/resistência, misto, cardio/endurance ou sem treino estruturado; número de sessões semanais.
+- Sessões semanais e refeições diárias; horários vêm da avaliação alimentar.
+- Preferências, alergias, intolerâncias, exclusões e progressão Nível 2 permanecem aplicadas.
+
+### Lógica energética e proteica
+- Redução de gordura: déficit calculado pelo ritmo escolhido ou padrão moderado automático, limitado a 500 kcal/dia e 20% do TDEE estimado.
+- Manutenção/recomposição: TDEE estimado, sem déficit/superávit automático.
+- Ganho de massa: superávit conservador de até 5% do TDEE, limitado a 250 kcal/dia. O peso-meta pode ser igual ao peso atual para permitir recomposição.
+- Proteína: referência inicial diferenciada por objetivo e treino. Ganho muscular: 1,8 g/kg do peso atual, faixa de 1,6–2,0. Redução com musculação/misto: 1,7 g/kg do menor entre peso atual e meta, faixa de 1,6–2,0. Redução sem treino de resistência: 1,4 g/kg, faixa de 1,2–1,6. A busca ajusta as porções proteicas para manter o total próximo da meta (tolerância superior operacional de 15%); a meta pode ser revisada pelo mentor.
+- A atividade diária continua compondo o TDEE. Tipo e frequência do treino também orientam a distribuição semanal de energia, sem somar novamente calorias estimadas de treino ao TDEE.
+- Sessões de treino recebem até +5% de energia diária (cardio +3%); dias sem treino compensam proporcionalmente, preservando a média semanal. Isso é uma distribuição operacional de carboidratos/energia, não uma estimativa de calorias queimadas por sessão.
+
+### Otimizador de porções
+- Catálogo passa a 39 alimentos TACO curados, incluindo arroz integral, batata-doce, batata inglesa, mandioca, milho, pão integral e azeite de oliva. O gerador varia as fontes de carboidrato por dia; aveia pode entrar no café da manhã.
+- Otimiza em conjunto porções de proteínas, fontes de carboidratos e gordura adicionada por beam search (120 estados), com resolução de 5 g para alimentos e 1 g para azeite. A função objetivo minimiza diferença energética, déficit/excesso proteico fora da faixa e excesso de gordura quando há meta de gordura.
+- Limites operacionais: proteínas 30–300 g, carboidratos 20–300 g e azeite 0–10 g por porção ajustável. O motor não finge atingir a meta quando a composição do catálogo não permite; grava status, diferença energética e diferença proteica para revisão.
+- Recalcula energia, proteína, carboidratos, gorduras e fibras por refeição e dia.
+- Mantém frutas até 200 g/dia, vegetais, leguminosas e fibras; a redução de açúcar adicionado e refinados continua independente, sem impor teto aos carboidratos totais.
+- Cardápio de sete dias tem navegação dedicada por dia na nova aba **Cardápios**. A participante vê apenas planos aprovados; os controles de porção e substituição continuam exclusivos do mentor.
+- Ajustar porções ou substituir alimentos arquiva o plano aprovado e retorna a versão atual para rascunho.
+
+### Limites e recalibração
+- Mifflin–St Jeor estima repouso; fator de atividade estima TDEE. Não é calorimetria indireta nem medição de gasto individual.
+- O otimizador ajusta os alimentos que existem na base. Se a diferença ficar acima de ±5%, exibe o desvio e não declara sucesso.
+- A distribuição de energia entre dias de treino e descanso mantém a média semanal; não pressupõe que o treino seja uma licença para compensar alimentação sem controle.
+- Evolução de peso, desempenho, fome, adesão e recuperação devem ser revisados semanalmente. Mudanças na meta energética exigem nova geração e aprovação do mentor.
+- O algoritmo não infere calorias de treino a partir de séries ou nomes de exercícios, pois o app ainda não registra duração e intensidade de forma suficiente para isso.
+
+### Dez referências principais da pesquisa
+1. Mifflin et al. (1990), equação de gasto energético de repouso. https://doi.org/10.1093/ajcn/51.2.241
+2. NICE NG246 (2025), abordagem dietética individualizada e uso supervisionado de dietas de baixa energia. https://www.nice.org.uk/guidance/ng246/chapter/Physical-activity-and-diet
+3. Diretriz Brasileira de Obesidade (2025), posicionamento de ABESO, SBD, SBC, SBEM e ABS; déficit inicial individualizado e reavaliação. https://doi.org/10.36660/abc.20250621
+4. ISSN Position Stand: Protein and Exercise (2017), ingestão diária e distribuição de proteína para exercício. https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/
+5. ISSN Position Stand: Diets for Body Weight Reduction (2026), déficit, proteína, treino resistido e frequência flexível de refeições. https://pmc.ncbi.nlm.nih.gov/articles/PMC13665703/
+6. ISSN Position Stand: Diets and Body Composition (2017), déficit para perda de gordura e superávit para ganho de massa magra. https://pubmed.ncbi.nlm.nih.gov/28630601/
+7. Larson-Meyer et al. (2022), revisão crítica das recomendações de ganho de peso em atletas. https://doi.org/10.1007/s13668-022-00395-3
+8. ACSM (2025), síntese de 137 revisões sobre prescrição de treinamento resistido e hipertrofia. https://pubmed.ncbi.nlm.nih.gov/41843416/
+9. IOC Consensus Statement on Relative Energy Deficiency in Sport (2023), disponibilidade energética e risco de baixa energia. https://bjsm.bmj.com/content/57/17/1073
+10. NIDDK Body Weight Planner, modelo dinâmico de mudança de peso e adaptação do gasto energético. https://www.niddk.nih.gov/bwp
+11. TACO 4ª edição — NEPA/Unicamp, fonte brasileira de composição de alimentos. https://nepa.unicamp.br/tabela-brasileira-de-composicao-de-alimentos-4a-edicao/
+12. Hall et al. (2015), revisão sistemática sobre compensações fisiológicas e comportamentais na mudança de peso. https://pubmed.ncbi.nlm.nih.gov/25323965/

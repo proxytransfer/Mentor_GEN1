@@ -22,7 +22,7 @@ function extract(name) {
 const names = [
   'normalizePreferenceText', 'assessmentProteinRules', 'proteinFoodFamily', 'calculateClinicalTargets', 'findEquivalentFood', 'substituteMealComponent',
   'foodPreferenceScore', 'assessmentFoodConstraints', 'foodIsExcluded',
-  'mealComponent', 'sumMealComponents', 'buildMenuDay', 'phaseTargets', 'recalculateMealPlanTotals', 'adjustMealPortion'
+  'mealComponent', 'sumMealComponents', 'buildMenuDay', 'trainingDayAllocation', 'optimizeMenuDayPortions', 'progressiveProteinTarget', 'phaseTargets', 'fatTarget', 'recalculateMealPlanTotals', 'adjustMealPortion'
 ];
 const definitions = names.map(extract).join('\n');
 const nutritionForPortion = (food, grams) => {
@@ -39,21 +39,40 @@ const db = {
     intolerances: 'nenhuma conhecida'
   }
 };
-const api = new Function('db', 'allNutritionFoods', 'nutritionForPortion',
-  definitions + '; return {assessmentFoodConstraints, foodIsExcluded, buildMenuDay, phaseTargets, proteinFoodFamily, calculateClinicalTargets, findEquivalentFood};'
-)(db, () => catalog, nutritionForPortion);
+const getNutritionFood = id => catalog.find(food => food.id === id);
+const api = new Function('db', 'allNutritionFoods', 'getNutritionFood', 'nutritionForPortion',
+  definitions + '; return {assessmentFoodConstraints, foodIsExcluded, buildMenuDay, trainingDayAllocation, optimizeMenuDayPortions, progressiveProteinTarget, phaseTargets, proteinFoodFamily, calculateClinicalTargets, findEquivalentFood};'
+)(db, () => catalog, getNutritionFood, nutritionForPortion);
 
-const clinicalSettings = { weightKg: 96, clinicalProfile: { age: 37, sex: 'female', activity: 'active', pace: 0.5, specialCase: false } };
+const clinicalSettings = { weightKg: 96, goalMode: 'fat_loss', trainingType: 'resistance', clinicalProfile: { age: 37, sex: 'female', activity: 'active', pace: 0.5, specialCase: false } };
 const clinical = api.calculateClinicalTargets(clinicalSettings);
 assert.equal(clinical.method, 'Mifflin–St Jeor');
 assert.equal(clinical.reeKcal, 1570);
 assert.equal(clinical.tdeeKcal, 2512);
 assert.equal(clinical.appliedDeficitKcal, 500, 'Requested deficit must be capped at 20% TDEE or 500 kcal');
 assert.equal(clinical.energyTargetKcal, 2000);
-assert.equal(clinical.proteinTargetG, 105);
-assert.deepEqual(clinical.proteinRangeG, { min: 90, max: 120 });
+assert.equal(clinical.proteinTargetG, 128);
+assert.deepEqual(clinical.proteinRangeG, { min: 120, max: 150 });
 assert.match(api.calculateClinicalTargets({ ...clinicalSettings, clinicalProfile: { ...clinicalSettings.clinicalProfile, specialCase: true } }).error, /Condição clínica especial/);
-assert.match(api.calculateClinicalTargets({ weightKg: 30, clinicalProfile: { age: 78, sex: 'female', activity: 'sedentary', pace: 0.5, specialCase: false } }).error, /abaixo de 800 kcal/);
+const gainDb = { ...db, bodyProfile: { ...db.bodyProfile, targetWeightKg: 100 } };
+const gainApi = new Function('db', 'allNutritionFoods', 'getNutritionFood', 'nutritionForPortion',
+  definitions + '; return calculateClinicalTargets;'
+)(gainDb, () => catalog, getNutritionFood, nutritionForPortion);
+const gain = gainApi({ ...clinicalSettings, goalMode: 'muscle_gain', clinicalProfile: { ...clinicalSettings.clinicalProfile, pace: 0 } });
+assert.equal(gain.appliedSurplusKcal, Math.round(gain.tdeeKcal * 0.05));
+assert.equal(gain.energyTargetKcal, 2650);
+assert.equal(gain.proteinTargetG, 173);
+const maintenance = api.calculateClinicalTargets({ ...clinicalSettings, goalMode: 'maintenance', clinicalProfile: { ...clinicalSettings.clinicalProfile, pace: 0 } });
+assert.equal(maintenance.appliedDeficitKcal, 0);
+assert.equal(maintenance.appliedSurplusKcal, 0);
+assert.ok(Math.abs(maintenance.energyTargetKcal - maintenance.tdeeKcal) <= 12.5, 'Maintenance target must remain at estimated TDEE after 25 kcal rounding');
+assert.equal(api.calculateClinicalTargets({ ...clinicalSettings, goalMode: 'fat_loss', weightKg: 96 }).goalMode, 'fat_loss');
+assert.ok(catalog.length >= 39, 'Expanded TACO catalog is missing');
+assert.ok(catalog.some(food => food.id === 'taco-260' && food.group === 'added_fat'), 'Olive oil entry missing');
+
+db.bodyProfile.targetWeightKg = 35;
+assert.match(api.calculateClinicalTargets({ weightKg: 40, goalMode: 'fat_loss', clinicalProfile: { age: 78, sex: 'female', activity: 'sedentary', pace: 0.5, specialCase: false } }).error, /abaixo de 800 kcal/);
+db.bodyProfile.targetWeightKg = 75;
 const chickenForSwap = catalog.find(x => /frango/i.test(x.name));
 const equivalent = api.findEquivalentFood(chickenForSwap, 120, api.assessmentFoodConstraints(), new Set());
 assert.ok(equivalent && equivalent.food.id !== chickenForSwap.id, 'Equivalent substitution must select another catalog item');
@@ -83,11 +102,20 @@ assert.notEqual(substitutionPlan.substitutionHistory[0].fromFoodId, substitution
 
 
 const rules = api.assessmentFoodConstraints();
-const days = Array.from({ length: 7 }, (_, i) =>
-  api.buildMenuDay(i, { meals: 3 }, 110, rules, ['07:00', '12:00', '19:00'])
-);
+const settings = { meals: 3, trainingType: 'resistance', trainingDaysPerWeek: 4, energyTargetKcal: clinical.energyTargetKcal, proteinTargetG: clinical.proteinTargetG, clinicalCalculation: clinical, week: 1 };
+const progressiveTarget = api.progressiveProteinTarget(settings);
+assert.ok(progressiveTarget > db.baseline.protein && progressiveTarget < clinical.proteinTargetG, 'Six-week protein progression must ramp from baseline');
+const days = Array.from({ length: 7 }, (_, i) => {
+  const allocation = api.trainingDayAllocation(settings, i, clinical.energyTargetKcal);
+  const menuDay = api.buildMenuDay(i, settings, progressiveTarget, rules, ['07:00', '12:00', '19:00']);
+  return api.optimizeMenuDayPortions(menuDay, allocation.targetKcal, progressiveTarget, settings, i);
+});
 assert.equal(days.length, 7);
 assert.ok(days.every(d => d.meals.length === 3));
+assert.ok(days.every(d => d.optimization && d.optimization.status === 'within_5_percent'), 'Daily energy optimizer must reach ±5% when catalog capacity permits');
+assert.equal(days.filter(d => d.training.isTrainingDay).length, 4);
+assert.ok(days.every(d => d.totals.proteinG >= progressiveTarget * 0.9 && d.totals.proteinG <= progressiveTarget * 1.15 + 1));
+assert.ok(Math.abs(days.reduce((sum, d) => sum + d.energyTargetKcal, 0) / 7 - clinical.energyTargetKcal) <= 25, 'Training/rest allocation must preserve weekly energy average');
 assert.ok(days.every(d => Object.values(d.totals).every(Number.isFinite)));
 assert.ok(days.every(d => d.meals.flatMap(m => m.components)
   .filter(x => catalog.find(f => f.id === x.foodId)?.group === 'fruit')
@@ -146,4 +174,4 @@ assert.equal(portionDb.mealPlanHistory.length, 1, 'The approved version must be 
 assert.equal(after.portionAdjustments.length, 1, 'Portion change must be auditable');
 assert.equal(after.weeklyTotals.kcal, after.days[0].totals.kcal);
 
-console.log('PASS: 7-day menu, macros, fruit cap, vegetables, legumes, carbohydrate taper, allergy exclusion, clinical energy/protein targets, audited equivalent substitution and auditable portion adjustment.');
+console.log('PASS: adaptive fat-loss, maintenance and muscle-gain targets; 7-day menus; training/rest energy allocation; beam-search portion optimization; macros; fruit cap; vegetables; legumes; carbohydrate taper; allergy exclusion; audited substitution and portion adjustment.');
