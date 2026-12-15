@@ -1305,13 +1305,14 @@ return {foodId:food.id,name:food.name,portionGrams:grams,qty:grams+' g',proteinG
 }
 function assessmentFoodConstraints(){
  const a=db.foodAssessment||{};
- const allergyText=normalizePreferenceText([a.allergies,a.intolerances].filter(Boolean).join(" "));
+ const allergyFields=[a.allergies,a.intolerances].map(normalizePreferenceText).filter(x=>x&&!/nenhuma conhecida|nenhuma|sem alergia|nao tenho/i.test(x));
+ const allergyText=allergyFields.join(" ");
  const avoidText=normalizePreferenceText([a.foodsDisliked,a.foodAvoidances].filter(Boolean).join(" "));
  const protein=assessmentProteinRules();
  const aliases={beef:["carne bovina","carne vermelha","patinho","alcatra","boi"],chicken:["frango","galinha"],fish:["peixe","salmao","sardinha","atum","merluza"],eggs:["ovo","ovos"]};
  const excludedFamilies=new Set(protein.excluded);
  for(const [family,words] of Object.entries(aliases)){if(words.some(word=>allergyText.includes(word)||avoidText.includes(word)))excludedFamilies.add(family);}
- return {allergyText,avoidText,allergiesDeclared:!!allergyText&&!/nenhuma conhecida|sem alergia|nao tenho/i.test(allergyText),excludedFamilies:[...excludedFamilies],preferredFamilies:protein.preferred};
+ return {allergyText,avoidText,allergiesDeclared:allergyFields.length>0,excludedFamilies:[...excludedFamilies],preferredFamilies:protein.preferred};
 }
 function foodPreferenceScore(food){
  const a=db.foodAssessment||{},liked=normalizePreferenceText([a.foodsLiked,a.fruitIntake].filter(Boolean).join(" "));
