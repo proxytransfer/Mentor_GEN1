@@ -50,3 +50,13 @@ Carboidratos totais são exibidos apenas como informação e não recebem corte 
 - Teste de presença de vegetais e leguminosas no cardápio gerado.
 - Testes de fases: linha de base açúcar 40 g/refinados 80 g gera limites 20/40 g (semanas 1–2), 10/20 g (semanas 3–4) e 4/8 g (semanas 5–6).
 - Teste de alergia a ovo exclui ovos; merluza é reconhecida como peixe.
+
+## REV 0.3 — Controle energético assistido e porções ajustáveis
+- Campo opcional para meta energética diária informada pelo profissional responsável. Não há cálculo automático de necessidade calórica nem prescrição de déficit.
+- O cardápio compara a energia calculada de cada dia e a média semanal com a meta informada; a faixa de referência visual é ±5%.
+- Mentor pode ajustar qualquer porção em incrementos de 5 g, com limites operacionais de 5–500 g por item.
+- Cada ajuste recalcula energia, proteína, carboidratos, gorduras, fibras, totais por refeição, dia e semana.
+- Qualquer alteração em plano aprovado cria uma cópia preservada no histórico, reabre a versão atual como rascunho e exige nova aprovação.
+- Ajustes são registrados com data, refeição, alimento e peso anterior/novo.
+- Sem meta energética informada, o sistema continua exibindo os resultados calculados sem classificar dias como acima/abaixo da meta.
+- Não altera a redução separada de açúcar adicionado e carboidratos refinados, nem o limite de 200 g de frutas.
