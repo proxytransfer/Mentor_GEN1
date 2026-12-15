@@ -1,0 +1,18 @@
+#!/usr/bin/env node
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const file = process.argv[2] || 'index.html';
+const html = readFileSync(file, 'utf8');
+const start = html.lastIndexOf('<script>');
+const end = html.indexOf('</script>', start);
+assert.notEqual(start, -1, 'Inline application <script> was not found');
+assert.notEqual(end, -1, 'Inline application </script> was not found');
+
+const source = html.slice(start + '<script>'.length, end);
+assert.ok(source.trim().length > 0, 'Inline application script is empty');
+new Function(source);
+
+assert.match(source, /function\s+wireTabs\s*\(/, 'Tab wiring function is missing');
+assert.match(source, /function\s+activateAppTab\s*\(/, 'Tab activation function is missing');
+console.log('PASS: complete inline application script compiles; tab functions are present.');
