@@ -54,7 +54,7 @@ assert.equal(clinical.proteinTargetG, 105);
 assert.deepEqual(clinical.proteinRangeG, { min: 90, max: 120 });
 assert.match(api.calculateClinicalTargets({ ...clinicalSettings, clinicalProfile: { ...clinicalSettings.clinicalProfile, specialCase: true } }).error, /Condição clínica especial/);
 const chickenForSwap = catalog.find(x => /frango/i.test(x.name));
-const equivalent = api.findEquivalentFood(chickenForSwap, 120, rules, new Set());
+const equivalent = api.findEquivalentFood(chickenForSwap, 120, api.assessmentFoodConstraints(), new Set());
 assert.ok(equivalent && equivalent.food.id !== chickenForSwap.id, 'Equivalent substitution must select another catalog item');
 assert.ok(equivalent.grams >= 5 && equivalent.grams <= 500);
 
