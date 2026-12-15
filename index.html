@@ -1498,7 +1498,7 @@ function generateMealPlan(){
  if(baseline.sugar==null||baseline.refined==null)return alert("Informe e salve as duas linhas de base: açúcar adicionado e carboidratos refinados. Use zero quando o consumo medido for zero.");
  if(!settings.proteinTargetG)return alert("Informe a meta diária de proteína definida pelo profissional responsável.");
  if(baseline.protein==null||!Number(baseline.protein))return alert("Informe a linha de base de proteína habitual em gramas por dia.");
- if(settings.proteinTargetG<Number(baseline.protein))return alert("A meta final de proteína deve ser igual ou superior à linha de base para esta progressão.");
+ if(settings.proteinTargetG<Number(baseline.protein)&&!settings.clinicalCalculation)return alert("A meta manual de proteína deve ser igual ou superior à linha de base. Para uma meta clínica individualizada, confirme o cálculo e a revisão do mentor.");
  if(settings.week>=3&&!settings.fatRatioMode)return alert("Defina como interpretar o limite de 35% de gordura antes de gerar a partir da semana 3.");
  if(settings.fastingProfile!=="none"&&!settings.fastingSafetyReviewed)return alert("A avaliação de segurança do jejum precisa ser revisada pelo mentor antes de incluir uma janela de jejum.");
  const rules=assessmentFoodConstraints();
