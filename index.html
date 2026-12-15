@@ -183,7 +183,11 @@ function mergeParticipantState(remote,local){
    return out;
   }
   if(r&&typeof r==='object'&&l&&typeof l==='object'){
-   const out={...r};for(const k of Object.keys(l)){if(k in r)out[k]=merge(r[k],l[k]);else if(!blank(l[k]))out[k]=l[k]}return out;
+   const out={...r};for(const k of Object.keys(l)){
+    if(k==='achievementAwards'&&Array.isArray(r[k])&&l[k]&&typeof l[k]==='object'&&!Array.isArray(l[k]))out[k]={...l[k],legacyAwards:[...(Array.isArray(l[k].legacyAwards)?l[k].legacyAwards:[]),...r[k]]};
+    else if(k==='achievementAwards'&&r[k]&&typeof r[k]==='object'&&!Array.isArray(r[k])&&Array.isArray(l[k]))out[k]={...r[k],legacyAwards:[...(Array.isArray(r[k].legacyAwards)?r[k].legacyAwards:[]),...l[k]]};
+    else if(k in r)out[k]=merge(r[k],l[k]);else if(!blank(l[k]))out[k]=l[k]
+   }return out;
   }
   return blank(l)?r:l;
  };
@@ -203,6 +207,7 @@ function mergeParticipantDelta(remote,base,local){
    const ro=r&&typeof r==='object'&&!Array.isArray(r)?r:{},bo=b&&typeof b==='object'&&!Array.isArray(b)?b:{},lo=l&&typeof l==='object'&&!Array.isArray(l)?l:{},out={...ro};
    for(const k of new Set([...Object.keys(ro),...Object.keys(bo),...Object.keys(lo)])){
     if(!(k in lo)){if(k in bo&&same(ro[k],bo[k]))delete out[k];continue}
+    if(k==='achievementAwards'&&Array.isArray(bo[k])&&lo[k]&&typeof lo[k]==='object'&&!Array.isArray(lo[k])){out[k]={...lo[k],legacyAwards:[...(Array.isArray(lo[k].legacyAwards)?lo[k].legacyAwards:[]),...bo[k]]};continue}
     if(!(k in bo)){if(!(k in ro)||same(ro[k],undefined))out[k]=lo[k];else if(typeof lo[k]==='object'&&lo[k]!==null)out[k]=merge(ro[k],undefined,lo[k]);continue}
     if(same(lo[k],bo[k]))continue;
     if((lo[k]&&typeof lo[k]==='object')||(bo[k]&&typeof bo[k]==='object'))out[k]=merge(ro[k],bo[k],lo[k]);else out[k]=lo[k];
@@ -216,8 +221,8 @@ function getSyncBase(id){const checkpoint=JSON.parse(localStorage.getItem(KEY+'_
 function hasUnsyncedLocalState(id,value){const checkpoint=JSON.parse(localStorage.getItem(KEY+'_syncmeta')||'null');if(!checkpoint||checkpoint.participantId!==id)return false;return checkpoint.fingerprint!==stateFingerprint(value)}
 function markStateSynced(id,value){localStorage.setItem(KEY+'_syncmeta',JSON.stringify({participantId:id,baseData:value,fingerprint:stateFingerprint(value),syncedAt:new Date().toISOString()}))}
 async function loadParticipantState(id,remoteValue){
- const localSnapshot=JSON.parse(localStorage.getItem(KEY)||'{}'),checkpoint=JSON.parse(localStorage.getItem(KEY+'_syncmeta')||'null');
- const localPending=!!(checkpoint&&checkpoint.participantId===id&&hasUnsyncedLocalState(id,localSnapshot));
+ const localSnapshot=JSON.parse(localStorage.getItem(KEY)||'{}'),checkpoint=JSON.parse(localStorage.getItem(KEY+'_syncmeta')||'null'),savedConnection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ const localPending=checkpoint?!!(checkpoint.participantId===id&&hasUnsyncedLocalState(id,localSnapshot)):!!(savedConnection&&savedConnection.participantId===id&&Object.keys(localSnapshot).length>0);
  const remoteData=remoteValue&&typeof remoteValue==='object'?remoteValue:{days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};
  let nextState=remoteData;
  if(localPending){
