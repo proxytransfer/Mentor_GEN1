@@ -75,28 +75,18 @@ assert.equal(api.proteinFoodFamily(catalog.find(x => x.id === 'taco-301')), 'fis
 
 const chicken = catalog.find(x => /frango/i.test(x.name));
 assert.ok(chicken, 'Chicken item is required for portion adjustment test');
+const rawChicken = nutritionForPortion(chicken, 100);
 const editablePlan = {
   status: 'approved',
   days: [{ day: 'Segunda-feira', meals: [{
-    name: 'Almoço', proteinTargetG: 30, components: [
-      { ...api.mealComponent(chicken, 100) }
-    ], totals: {}
+    name: 'Almoço', proteinTargetG: 30, components: [{
+      foodId: chicken.id, name: chicken.name, portionGrams: 100, qty: '100 g',
+      proteinG: rawChicken.protein, carbsG: rawChicken.carbs, fatG: rawChicken.fat,
+      fiberG: rawChicken.fiber, kcal: rawChicken.kcal
+    }], totals: {}
   }], totals: {} }],
   weeklyTotals: {}, settings: { energyTargetKcal: 1800 }
 };
-const portionApi = new Function(
-  'db', 'allNutritionFoods', 'nutritionForPortion', 'localStorage', 'KEY', 'persist', 'renderMealPlanUI', 'alert',
-  definitions + '; return {recalculateMealPlanTotals, adjustMealPortion};'
-)(
-  { mealPlans: { 1: editablePlan }, mealPlanHistory: [] },
-  () => catalog,
-  nutritionForPortion,
-  { getItem: () => null },
-  'test-key',
-  () => {},
-  () => {},
-  message => { throw new Error(message); }
-);
 const portionDb = { mealPlans: { 1: editablePlan }, mealPlanHistory: [] };
 // Execute against a separate closure so archive and status transitions are verified.
 const adjust = new Function(
