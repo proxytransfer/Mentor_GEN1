@@ -829,7 +829,7 @@ $('nutritionFoodSelect').addEventListener('change',renderNutritionPreview);
 $('nutritionGrams').addEventListener('input',renderNutritionPreview);
 loadMealPlanSettings();
 try{
-init();resumeConnection().then(()=>refreshMentees());setInterval(()=>{refreshCurrentDay();if(!document.hidden&&participantId&&sb)refreshRemoteParticipantState(participantId)},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshCurrentDay();if(participantId&&sb)refreshRemoteParticipantState(participantId)}});
+init();resumeConnection().then(()=>refreshMentees());setInterval(()=>{if(!document.hidden&&participantId&&sb)refreshRemoteParticipantState(participantId);refreshCurrentDay()},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshCurrentDay();if(participantId&&sb)refreshRemoteParticipantState(participantId)}});
 }catch(e){
 console.error('Erro ao iniciar o app:',e);
 wireTabs();
