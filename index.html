@@ -331,6 +331,7 @@ async function loadParticipantState(id,remoteValue){
  if(assessmentError)throw assessmentError;
  if(assessmentRow&&assessmentRow.assessment){db.foodAssessment=assessmentRow.assessment;db.foodAssessmentSavedAt=assessmentRow.saved_at||db.foodAssessmentSavedAt;localStorage.setItem(KEY,JSON.stringify(db));render()}
  else if(Object.keys(db.foodAssessment).length){if(!db.foodAssessmentSavedAt)db.foodAssessmentSavedAt=new Date().toISOString();await syncFoodAssessmentToCloud()}
+ renderFoodQuestionnaires(true);
 }
 async function syncToCloud(){
  if(!sb||!participantId)return false;
@@ -482,23 +483,63 @@ const dailyFoodQuestions=[
 ["context","Alguma situação alterou sua alimentação hoje? (trabalho, fome, pressa, evento, disponibilidade)."],
 ["notes","Observações: digestão, desconforto, dificuldade ou facilidade para seguir a rotina."]
 ];
-function renderQuestionnaire(containerId,questions,values){
+function renderQuestionnaire(containerId,questions,values,force=false){
 const root=$(containerId);if(!root)return;
+const expected=questions.map(([key])=>key);
+const current=[...root.querySelectorAll('[data-question]')].map(el=>el.dataset.question);
+if(!force&&current.length===expected.length&&current.every((key,index)=>key===expected[index]))return;
 root.innerHTML=questions.map(([key,label])=>'<div class="field"><label>'+esc(label)+'</label><textarea data-question="'+key+'" placeholder="Registre a resposta...">'+esc(values[key]||'')+'</textarea></div>').join('');
 }
-function renderFoodQuestionnaires(){
+function renderFoodQuestionnaires(force=false){
 const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
 const isMentee=connection&&connection.role==='mentee';
 const baselineCard=$('baselineAssessmentCard');
 if(baselineCard)baselineCard.classList.toggle('hidden',!!isMentee);
-if(!isMentee)renderQuestionnaire('baselineQuestionnaire',[...baselineQuestions,...extraFoodQuestions],db.foodAssessment||{});
-renderQuestionnaire('dailyFoodQuestionnaire',dailyFoodQuestions,(db.dailyFoodCheckins||{})[day]||{});
+if(!isMentee)renderQuestionnaire('baselineQuestionnaire',[...baselineQuestions,...extraFoodQuestions],db.foodAssessment||{},force);
+renderQuestionnaire('dailyFoodQuestionnaire',dailyFoodQuestions,(db.dailyFoodCheckins||{})[day]||{},force);
 if($('assessmentStatus'))$('assessmentStatus').textContent=db.foodAssessmentSavedAt?'Última avaliação salva em '+new Date(db.foodAssessmentSavedAt).toLocaleString('pt-BR'):'Avaliação inicial ainda não salva.';
 }
 function collectQuestionnaire(containerId,questions){
 const root=$(containerId),out={};
-questions.forEach(([key])=>{const el=root.querySelector('[data-question="'+key+'"]');out[key]=el?el.value.trim():''});
+questions.forEach(([key])=>{const el=root.querySelector('[data-question="'+key+'"]');out[key]=el?el.value:''});
 return out;
+}
+let foodAutosaveTimer=null,foodAssessmentNeedsCloudSync=false;
+function captureFoodQuestionnaireDraft(containerId,questions,target){
+const values=collectQuestionnaire(containerId,questions);
+if(target==='foodAssessment')db.foodAssessment=values;
+else{db.dailyFoodCheckins=db.dailyFoodCheckins||{};db.dailyFoodCheckins[day]=values;}
+try{localStorage.setItem(KEY,JSON.stringify(db));}
+catch(e){setStatus('Não foi possível gravar o rascunho neste aparelho: '+(e.message||'armazenamento indisponível'));return;}
+if(target==='foodAssessment')foodAssessmentNeedsCloudSync=true;
+setStatus('Rascunho alimentar salvo neste aparelho'+(participantId?' · sincronização automática pendente':' · conecte para enviar ao mentor')+'.');
+if(!participantId)return;
+clearTimeout(foodAutosaveTimer);
+foodAutosaveTimer=setTimeout(flushFoodQuestionnaireDraft,1200);
+}
+async function flushFoodQuestionnaireDraft(){
+if(!participantId)return;
+if(syncing){foodAutosaveTimer=setTimeout(flushFoodQuestionnaireDraft,1000);return;}
+const stateSaved=await syncToCloud();
+if(foodAssessmentNeedsCloudSync){
+const assessmentSaved=await syncFoodAssessmentToCloud();
+if(assessmentSaved)foodAssessmentNeedsCloudSync=false;
+if(!stateSaved||!assessmentSaved)return;
+}else if(!stateSaved)return;
+setStatus('Rascunho alimentar sincronizado e verificado.');
+}
+function wireFoodQuestionnaireAutosave(){
+const baseline=$('baselineQuestionnaire'),daily=$('dailyFoodQuestionnaire');
+if(baseline&&!baseline.dataset.autosaveBound){
+baseline.dataset.autosaveBound='true';
+baseline.addEventListener('input',()=>captureFoodQuestionnaireDraft('baselineQuestionnaire',[...baselineQuestions,...extraFoodQuestions],'foodAssessment'));
+baseline.addEventListener('change',()=>captureFoodQuestionnaireDraft('baselineQuestionnaire',[...baselineQuestions,...extraFoodQuestions],'foodAssessment'));
+}
+if(daily&&!daily.dataset.autosaveBound){
+daily.dataset.autosaveBound='true';
+daily.addEventListener('input',()=>captureFoodQuestionnaireDraft('dailyFoodQuestionnaire',dailyFoodQuestions,'dailyFoodCheckins'));
+daily.addEventListener('change',()=>captureFoodQuestionnaireDraft('dailyFoodQuestionnaire',dailyFoodQuestions,'dailyFoodCheckins'));
+}
 }
 async function syncFoodAssessmentToCloud(options={}){
  if(!sb||!participantId)return false;
@@ -541,11 +582,11 @@ function refreshCurrentDay(){
  $('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
  const d=dayData();['water','strength','cardio','vegetables','waterCups','weight','dayNotes'].forEach(k=>{if($(k))$(k).type==='checkbox'?$(k).checked=!!d[k]:$(k).value=d[k]??''});
  const r=db.recovery[day]||{};['sleepHours','sleepQuality','energy','recovery'].forEach(k=>{if($(k))$(k).value=r[k]??''});
- renderFoodQuestionnaires();render();return true;
+ renderFoodQuestionnaires(true);render();return true;
 }
 function dayData(){return db.days[day]||{}}
 function num(id){return Number($(id).value)||0}
-function init(){ $('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});wireTabs();wireTrainingDays();const d=dayData();['water','strength','cardio','vegetables','waterCups','weight','dayNotes'].forEach(k=>{if($(k))$(k).type==='checkbox'?$(k).checked=!!d[k]:$(k).value=d[k]??''});const r=db.recovery[day]||{};['sleepHours','sleepQuality','energy','recovery'].forEach(k=>$(k).value=r[k]??'');$('baseSugar').value=db.baseline.sugar??'';$('baseRefined').value=db.baseline.refined??'';render()}
+function init(){ $('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});wireTabs();wireTrainingDays();wireFoodQuestionnaireAutosave();const d=dayData();['water','strength','cardio','vegetables','waterCups','weight','dayNotes'].forEach(k=>{if($(k))$(k).type==='checkbox'?$(k).checked=!!d[k]:$(k).value=d[k]??''});const r=db.recovery[day]||{};['sleepHours','sleepQuality','energy','recovery'].forEach(k=>$(k).value=r[k]??'');$('baseSugar').value=db.baseline.sugar??'';$('baseRefined').value=db.baseline.refined??'';render()}
 function saveDay(){let d={...dayData()};['water','strength','cardio','vegetables'].forEach(k=>d[k]=$(k).checked);['waterCups','weight','dayNotes'].forEach(k=>d[k]=$(k).value);db.days[day]=d;persist();alert('Registro diário salvo.')}
 const NUTRITION_DB_VERSION='TACO-4e-curated-1';
 const nutritionCatalog=[
