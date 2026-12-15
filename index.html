@@ -68,13 +68,13 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 <div class="card"><h2>Registro rápido</h2><div class="checks">
 <label class="check"><input type="checkbox" id="water"> Hidratação acompanhada</label><label class="check"><input type="checkbox" id="strength"> Musculação</label><label class="check"><input type="checkbox" id="cardio"> Cardio</label><label class="check"><input type="checkbox" id="vegetables"> Frutas ou vegetais</label>
 </div><div class="grid"><div class="field"><label>Água (copos)</label><input id="waterCups" type="number" min="0" max="30"></div><div class="field"><label>Peso (kg) — opcional</label><input id="weight" type="number" step=".1" min="30" max="300"></div></div><div class="field"><label>Como foi seu dia?</label><textarea id="dayNotes" placeholder="Energia, dificuldades, conquistas..."></textarea></div><button class="btn" onclick="saveDay()">Salvar dia</button></div>
-<div class="card"><h2>Adaptação alimentar · 6 semanas</h2><div class="hint">Metas calculadas sobre o consumo habitual inicial: semanas 1–2 até 50% dos carboidratos totais e do açúcar adicionado; semanas 3–4 até 25%; semanas 5–6 até 10%. Frutas: máximo de 200 g por dia desde o início. Proteínas animais são priorizadas e a meta proteica é ajustada progressivamente com supervisão profissional.</div></div>
+<div class="card"><h2>Adaptação alimentar · 6 semanas</h2><div class="hint">Redução progressiva aplicada somente ao açúcar adicionado e aos carboidratos refinados, cada um comparado à sua própria linha de base: semanas 1–2: até 50%; semanas 3–4: até 25%; semanas 5–6: até 10%. Não há corte automático de carboidratos totais. Frutas: máximo de 200 g/dia. Legumes, verduras, leguminosas e fibras são preservados conforme avaliação e tolerância. Meta proteica exige definição profissional.</div></div>
 </section>
 <section class="panel" id="alimentacao">
 <div class="date">Alimentação</div><p class="muted">Registro de refeições e acompanhamento nutricional.</p>
 <div class="card" id="baselineAssessmentCard"><h2>Avaliação alimentar inicial</h2><p class="muted">Preencha com o consumo habitual, considerando uma semana representativa. Registre quantidades e horários reais. Esta avaliação cria a linha de base; não é uma meta nem uma dieta prescrita.</p><div id="baselineQuestionnaire"></div><div class="actions"><button class="btn" onclick="saveFoodAssessment()">Salvar avaliação inicial</button></div><div id="assessmentStatus" class="muted"></div></div>
 <div class="card"><h2>Check-in alimentar diário</h2><p class="muted">Registre como a alimentação aconteceu hoje. Os alimentos e quantidades detalhados ficam no registro de refeições abaixo.</p><div id="dailyFoodQuestionnaire"></div><div class="actions"><button class="btn" onclick="saveDailyFoodCheckin()">Salvar check-in de hoje</button></div></div>
-<div class="card" id="mealEngineCard"><h2>Planejamento alimentar · 6 semanas</h2><p class="muted">Gera um rascunho semanal a partir da avaliação, dos alimentos registrados e das metas configuradas pelo mentor. O mentor revisa e aprova antes de disponibilizar ao participante.</p><div class="grid"><div class="field"><label>Semana atual</label><select id="planWeek"><option value="1">Semana 1</option><option value="2">Semana 2</option><option value="3">Semana 3</option><option value="4">Semana 4</option><option value="5">Semana 5</option><option value="6">Semana 6</option></select></div><div class="field"><label>Refeições por dia</label><input id="planMeals" type="number" min="1" max="8" value="3"></div><div class="field"><label>Peso atual (kg)</label><input id="planWeight" type="number" min="30" max="300" step=".1"></div><div class="field"><label>Meta de proteína definida pelo profissional (g/dia)</label><input id="planProtein" type="number" min="1" max="500" step="1" placeholder="Obrigatória para gerar"></div></div><div class="grid"><div class="field"><label>Preferência de jejum</label><select id="fastingProfile"><option value="none">Não deseja fazer jejum</option><option value="new">Não pratica, mas deseja iniciar</option><option value="experienced">Já pratica jejum</option></select></div><div class="field"><label>Interpretação do limite de gordura (semana 3+)</label><select id="fatRatioMode"><option value="">Definir antes de gerar</option><option value="protein_ratio">35 g de gordura para cada 100 g de proteína nutricional</option><option value="combined_weight">Gordura = 35% do peso combinado proteína + gordura</option></select></div></div><label class="check"><input type="checkbox" id="fastingSafetyReviewed"> Mentor revisou contraindicações e autorizou avaliar jejum individualmente</label><div class="hint">Jejum é opcional. Não gerar recomendação de jejum quando houver contraindicação ou avaliação pendente. Interromper diante de sintomas relevantes e encaminhar para avaliação profissional.</div><div class="actions"><button class="btn" onclick="generateMealPlan()">Gerar rascunho semanal</button><button class="btn secondary" onclick="approveMealPlan()">Aprovar plano</button></div><div id="mealPlanOutput"></div></div>
+<div class="card" id="mealEngineCard"><h2>Planejamento alimentar · 6 semanas</h2><p class="muted">Gera um rascunho semanal a partir da avaliação, dos alimentos registrados e das metas configuradas pelo mentor. O mentor revisa e aprova antes de disponibilizar ao participante.</p><div class="grid"><div class="field"><label>Semana atual</label><select id="planWeek"><option value="1">Semana 1</option><option value="2">Semana 2</option><option value="3">Semana 3</option><option value="4">Semana 4</option><option value="5">Semana 5</option><option value="6">Semana 6</option></select></div><div class="field"><label>Refeições por dia</label><input id="planMeals" type="number" min="1" max="8" value="3"></div><div class="field"><label>Peso atual (kg)</label><input id="planWeight" type="number" min="30" max="300" step=".1"></div><div class="field"><label>Meta de proteína definida pelo profissional (g/dia)</label><input id="planProtein" type="number" min="1" max="500" step="1" placeholder="Obrigatória para gerar"></div></div><div class="grid"><div class="field"><label>Preferência de jejum</label><select id="fastingProfile"><option value="none">Não deseja fazer jejum</option><option value="new">Não pratica, mas deseja iniciar</option><option value="experienced">Já pratica jejum</option></select></div><div class="field"><label>Interpretação do limite de gordura (semana 3+)</label><select id="fatRatioMode"><option value="">Definir antes de gerar</option><option value="protein_ratio">35 g de gordura para cada 100 g de proteína nutricional</option><option value="combined_weight">Gordura = 35% do peso combinado proteína + gordura</option></select></div></div><label class="check"><input type="checkbox" id="fastingSafetyReviewed"> Mentor revisou contraindicações e autorizou avaliar jejum individualmente</label><label class="check"><input type="checkbox" id="allergySafetyReviewed"> Mentor conferiu alergias, intolerâncias e exclusões da avaliação</label><p class="muted">A geração é bloqueada se houver alergias/intolerâncias declaradas sem esta conferência. A confirmação não substitui a leitura das respostas e dos rótulos.</p><div class="hint">Jejum é opcional. Não gerar recomendação de jejum quando houver contraindicação ou avaliação pendente. Interromper diante de sintomas relevantes e encaminhar para avaliação profissional.</div><div class="actions"><button class="btn" onclick="generateMealPlan()">Gerar rascunho semanal</button><button class="btn secondary" onclick="approveMealPlan()">Aprovar plano</button></div><div id="mealPlanOutput"></div></div>
 <div class="card"><h2>Base nutricional e calculadora de porções</h2>
 <p class="muted">Selecione um alimento da base, informe o peso comestível em gramas e confira os nutrientes calculados. Valores de referência por 100 g; preparações e marcas podem variar.</p>
 <div class="grid"><div class="field"><label>Buscar alimento</label><input id="nutritionSearch" placeholder="Ex.: patinho, ovo, banana"></div><div class="field"><label>Alimento da base</label><select id="nutritionFoodSelect"></select></div><div class="field"><label>Porção comestível (g)</label><input id="nutritionGrams" type="number" min="1" max="3000" step="1" value="100"></div><div class="field"><label>Refeição</label><select id="nutritionMealType"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Ceia</option></select></div></div>
@@ -84,9 +84,9 @@ main{padding:18px}.panel{display:none}.panel.active{display:block}.date{font:29p
 <div class="grid"><div class="field"><label>Nome</label><input id="customFoodName"></div><div class="field"><label>Grupo</label><select id="customFoodGroup"><option value="animal_protein">Proteína animal</option><option value="animal_fat">Gordura animal</option><option value="fruit">Fruta</option><option value="other">Outro</option></select></div><div class="field"><label>Energia (kcal/100 g)</label><input id="customFoodKcal" type="number" min="0" step=".1"></div><div class="field"><label>Proteína (g/100 g)</label><input id="customFoodProtein" type="number" min="0" step=".1"></div><div class="field"><label>Carboidratos (g/100 g)</label><input id="customFoodCarbs" type="number" min="0" step=".1"></div><div class="field"><label>Gorduras (g/100 g)</label><input id="customFoodFat" type="number" min="0" step=".1"></div><div class="field"><label>Fibras (g/100 g)</label><input id="customFoodFiber" type="number" min="0" step=".1"></div></div>
 <div class="field"><label>Fonte / marca / observação</label><input id="customFoodSource" placeholder="Ex.: rótulo da marca, data da consulta"></div><button class="btn secondary" onclick="saveCustomNutritionFood()">Salvar alimento personalizado</button></details></div>
 <div class="card"><h2>Adicionar alimento</h2><div class="field"><label>Refeição</label><select id="mealType"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Ceia</option></select></div><div class="field"><label>Alimento</label><input id="foodName" placeholder="Ex.: ovos mexidos, arroz, feijão..."></div><div class="grid"><div class="field"><label>Quantidade / porção</label><input id="foodQty" placeholder="Ex.: 2 unidades, 100 g"></div><div class="field"><label>Proteína (g, se souber)</label><input id="foodProtein" type="number" min="0" step=".1"></div><div class="field"><label>Carboidratos totais (g)</label><input id="foodCarbs" type="number" min="0" step=".1" value="0"></div><div class="field"><label>Açúcar adicionado (g)</label><input id="foodSugar" type="number" min="0" step=".1" value="0"></div><div class="field"><label>Gordura total (g)</label><input id="foodFat" type="number" min="0" step=".1" value="0"></div><div class="field"><label>Frutas (g)</label><input id="foodFruit" type="number" min="0" step=".1" value="0"></div><div class="field"><label>Carboidrato refinado (g) · histórico</label><input id="foodRefined" type="number" min="0" step=".1" value="0"></div></div><label class="check"><input id="foodFiber" type="checkbox"> Fonte de fibras (fruta, leguminosa, vegetal ou integral)</label><div class="actions"><button class="btn" onclick="addFood()">Adicionar alimento</button></div></div>
-<div class="card"><h2>Resumo de hoje</h2><div class="statgrid"><div class="stat"><strong id="sumProtein">0</strong><span>proteína (g)</span></div><div class="stat"><strong id="sumSugar">0</strong><span>açúcar adicionado (g)</span></div><div class="stat"><strong id="sumRefined">0</strong><span>carboidratos totais (g)</span></div></div><div id="foodList"></div></div>
-<div class="card"><h2>Linha de base e metas</h2><p class="muted">Registre a média habitual inicial antes de comparar reduções. Se não souber, acompanhe alguns dias e use uma estimativa identificada como estimativa.</p><div class="grid"><div class="field"><label>Carboidratos totais — base (g/dia)</label><input id="baseCarbs" type="number" min="0" step=".1"></div><div class="field"><label>Proteína habitual — base (g/dia)</label><input id="baseProtein" type="number" min="0" step=".1"></div><div class="field"><label>Açúcar adicionado — base (g/dia)</label><input id="baseSugar" type="number" min="0" step=".1"></div><div class="field"><label>Carboidrato refinado — legado (g/dia)</label><input id="baseRefined" type="number" min="0" step=".1"></div></div><div id="targets" class="hint"></div><button class="btn secondary" onclick="saveBaseline()">Salvar linha de base</button></div>
-<div class="hint">Prioridade do protocolo: proteínas de origem animal, frutas limitadas a 200 g/dia e redução progressiva de carboidratos totais. O acompanhamento registra os alimentos e nutrientes reais, sem presumir composição nutricional a partir de descrições vagas.</div>
+<div class="card"><h2>Resumo de hoje</h2><div class="statgrid"><div class="stat"><strong id="sumProtein">0</strong><span>proteína (g)</span></div><div class="stat"><strong id="sumSugar">0</strong><span>açúcar adicionado (g)</span></div><div class="stat"><strong id="sumRefined">0</strong><span>carboidratos refinados (g)</span></div></div><div id="foodList"></div></div>
+<div class="card"><h2>Linha de base e metas</h2><p class="muted">Registre a média habitual inicial antes de comparar reduções. Se não souber, acompanhe alguns dias e use uma estimativa identificada como estimativa.</p><div class="grid"><div class="field"><label>Carboidratos totais — referência (g/dia)</label><input id="baseCarbs" type="number" min="0" step=".1"></div><div class="field"><label>Proteína habitual — base (g/dia)</label><input id="baseProtein" type="number" min="0" step=".1"></div><div class="field"><label>Açúcar adicionado — base (g/dia)</label><input id="baseSugar" type="number" min="0" step=".1"></div><div class="field"><label>Carboidratos refinados — base (g/dia)</label><input id="baseRefined" type="number" min="0" step=".1"></div></div><div id="targets" class="hint"></div><button class="btn secondary" onclick="saveBaseline()">Salvar linha de base</button></div>
+<div class="hint">Prioridade do protocolo: proteínas naturais, limite de frutas de 200 g/dia e redução progressiva apenas de açúcar adicionado e carboidratos refinados. Carboidratos de frutas, legumes, verduras e leguminosas não são automaticamente cortados. O acompanhamento registra os alimentos e nutrientes reais, sem presumir composição nutricional a partir de descrições vagas.</div>
 </section>
 <section class="panel" id="treino">
 <div class="date">Treino & cardio</div><p class="muted">Registre o que foi realizado, sem transformar o acompanhamento em cobrança.</p>
@@ -472,7 +472,12 @@ const extraFoodQuestions=[
 ["weekend","Como muda a alimentação em sábados, domingos, folgas e refeições fora de casa?"],
 ["variability","O consumo muda conforme trabalho, ansiedade, eventos, disponibilidade ou rotina? Explique."],
 ["fruitIntake","Quais frutas consome, em quais quantidades e horários? Informe gramas aproximadas por dia."],
-["proteinPreferences","Quais proteínas animais prefere (carne bovina, frango, peixe, ovos etc.)? Quais não aceita?"]
+["proteinPreferences","Quais proteínas animais prefere (carne bovina, frango, peixe, ovos etc.)? Quais não aceita?"],
+["foodsLiked","Alimentos de que gosta e gostaria de manter no cardápio (inclua frutas, legumes, verduras e leguminosas)."],
+["foodsDisliked","Alimentos de que não gosta ou não deseja receber no cardápio."],
+["foodAvoidances","Alimentos que evita por escolha, rotina ou orientação profissional."],
+["allergies","ALERGIAS alimentares confirmadas: informe alimento e reação. Se não houver, escreva “nenhuma conhecida”."],
+["intolerances","INTOLERÂNCIAS confirmadas: informe alimento e sintomas. Se não houver, escreva “nenhuma conhecida”."]
 ];
 const dailyFoodQuestions=[
 ["mealTimes","Horários e refeições realizadas hoje (café, almoço, lanches, jantar e ceia)."],
@@ -593,21 +598,360 @@ function dayData(){return db.days[day]||{}}
 function num(id){return Number($(id).value)||0}
 function init(){ loadBodyProfile();$('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});wireTabs();wireTrainingDays();wireFoodQuestionnaireAutosave();const d=dayData();['water','strength','cardio','vegetables','waterCups','weight','dayNotes'].forEach(k=>{if($(k))$(k).type==='checkbox'?$(k).checked=!!d[k]:$(k).value=d[k]??''});const r=db.recovery[day]||{};['sleepHours','sleepQuality','energy','recovery'].forEach(k=>$(k).value=r[k]??'');$('baseSugar').value=db.baseline.sugar??'';$('baseRefined').value=db.baseline.refined??'';render()}
 function saveDay(){let d={...dayData()};['water','strength','cardio','vegetables'].forEach(k=>d[k]=$(k).checked);['waterCups','weight','dayNotes'].forEach(k=>d[k]=$(k).value);db.days[day]=d;persist();alert('Registro diário salvo.')}
-const NUTRITION_DB_VERSION='TACO-4e-curated-1';
+const NUTRITION_DB_VERSION='TACO-4e-curated-2';
 const nutritionCatalog=[
-{id:'taco-410',name:'Frango, peito, sem pele, grelhado',group:'animal_protein',kcal:159,protein:32,fat:2.5,carbs:0,fiber:0,source:'TACO 4ª ed., alimento 410'},
-{id:'taco-377',name:'Carne bovina, patinho sem gordura, grelhado',group:'animal_protein',kcal:219,protein:35.9,fat:7.3,carbs:0,fiber:0,source:'TACO 4ª ed., alimento 377'},
-{id:'taco-370',name:'Carne bovina, miolo de alcatra sem gordura, grelhado',group:'animal_protein',kcal:241,protein:31.9,fat:11.6,carbs:0,fiber:0,source:'TACO 4ª ed., alimento 370'},
-{id:'taco-317',name:'Salmão sem pele, fresco, grelhado',group:'animal_protein',kcal:243,protein:26.1,fat:14.5,carbs:0,fiber:0,source:'TACO 4ª ed., alimento 317'},
-{id:'taco-318',name:'Sardinha assada',group:'animal_protein',kcal:164,protein:32.2,fat:3,carbs:0,fiber:0,source:'TACO 4ª ed., alimento 318'},
-{id:'taco-488',name:'Ovo de galinha inteiro, cozido',group:'animal_protein',kcal:146,protein:13.3,fat:9.5,carbs:0.6,fiber:0,source:'TACO 4ª ed., alimento 488'},
-{id:'taco-261',name:'Manteiga com sal',group:'animal_fat',kcal:726,protein:0.4,fat:82.4,carbs:0.1,fiber:0,source:'TACO 4ª ed., alimento 261'},
-{id:'taco-3',name:'Arroz tipo 1, cozido',group:'other',kcal:128,protein:2.5,fat:0.2,carbs:28.1,fiber:1.6,source:'TACO 4ª ed., alimento 3'},
-{id:'taco-561',name:'Feijão carioca, cozido',group:'other',kcal:76,protein:4.8,fat:0.5,carbs:13.6,fiber:8.5,source:'TACO 4ª ed., alimento 561'},
-{id:'taco-182',name:'Banana prata, crua',group:'fruit',kcal:98,protein:1.3,fat:0.1,carbs:26,fiber:2,source:'TACO 4ª ed., alimento 182'},
-{id:'taco-222',name:'Maçã Fuji com casca, crua',group:'fruit',kcal:56,protein:0.3,fat:0,carbs:15.2,fiber:1.3,source:'TACO 4ª ed., alimento 222'},
-{id:'taco-225',name:'Mamão Formosa, cru',group:'fruit',kcal:45,protein:0.8,fat:0.1,carbs:11.6,fiber:1.8,source:'TACO 4ª ed., alimento 225'},
-{id:'taco-226',name:'Mamão Papaia, cru',group:'fruit',kcal:40,protein:0.5,fat:0.1,carbs:10.4,fiber:1,source:'TACO 4ª ed., alimento 226'}
+  {
+    "id": "taco-3",
+    "name": "Arroz, tipo 1, cozido",
+    "group": "other",
+    "kcal": 128.25848566666664,
+    "protein": 2.5208166666666667,
+    "fat": 0.22699999999999998,
+    "carbs": 28.059849999999994,
+    "fiber": 1.561,
+    "source": "TACO 4ª ed., alimento 3"
+  },
+  {
+    "id": "taco-7",
+    "name": "Aveia, flocos, crua",
+    "group": "other",
+    "kcal": 393.82268944927546,
+    "protein": 13.921026086956523,
+    "fat": 8.496666666666666,
+    "carbs": 66.63564057971016,
+    "fiber": 9.13,
+    "source": "TACO 4ª ed., alimento 7"
+  },
+  {
+    "id": "taco-64",
+    "name": "Abóbora, cabotian, cozida",
+    "group": "vegetable",
+    "kcal": 48.04374250000001,
+    "protein": 1.44375,
+    "fat": 0.7293333333333333,
+    "carbs": 10.760916666666668,
+    "fiber": 2.462666666666667,
+    "source": "TACO 4ª ed., alimento 64"
+  },
+  {
+    "id": "taco-70",
+    "name": "Abobrinha, italiana, cozida",
+    "group": "vegetable",
+    "kcal": 15.038520000000023,
+    "protein": 1.125,
+    "fat": 0.19899999999999998,
+    "carbs": 2.977000000000007,
+    "fiber": 1.588,
+    "source": "TACO 4ª ed., alimento 70"
+  },
+  {
+    "id": "taco-78",
+    "name": "Alface, crespa, crua",
+    "group": "vegetable",
+    "kcal": 10.68085652173921,
+    "protein": 1.3478260869565217,
+    "fat": 0.16,
+    "carbs": 1.6955072463768253,
+    "fiber": 1.8266666666666669,
+    "source": "TACO 4ª ed., alimento 78"
+  },
+  {
+    "id": "taco-97",
+    "name": "Beterraba, cozida",
+    "group": "vegetable",
+    "kcal": 32.15432433140276,
+    "protein": 1.29375,
+    "fat": 0.09266666666666667,
+    "carbs": 7.234916666666663,
+    "fiber": 1.8786666666666665,
+    "source": "TACO 4ª ed., alimento 97"
+  },
+  {
+    "id": "taco-100",
+    "name": "Brócolis, cozido",
+    "group": "vegetable",
+    "kcal": 24.63616311136879,
+    "protein": 2.1333333333333333,
+    "fat": 0.459,
+    "carbs": 4.366666666666663,
+    "fiber": 3.4166666666666665,
+    "source": "TACO 4ª ed., alimento 100"
+  },
+  {
+    "id": "taco-109",
+    "name": "Cenoura, cozida",
+    "group": "vegetable",
+    "kcal": 29.86177771015958,
+    "protein": 0.8479166666666668,
+    "fat": 0.21833333333333335,
+    "carbs": 6.686749999999989,
+    "fiber": 2.629,
+    "source": "TACO 4ª ed., alimento 109"
+  },
+  {
+    "id": "taco-112",
+    "name": "Chuchu, cozido",
+    "group": "vegetable",
+    "kcal": 18.53979053137702,
+    "protein": 0.41458333333333336,
+    "fat": 0.00001,
+    "carbs": 4.7934166666666655,
+    "fiber": 1.0396666666666665,
+    "source": "TACO 4ª ed., alimento 112"
+  },
+  {
+    "id": "taco-115",
+    "name": "Couve, manteiga, crua",
+    "group": "vegetable",
+    "kcal": 27.05669710144928,
+    "protein": 2.873188405797101,
+    "fat": 0.5466666666666667,
+    "carbs": 4.333478260869559,
+    "fiber": 3.12,
+    "source": "TACO 4ª ed., alimento 115"
+  },
+  {
+    "id": "taco-118",
+    "name": "Couve-flor, cozida",
+    "group": "vegetable",
+    "kcal": 19.114140614728182,
+    "protein": 1.2395833333333333,
+    "fat": 0.26933333333333337,
+    "carbs": 3.8754166666666765,
+    "fiber": 2.130333333333333,
+    "source": "TACO 4ª ed., alimento 118"
+  },
+  {
+    "id": "taco-142",
+    "name": "Pepino, cru",
+    "group": "vegetable",
+    "kcal": 9.533691304347819,
+    "protein": 0.8695652173913043,
+    "fat": 0.00001,
+    "carbs": 2.037101449275353,
+    "fiber": 1.12,
+    "source": "TACO 4ª ed., alimento 142"
+  },
+  {
+    "id": "taco-149",
+    "name": "Repolho, branco, cru",
+    "group": "vegetable",
+    "kcal": 17.11880289855071,
+    "protein": 0.8768115942028986,
+    "fat": 0.14333333333333334,
+    "carbs": 3.8598550724637692,
+    "fiber": 1.89,
+    "source": "TACO 4ª ed., alimento 149"
+  },
+  {
+    "id": "taco-157",
+    "name": "Tomate, com semente, cru",
+    "group": "vegetable",
+    "kcal": 15.335156521739158,
+    "protein": 1.0978260869565217,
+    "fat": 0.17333333333333334,
+    "carbs": 3.138840579710146,
+    "fiber": 1.1733333333333331,
+    "source": "TACO 4ª ed., alimento 157"
+  },
+  {
+    "id": "taco-162",
+    "name": "Vagem, crua",
+    "group": "vegetable",
+    "kcal": 24.898357971014487,
+    "protein": 1.786231884057971,
+    "fat": 0.17333333333333334,
+    "carbs": 5.347101449275358,
+    "fiber": 2.3833333333333333,
+    "source": "TACO 4ª ed., alimento 162"
+  },
+  {
+    "id": "taco-163",
+    "name": "Abacate, cru",
+    "group": "fruit",
+    "kcal": 96.1547086956522,
+    "protein": 1.2391304347826086,
+    "fat": 8.396666666666667,
+    "carbs": 6.0308695652173965,
+    "fiber": 6.313333333333333,
+    "source": "TACO 4ª ed., alimento 163"
+  },
+  {
+    "id": "taco-182",
+    "name": "Banana, prata, crua",
+    "group": "fruit",
+    "kcal": 98.24970217391306,
+    "protein": 1.2681159420289856,
+    "fat": 0.065,
+    "carbs": 25.956884057971017,
+    "fiber": 2.0433333333333334,
+    "source": "TACO 4ª ed., alimento 182"
+  },
+  {
+    "id": "taco-214",
+    "name": "Laranja, pêra, crua",
+    "group": "fruit",
+    "kcal": 36.77376521739132,
+    "protein": 1.0434782608695652,
+    "fat": 0.12666666666666668,
+    "carbs": 8.946521739130437,
+    "fiber": 0.7666666666666666,
+    "source": "TACO 4ª ed., alimento 214"
+  },
+  {
+    "id": "taco-222",
+    "name": "Maçã, Fuji, com casca, crua",
+    "group": "fruit",
+    "kcal": 55.51520000000005,
+    "protein": 0.2866666666666667,
+    "fat": 0.00001,
+    "carbs": 15.153333333333341,
+    "fiber": 1.3466666666666667,
+    "source": "TACO 4ª ed., alimento 222"
+  },
+  {
+    "id": "taco-225",
+    "name": "Mamão, Formosa, cru",
+    "group": "fruit",
+    "kcal": 45.34074782608691,
+    "protein": 0.8152173913043478,
+    "fat": 0.12,
+    "carbs": 11.554782608695643,
+    "fiber": 1.8133333333333335,
+    "source": "TACO 4ª ed., alimento 225"
+  },
+  {
+    "id": "taco-226",
+    "name": "Mamão, Papaia, cru",
+    "group": "fruit",
+    "kcal": 40.156768942296566,
+    "protein": 0.45625,
+    "fat": 0.12433333333333334,
+    "carbs": 10.439750000000016,
+    "fiber": 1.0426666666666666,
+    "source": "TACO 4ª ed., alimento 226"
+  },
+  {
+    "id": "taco-239",
+    "name": "Morango, cru",
+    "group": "fruit",
+    "kcal": 30.147917391304354,
+    "protein": 0.8949275362318839,
+    "fat": 0.31,
+    "carbs": 6.818405797101459,
+    "fiber": 1.7233333333333334,
+    "source": "TACO 4ª ed., alimento 239"
+  },
+  {
+    "id": "taco-301",
+    "name": "Merluza, filé, assado",
+    "group": "animal_protein",
+    "kcal": 121.91021833333333,
+    "protein": 26.604166666666668,
+    "fat": 0.9213333333333334,
+    "carbs": 0,
+    "fiber": 0,
+    "source": "TACO 4ª ed., alimento 301"
+  },
+  {
+    "id": "taco-317",
+    "name": "Salmão, sem pele, fresco, grelhado",
+    "group": "animal_protein",
+    "kcal": 242.7065694870949,
+    "protein": 26.14166666666667,
+    "fat": 14.532333333333334,
+    "carbs": 0,
+    "fiber": 0,
+    "source": "TACO 4ª ed., alimento 317"
+  },
+  {
+    "id": "taco-318",
+    "name": "Sardinha assada",
+    "group": "animal_protein",
+    "kcal": 164.3507883333333,
+    "protein": 32.17916666666667,
+    "fat": 2.9873333333333334,
+    "carbs": 0,
+    "fiber": 0,
+    "source": "TACO 4ª ed., alimento 318"
+  },
+  {
+    "id": "taco-370",
+    "name": "Carne bovina, miolo de alcatra sem gordura, grelhado",
+    "group": "animal_protein",
+    "kcal": 241.36396666666667,
+    "protein": 31.93,
+    "fat": 11.643333333333336,
+    "carbs": 0,
+    "fiber": 0,
+    "source": "TACO 4ª ed., alimento 370"
+  },
+  {
+    "id": "taco-377",
+    "name": "Carne bovina, patinho sem gordura, grelhado",
+    "group": "animal_protein",
+    "kcal": 219.25926666666663,
+    "protein": 35.9,
+    "fat": 7.3133333333333335,
+    "carbs": 0,
+    "fiber": 0,
+    "source": "TACO 4ª ed., alimento 377"
+  },
+  {
+    "id": "taco-410",
+    "name": "Frango, peito, sem pele, grelhado",
+    "group": "animal_protein",
+    "kcal": 159.18500719261172,
+    "protein": 32.03333333333334,
+    "fat": 2.4836666666666667,
+    "carbs": 0,
+    "fiber": 0,
+    "source": "TACO 4ª ed., alimento 410"
+  },
+  {
+    "id": "taco-488",
+    "name": "Ovo de galinha inteiro, cozido",
+    "group": "animal_protein",
+    "kcal": 145.70017,
+    "protein": 13.29375,
+    "fat": 9.476333333333333,
+    "carbs": 0.6149166666666736,
+    "fiber": 0,
+    "source": "TACO 4ª ed., alimento 488"
+  },
+  {
+    "id": "taco-561",
+    "name": "Feijão, carioca, cozido",
+    "group": "legume",
+    "kcal": 76.42408566666668,
+    "protein": 4.775,
+    "fat": 0.5423333333333334,
+    "carbs": 13.591033333333334,
+    "fiber": 8.510333333333334,
+    "source": "TACO 4ª ed., alimento 561"
+  },
+  {
+    "id": "taco-567",
+    "name": "Feijão, preto, cozido",
+    "group": "legume",
+    "kcal": 77.02726666666668,
+    "protein": 4.479166666666667,
+    "fat": 0.5356666666666666,
+    "carbs": 14.00516666666666,
+    "fiber": 8.402333333333333,
+    "source": "TACO 4ª ed., alimento 567"
+  },
+  {
+    "id": "taco-577",
+    "name": "Lentilha, cozida",
+    "group": "legume",
+    "kcal": 92.63876625229915,
+    "protein": 6.310416666666667,
+    "fat": 0.5246666666666667,
+    "carbs": 16.30224999999999,
+    "fiber": 7.862333333333333,
+    "source": "TACO 4ª ed., alimento 577"
+  }
 ];
 function allNutritionFoods(){return [...nutritionCatalog,...(db.customNutritionFoods||[])];}
 function getNutritionFood(id){return allNutritionFoods().find(x=>x.id===id);}
@@ -883,14 +1227,16 @@ weightKg:Number($('planWeight').value)||0,
 proteinTargetG:Number($('planProtein').value)||0,
 fastingProfile:$('fastingProfile').value,
 fastingSafetyReviewed:$('fastingSafetyReviewed').checked,
-fatRatioMode:$('fatRatioMode').value
+fatRatioMode:$('fatRatioMode').value,
+allergySafetyReviewed:$('allergySafetyReviewed').checked
 };
 }
 function phaseTargets(week){
-const factor=week<=2?.50:week<=4?.25:.10;
-const base=Number(db.baseline.carbsTotal)||0;
-const sugarBase=Number(db.baseline.sugar)||0;
-return {factor,carbsG:base?base*factor:null,sugarG:sugarBase?sugarBase*factor:null,fruitMaxG:200};
+ const factor=week<=2?.50:week<=4?.25:.10;
+ const sugarBase=Number(db.baseline.sugar)||0;
+ const refinedBase=Number(db.baseline.refined)||0;
+ const totalCarbsReference=Number(db.baseline.carbsTotal)||0;
+ return {factor,sugarG:sugarBase*factor,refinedG:refinedBase*factor,totalCarbsReferenceG:totalCarbsReference||null,fruitMaxG:200};
 }
 function fastingHours(settings){
 if(settings.fastingProfile==='experienced')return settings.week===1?12:15;
@@ -957,27 +1303,67 @@ const grams=Math.ceil((proteinTargetG/(food.protein/100))/5)*5;
 const n=nutritionForPortion(food,grams);
 return {foodId:food.id,name:food.name,portionGrams:grams,qty:grams+' g',proteinG:n.protein,carbsG:n.carbs,fatG:n.fat,fiberG:n.fiber,kcal:n.kcal,source:food.source||'Cadastro personalizado'};
 }
+function assessmentFoodConstraints(){
+ const a=db.foodAssessment||{};
+ const allergyText=normalizePreferenceText([a.allergies,a.intolerances].filter(Boolean).join(" "));
+ const avoidText=normalizePreferenceText([a.foodsDisliked,a.foodAvoidances].filter(Boolean).join(" "));
+ const protein=assessmentProteinRules();
+ const aliases={beef:["carne bovina","carne vermelha","patinho","alcatra","boi"],chicken:["frango","galinha"],fish:["peixe","salmao","sardinha","atum","merluza"],eggs:["ovo","ovos"]};
+ const excludedFamilies=new Set(protein.excluded);
+ for(const [family,words] of Object.entries(aliases)){if(words.some(word=>allergyText.includes(word)||avoidText.includes(word)))excludedFamilies.add(family);}
+ return {allergyText,avoidText,allergiesDeclared:!!allergyText&&!/nenhuma conhecida|sem alergia|nao tenho/i.test(allergyText),excludedFamilies:[...excludedFamilies],preferredFamilies:protein.preferred};
+}
+function foodIsExcluded(food,rules){
+ const name=normalizePreferenceText(food.name);
+ if(rules.excludedFamilies.includes(proteinFoodFamily(food)))return true;
+ const terms=[...rules.allergyText.split(/[;,\n.]+/),...rules.avoidText.split(/[;,\n.]+/)].map(x=>x.trim()).filter(x=>x.length>=3&&!/nenhuma conhecida|sem alergia|nao tenho/i.test(x));
+ return terms.some(term=>name.includes(term)||term.includes(name));
+}
+function mealComponent(food,grams){
+ const n=nutritionForPortion(food,grams);
+ return {foodId:food.id,name:food.name,portionGrams:grams,qty:grams+" g",proteinG:n.protein,carbsG:n.carbs,fatG:n.fat,fiberG:n.fiber,kcal:n.kcal,source:food.source||"Base nutricional"};
+}
+function sumMealComponents(items){
+ return items.reduce((t,x)=>({kcal:t.kcal+x.kcal,proteinG:t.proteinG+x.proteinG,carbsG:t.carbsG+x.carbsG,fatG:t.fatG+x.fatG,fiberG:t.fiberG+x.fiberG}),{kcal:0,proteinG:0,carbsG:0,fatG:0,fiberG:0});
+}
+function buildMenuDay(dayIndex,settings,proteinTargetG,rules,mealTimes){
+ const names=settings.meals===1?["Refeição principal"]:settings.meals===2?["Primeira refeição","Jantar"]:settings.meals===3?["Café da manhã","Almoço","Jantar"]:settings.meals===4?["Café da manhã","Almoço","Lanche","Jantar"]:["Café da manhã","Lanche da manhã","Almoço","Lanche da tarde","Jantar","Ceia","Refeição 7","Refeição 8"];
+ const mealNames=names.slice(0,settings.meals),mealProteinTarget=proteinTargetG/settings.meals;
+ const meals=mealNames.map((name,index)=>{
+  const components=[];
+  const proteins=allNutritionFoods().filter(x=>x.group==="animal_protein"&&!foodIsExcluded(x,rules)&&Number(x.protein)>0);
+  proteins.sort((a,b)=>Number(rules.preferredFamilies.includes(proteinFoodFamily(b)))-Number(rules.preferredFamilies.includes(proteinFoodFamily(a))));
+  const protein=proteins.length?proteins[(dayIndex*settings.meals+index)%proteins.length]:null;
+  if(protein){const grams=Math.max(30,Math.ceil((mealProteinTarget/(protein.protein/100))/5)*5);components.push(mealComponent(protein,grams));}
+  if(index===0){const fruit=allNutritionFoods().filter(x=>x.group==="fruit"&&!foodIsExcluded(x,rules));if(fruit.length)components.push(mealComponent(fruit[(dayIndex+index)%fruit.length],100));}
+  if(index===1||index===settings.meals-1){const veg=allNutritionFoods().filter(x=>x.group==="vegetable"&&!foodIsExcluded(x,rules));if(veg.length)components.push(mealComponent(veg[(dayIndex+index)%veg.length],150));}
+  if(index===1){const legumes=allNutritionFoods().filter(x=>x.group==="legume"&&!foodIsExcluded(x,rules));if(legumes.length)components.push(mealComponent(legumes[dayIndex%legumes.length],80));}
+  const totals=sumMealComponents(components);
+  return {name:name+(mealTimes[index]?" · "+mealTimes[index]:""),proteinTargetG:Number(mealProteinTarget.toFixed(1)),components,totals};
+ });
+ return {day:["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"][dayIndex],meals,totals:sumMealComponents(meals.flatMap(m=>m.components))};
+}
 function generateMealPlan(){
-const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
-if(connection&&connection.role==='mentee')return alert('O planejamento e a aprovação são realizados pelo mentor.');
-const settings=readPlanSettings(),targets=phaseTargets(settings.week);
-if(!db.foodAssessment||!db.foodAssessmentSavedAt)return alert('Salve primeiro a avaliação alimentar inicial.');
-if(!targets.carbsG)return alert('Informe e salve a linha de base de carboidratos totais em gramas por dia.');
-if(!settings.proteinTargetG)return alert('Informe a meta final diária de proteína definida pelo profissional responsável.');
-if(!Number(db.baseline.protein))return alert('Informe e salve a linha de base de proteína habitual em gramas por dia.');
-if(settings.proteinTargetG<Number(db.baseline.protein))return alert('A meta final de proteína deve ser igual ou superior à linha de base para esta progressão.');
-if(settings.week>=3&&!settings.fatRatioMode)return alert('Defina como interpretar o limite de 35% de gordura antes de gerar a partir da semana 3.');
-if(settings.fastingProfile!=='none'&&!settings.fastingSafetyReviewed)return alert('A avaliação de segurança do jejum precisa ser revisada pelo mentor antes de incluir uma janela de jejum.');
-const proteinTargetG=progressiveProteinTarget(settings);
-const foods=preferredProteinFoods(),mealTimes=assessmentMealTimes(),proteinRules=assessmentProteinRules(),mealNames=[fastingHours(settings)?'Quebra do jejum · refeição proteica':'Primeira refeição','Almoço','Lanche / refeição intermediária','Jantar','Ceia','Refeição 6','Refeição 7','Refeição 8'];
-if(!foods.length)return alert('A avaliação indica preferências/exclusões que não deixam proteínas compatíveis disponíveis na base. Revise a resposta de preferências ou amplie a base nutricional.');
-const dailyProteinPerMeal=proteinTargetG/settings.meals;
-const days=Array.from({length:7},(_,d)=>({day:['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][d],meals:Array.from({length:settings.meals},(_,i)=>({name:mealNames[i]+(mealTimes[i]?' · '+mealTimes[i]:''),proteinTargetG:Number(dailyProteinPerMeal.toFixed(1)),carbsTargetG:targets.carbsG==null?null:Number((targets.carbsG/settings.meals).toFixed(1)),sugarTargetG:targets.sugarG==null?null:Number((targets.sugarG/settings.meals).toFixed(1)),suggestions:[foods[(d+i)%foods.length],foods[(d+i+1)%foods.length]].filter((x,j,a)=>a.findIndex(y=>y.id===x.id)===j).map(x=>mealFoodSuggestion(x,dailyProteinPerMeal))}))}));
-const prior=db.mealPlans&&db.mealPlans[settings.week];
-if(prior){db.mealPlanHistory=db.mealPlanHistory||[];db.mealPlanHistory.push(prior)}
-const plan={week:settings.week,personalization:{mealTimes,preferredProteinFamilies:proteinRules.preferred,excludedProteinFamilies:proteinRules.excluded,assessmentMealCount:assessmentMealCount()},bodyMetrics:{heightCm:Number(db.bodyProfile?.heightCm)||null,weightKg:settings.weightKg||null,targetWeightKg:Number(db.bodyProfile?.targetWeightKg)||null},generatedAt:new Date().toISOString(),status:'draft',settings,targets,fastingHours:fastingHours(settings),progressiveProteinTargetG:proteinTargetG,fatTargetG:settings.week>=3?fatTarget(proteinTargetG,settings.fatRatioMode,settings.week):null,days};
-db.mealPlanSettings=settings;db.currentPlanWeek=settings.week;
-db.mealPlans=db.mealPlans||{};db.mealPlans[settings.week]=plan;persist();renderMealPlanUI();
+ const connection=JSON.parse(localStorage.getItem(KEY+"_connection")||"null");
+ if(connection&&connection.role==="mentee")return alert("O planejamento e a aprovação são realizados pelo mentor.");
+ const settings=readPlanSettings(),targets=phaseTargets(settings.week),baseline=db.baseline||{};
+ if(!db.foodAssessment||!db.foodAssessmentSavedAt)return alert("Salve primeiro a avaliação alimentar inicial.");
+ if(baseline.sugar==null||baseline.refined==null)return alert("Informe e salve as duas linhas de base: açúcar adicionado e carboidratos refinados. Use zero quando o consumo medido for zero.");
+ if(!settings.proteinTargetG)return alert("Informe a meta diária de proteína definida pelo profissional responsável.");
+ if(baseline.protein==null||!Number(baseline.protein))return alert("Informe a linha de base de proteína habitual em gramas por dia.");
+ if(settings.proteinTargetG<Number(baseline.protein))return alert("A meta final de proteína deve ser igual ou superior à linha de base para esta progressão.");
+ if(settings.week>=3&&!settings.fatRatioMode)return alert("Defina como interpretar o limite de 35% de gordura antes de gerar a partir da semana 3.");
+ if(settings.fastingProfile!=="none"&&!settings.fastingSafetyReviewed)return alert("A avaliação de segurança do jejum precisa ser revisada pelo mentor antes de incluir uma janela de jejum.");
+ const rules=assessmentFoodConstraints();
+ if(rules.allergiesDeclared&&!settings.allergySafetyReviewed)return alert("A avaliação contém alergias/intolerâncias. O mentor precisa conferir as exclusões antes de gerar o cardápio.");
+ const proteins=allNutritionFoods().filter(x=>x.group==="animal_protein"&&!foodIsExcluded(x,rules)&&Number(x.protein)>0);
+ if(!proteins.length)return alert("Não há proteínas compatíveis com as preferências e exclusões. Revise a avaliação e a base nutricional.");
+ const proteinTargetG=progressiveProteinTarget(settings),mealTimes=assessmentMealTimes();
+ const days=Array.from({length:7},(_,i)=>buildMenuDay(i,settings,proteinTargetG,rules,mealTimes));
+ const prior=db.mealPlans&&db.mealPlans[settings.week];if(prior){db.mealPlanHistory=db.mealPlanHistory||[];db.mealPlanHistory.push(prior);}
+ const totals=days.reduce((t,d)=>({kcal:t.kcal+d.totals.kcal,proteinG:t.proteinG+d.totals.proteinG,carbsG:t.carbsG+d.totals.carbsG,fatG:t.fatG+d.totals.fatG,fiberG:t.fiberG+d.totals.fiberG}),{kcal:0,proteinG:0,carbsG:0,fatG:0,fiberG:0});
+ const plan={week:settings.week,personalization:{mealTimes,preferredProteinFamilies:rules.preferredFamilies,excludedProteinFamilies:rules.excludedFamilies,assessmentMealCount:assessmentMealCount(),allergiesReviewed:settings.allergySafetyReviewed},bodyMetrics:{heightCm:Number(db.bodyProfile?.heightCm)||null,weightKg:settings.weightKg||null,targetWeightKg:Number(db.bodyProfile?.targetWeightKg)||null},generatedAt:new Date().toISOString(),status:"draft",settings,targets,fastingHours:fastingHours(settings),progressiveProteinTargetG:proteinTargetG,fatTargetG:settings.week>=3?fatTarget(proteinTargetG,settings.fatRatioMode,settings.week):null,days,weeklyTotals:totals,methodology:{reducedOnly:["added_sugar","refined_carbohydrates"],preserved:["fruit","vegetables","legumes","fiber"],totalCarbohydratesAreInformational:true,fruitLimitG:200}};
+ db.mealPlanSettings=settings;db.currentPlanWeek=settings.week;db.mealPlans=db.mealPlans||{};db.mealPlans[settings.week]=plan;persist();renderMealPlanUI();
 }
 function approveMealPlan(){
 const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
@@ -987,15 +1373,15 @@ if(!plan)return alert('Gere o rascunho da semana antes de aprovar.');
 plan.status='approved';plan.approvedAt=new Date().toISOString();plan.approvedBy='mentor';persist();renderMealPlanUI();
 }
 function renderMealPlanUI(){
-const root=$('mealPlanOutput');if(!root)return;
-const week=Number($('planWeek').value)||1,plan=db.mealPlans&&db.mealPlans[week];
-const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
-if(connection&&connection.role==='mentee'&&(!plan||plan.status!=='approved')){root.innerHTML='<p class="muted">O mentor ainda não disponibilizou o planejamento desta semana.</p>';return}
-if(!plan){root.innerHTML='<p class="muted">Nenhum rascunho gerado para esta semana.</p>';return}
-const t=plan.targets,body=plan.bodyMetrics||{};
-root.innerHTML='<div class="hint"><b>Semana '+plan.week+' · '+(plan.status==='approved'?'Aprovado':'Rascunho aguardando aprovação')+'</b><br>Personalização da avaliação: '+(plan.personalization&&plan.personalization.mealTimes.length?'horários '+plan.personalization.mealTimes.join(', '):'horários não identificados')+' · '+(plan.personalization&&plan.personalization.preferredProteinFamilies.length?'preferências '+plan.personalization.preferredProteinFamilies.join(', '):'sem preferência positiva identificada')+' · '+(plan.personalization&&plan.personalization.excludedProteinFamilies.length?'exclusões '+plan.personalization.excludedProteinFamilies.join(', '):'sem exclusões identificadas')+'<br>Medidas de referência: '+(body.weightKg?body.weightKg+' kg':'peso não informado')+' · '+(body.heightCm?body.heightCm+' cm':'altura não informada')+' · '+(body.targetWeightKg?('meta '+body.targetWeightKg+' kg'):'meta não informada')+'<br>Carboidratos totais: '+(t.carbsG==null?'linha de base ausente':t.carbsG.toFixed(1)+' g/dia')+' · Açúcar adicionado: '+(t.sugarG==null?'base não informada':t.sugarG.toFixed(1)+' g/dia')+' · Frutas: máximo '+t.fruitMaxG+' g/dia<br>Proteína progressiva: '+plan.progressiveProteinTargetG.toFixed(1)+' g/dia · meta por refeição: '+(plan.progressiveProteinTargetG/plan.settings.meals).toFixed(1)+' g<br>Jejum: '+(plan.fastingHours?plan.fastingHours+' horas (limite do perfil)':'não incluído')+' · Gordura animal: '+(plan.fatTargetG==null?'sem meta automática nesta fase ou proporção não definida':plan.fatTargetG.toFixed(1)+' g/dia como teto calculado')+'</div>'+
-plan.days.map(d=>'<div class="entry"><b>'+d.day+'</b>'+d.meals.map(m=>'<div class="muted" style="margin:7px 0"><b>'+esc(m.name)+'</b> · proteína '+m.proteinTargetG+' g · carboidratos até '+(m.carbsTargetG==null?'sem base':m.carbsTargetG+' g')+' · açúcar até '+(m.sugarTargetG==null?'sem base':m.sugarTargetG+' g')+'<br>Opções de proteína (alternativas, não somar): '+(m.suggestions||[]).map(x=>x.portionGrams!=null?esc(x.name)+' ('+x.portionGrams+' g; '+Number(x.proteinG||0).toFixed(1)+' g proteína; '+Number(x.carbsG||0).toFixed(1)+' g carboidratos; '+Number(x.fatG||0).toFixed(1)+' g gordura; '+Number(x.kcal||0).toFixed(0)+' kcal)':esc(x.name)+' ('+esc(x.qty||'porção a revisar')+')').join(' OU ')+'</div>').join('')+'</div>').join('')+
-'<p class="muted">Gerado em '+new Date(plan.generatedAt).toLocaleString('pt-BR')+'. As opções usam a base nutricional e priorizam alimentos já registrados no perfil. Cada opção apresenta a porção calculada para atingir a meta proteica daquela refeição; são alternativas, não itens para somar. Os valores variam conforme corte, preparo, marca e parte comestível.</p>';
+ const root=$("mealPlanOutput");if(!root)return;
+ const week=Number($("planWeek").value)||1,plan=db.mealPlans&&db.mealPlans[week],connection=JSON.parse(localStorage.getItem(KEY+"_connection")||"null");
+ if(connection&&connection.role==="mentee"&&(!plan||plan.status!=="approved")){root.innerHTML="<p class='muted'>O mentor ainda não disponibilizou o planejamento desta semana.</p>";return;}
+ if(!plan){root.innerHTML="<p class='muted'>Nenhum rascunho gerado para esta semana.</p>";return;}
+ const t=plan.targets,body=plan.bodyMetrics||{},fmtMacro=x=>Number(x||0).toFixed(1);
+ const header="<div class='hint'><b>Semana "+plan.week+" · "+(plan.status==="approved"?"Aprovado":"Rascunho aguardando aprovação")+"</b><br>Açúcar adicionado: até "+fmtMacro(t.sugarG)+" g/dia ("+Math.round(t.factor*100)+"% da linha de base) · refinados: até "+fmtMacro(t.refinedG)+" g/dia ("+Math.round(t.factor*100)+"% da linha de base).<br>Carboidratos totais: acompanhamento informativo, sem corte automático · frutas: máximo "+t.fruitMaxG+" g/dia.<br>Proteína progressiva: "+fmtMacro(plan.progressiveProteinTargetG)+" g/dia · refeições: "+plan.settings.meals+" · horários: "+(plan.personalization.mealTimes.join(", ")||"não identificados")+"<br>Preferências: "+(plan.personalization.preferredProteinFamilies.join(", ")||"não identificadas")+" · exclusões: "+(plan.personalization.excludedProteinFamilies.join(", ")||"nenhuma identificada")+"<br>Medidas: "+(body.weightKg?body.weightKg+" kg":"peso não informado")+" · "+(body.heightCm?body.heightCm+" cm":"altura não informada")+" · "+(body.targetWeightKg?"meta "+body.targetWeightKg+" kg":"meta não informada")+"</div>";
+ const days=plan.days.map(d=>"<div class='entry'><b>"+d.day+"</b>"+d.meals.map(m=>"<div class='card' style='margin:8px 0;padding:12px'><b>"+esc(m.name)+"</b><div class='muted'>Meta proteica da refeição: "+fmtMacro(m.proteinTargetG)+" g</div>"+m.components.map(x=>"<div class='entry'>"+esc(x.name)+" · <b>"+x.portionGrams+" g</b><div class='muted'>Proteína "+fmtMacro(x.proteinG)+" g · carboidratos "+fmtMacro(x.carbsG)+" g · gorduras "+fmtMacro(x.fatG)+" g · fibras "+fmtMacro(x.fiberG)+" g · "+fmtMacro(x.kcal)+" kcal</div></div>").join("")+"<div class='hint'>Total da refeição: proteína "+fmtMacro(m.totals.proteinG)+" g · carboidratos "+fmtMacro(m.totals.carbsG)+" g · gorduras "+fmtMacro(m.totals.fatG)+" g · fibras "+fmtMacro(m.totals.fiberG)+" g · "+fmtMacro(m.totals.kcal)+" kcal</div></div>").join("")+"<div class='evo-food-detail'><div><strong>"+fmtMacro(d.totals.proteinG)+" g</strong><span>Proteína no dia</span></div><div><strong>"+fmtMacro(d.totals.carbsG)+" g</strong><span>Carboidratos</span></div><div><strong>"+fmtMacro(d.totals.fiberG)+" g</strong><span>Fibras</span></div></div></div>").join("");
+ const w=plan.weeklyTotals||{kcal:0,proteinG:0,carbsG:0,fatG:0,fiberG:0};
+ root.innerHTML=header+"<div class='card'><b>Resumo médio diário do cardápio</b><div class='evo-food-detail'><div><strong>"+fmtMacro(w.proteinG/7)+" g</strong><span>Proteína</span></div><div><strong>"+fmtMacro(w.carbsG/7)+" g</strong><span>Carboidratos</span></div><div><strong>"+fmtMacro(w.fatG/7)+" g</strong><span>Gorduras</span></div></div><p class='muted'>Fibras: "+fmtMacro(w.fiberG/7)+" g/dia · energia: "+fmtMacro(w.kcal/7)+" kcal/dia (resultado do cardápio, não uma meta calórica).</p></div>"+days+"<p class='muted'>Gerado em "+new Date(plan.generatedAt).toLocaleString("pt-BR")+". Composição calculada por porção comestível usando "+NUTRITION_DB_VERSION+". Revise alergias, intolerâncias, preparo, disponibilidade e porções antes de aprovar.</p>";
 }
 function saveBaselineWithEngine(){
 db.baseline=db.baseline||{};
@@ -1003,6 +1389,7 @@ db.baseline.sugar=num('baseSugar');
 db.baseline.refined=num('baseRefined');
 db.baseline.protein=num('baseProtein');
 db.baseline.carbsTotal=num('baseCarbs');
+db.baseline.savedAt=new Date().toISOString();
 persist();
 }
 function addFoodWithEngine(){
@@ -1019,11 +1406,11 @@ const legacyRender=render;
 render=function(){
 legacyRender();renderMealPlanUI();renderEvolutionSchedule();renderMyEvolution();renderBodyProfile();
 const totals=sumFoods();
-$('sumRefined').textContent=totals.c.toFixed(1);
+$('sumRefined').textContent=totals.r.toFixed(1);
 $('sumSugar').textContent=totals.sugarUnknown?'parcial':totals.s.toFixed(1);
 const targetBox=$('targets');
-if(targetBox){const week=Number($('planWeek').value)||1,phase=phaseTargets(week);targetBox.textContent='Semana '+week+': carboidratos totais até '+(phase.carbsG==null?'defina a linha de base':phase.carbsG.toFixed(1)+' g/dia')+'; açúcar adicionado até '+(phase.sugarG==null?'defina a linha de base':phase.sugarG.toFixed(1)+' g/dia')+'; frutas até 200 g/dia. Os percentuais são calculados sobre a linha de base original.';}
-const list=$('foodList');if(list){const phase=phaseTargets(Number($('planWeek').value)||1);const carbStatus=phase.carbsG==null?'base de carboidratos não definida':(totals.c<=phase.carbsG?'dentro da meta de carboidratos':'acima da meta de carboidratos');const fruitStatus=totals.fruit<=200?'dentro do limite de frutas':'acima do limite de frutas';const summary=document.createElement('div');summary.className='hint';summary.textContent='Hoje: '+totals.kcal.toFixed(0)+' kcal · proteína '+totals.p.toFixed(1)+' g · carboidratos '+totals.c.toFixed(1)+' g ('+carbStatus+') · gordura '+totals.fat.toFixed(1)+' g · fibras '+totals.fiber.toFixed(1)+' g'+(totals.fiberUnknown?' (+ '+totals.fiberUnknown+' sem quantidade)':'')+' · frutas '+totals.fruit.toFixed(1)+' g ('+fruitStatus+').'+(totals.legacy?' '+totals.legacy+' registro(s) antigo(s) sem carboidratos totais estruturados.':'');list.append(summary);}
+if(targetBox){const week=Number($('planWeek').value)||1,phase=phaseTargets(week);targetBox.textContent='Semana '+week+': açúcar adicionado até '+phase.sugarG.toFixed(1)+' g/dia; carboidratos refinados até '+phase.refinedG.toFixed(1)+' g/dia; carboidratos totais são apenas informativos; frutas até 200 g/dia. Percentuais aplicados separadamente às respectivas linhas de base.';}
+const list=$('foodList');if(list){const phase=phaseTargets(Number($('planWeek').value)||1);const refinedStatus=totals.r<=phase.refinedG?'dentro da meta de refinados':'acima da meta de refinados';const sugarStatus=totals.s<=phase.sugarG?'dentro da meta de açúcar adicionado':'acima da meta de açúcar adicionado';const fruitStatus=totals.fruit<=200?'dentro do limite de frutas':'acima do limite de frutas';const summary=document.createElement('div');summary.className='hint';summary.textContent='Hoje: '+totals.kcal.toFixed(0)+' kcal · proteína '+totals.p.toFixed(1)+' g · carboidratos totais '+totals.c.toFixed(1)+' g (informativo) · refinados '+totals.r.toFixed(1)+' g ('+refinedStatus+') · açúcar adicionado '+totals.s.toFixed(1)+' g ('+sugarStatus+') · gordura '+totals.fat.toFixed(1)+' g · fibras '+totals.fiber.toFixed(1)+' g'+(totals.fiberUnknown?' (+ '+totals.fiberUnknown+' sem quantidade)':'')+' · frutas '+totals.fruit.toFixed(1)+' g ('+fruitStatus+').'+(totals.legacy?' '+totals.legacy+' registro(s) antigo(s) sem carboidratos totais estruturados.':'');list.append(summary);}
 };
 saveBaseline=saveBaselineWithEngine;
 addFood=addFoodWithEngine;
@@ -1040,8 +1427,9 @@ $('planProtein').value=db.mealPlanSettings.proteinTargetG||'';
 $('fastingProfile').value=db.mealPlanSettings.fastingProfile||'none';
 $('fatRatioMode').value=db.mealPlanSettings.fatRatioMode||'';
 $('fastingSafetyReviewed').checked=!!db.mealPlanSettings.fastingSafetyReviewed;
+$('allergySafetyReviewed').checked=!!db.mealPlanSettings.allergySafetyReviewed;
 }
-['planWeek','planMeals','planWeight','planProtein','fastingProfile','fatRatioMode','fastingSafetyReviewed'].forEach(id=>$(id).addEventListener('change',()=>{db.mealPlanSettings=readPlanSettings();db.currentPlanWeek=Number($('planWeek').value);localStorage.setItem(KEY,JSON.stringify(db));}));
+['planWeek','planMeals','planWeight','planProtein','fastingProfile','fatRatioMode','fastingSafetyReviewed','allergySafetyReviewed'].forEach(id=>$(id).addEventListener('change',()=>{db.mealPlanSettings=readPlanSettings();db.currentPlanWeek=Number($('planWeek').value);localStorage.setItem(KEY,JSON.stringify(db));}));
 renderMealPlanUI();
 renderNutritionOptions();
 $('nutritionSearch').addEventListener('input',renderNutritionOptions);
