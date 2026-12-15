@@ -26,7 +26,9 @@ Os participantes observados foram `Test-2` e `Gessica M.`. Não houve exclusão,
 - O estado remoto de Gessica contém `dailyFoodCheckins` com três dias registrados.
 - O objeto `foodAssessment` não existe no estado remoto consultado.
 - A tabela durável `program_assessments` está vazia.
-- Portanto, não existe avaliação inicial recuperável no banco atual. A aplicação foi alterada para gravar futuras avaliações nessa tabela, além de manter o estado geral sincronizado. Não foram inventadas respostas nem preenchidos dados ausentes.
+- Portanto, não existe avaliação inicial recuperável no banco atual. A aplicação foi alterada para gravar futuras avaliações nessa tabela, além de manter o estado geral sincronizado.
+- Também foi implementada uma recuperação de compatibilidade: se o navegador ainda tiver a avaliação antiga no `localStorage` e o identificador salvo corresponder ao participante aberto, o estado local é conciliado com o remoto e a avaliação é migrada para `program_assessments`.
+- Se a cópia local do aparelho também tiver sido apagada, a avaliação não pode ser reconstruída a partir do banco atual. Não foram inventadas respostas nem preenchidos dados ausentes.
 
 ## Migrações
 
@@ -54,6 +56,10 @@ Migração `20261215084908_rls_event_trigger_and_fk_indexes`:
   - `program_participants.mentor_id`
 
 Verificação posterior confirmou os cinco índices e que `anon` e `authenticated` não conseguem executar `rls_auto_enable()`.
+
+## Visibilidade do repositório
+
+A API do GitHub retornou o repositório como público durante a auditoria. O código contém o nome real da mentorada na interface. Nenhuma alteração de visibilidade foi feita nesta revisão. Recomenda-se manter o repositório privado; o valor `sb_publishable_...` no frontend é uma chave publicável e não substitui as políticas RLS.
 
 ## Alertas restantes
 
