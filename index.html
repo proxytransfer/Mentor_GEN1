@@ -564,7 +564,7 @@ async function syncFoodAssessmentToCloud(options={}){
 }
 async function saveFoodAssessment(){
  db.foodAssessment=collectQuestionnaire('baselineQuestionnaire',[...baselineQuestions,...extraFoodQuestions]);
- db.foodAssessmentSavedAt=new Date().toISOString();persist();clearTimeout(syncTimer);
+ db.foodAssessmentSavedAt=new Date().toISOString();if(!db.mealPlanSettings?.meals)$('planMeals').value=assessmentMealCount();persist();clearTimeout(syncTimer);
  const stateSaved=await syncToCloud(),assessmentSaved=await syncFoodAssessmentToCloud();
  alert(stateSaved&&assessmentSaved?'Avaliação alimentar salva e sincronizada com o mentor.':'Avaliação mantida neste aparelho; a sincronização precisa ser concluída antes de encerrar.');
 }
@@ -810,7 +810,7 @@ function renderBodyProfile(){
  const span=start&&target?Math.abs(start-target):0;
  const progressed=span&&current?Math.max(0,Math.min(100,((start<target?current-start:start-current)/span)*100)):null;
  const direction=start&&target?(target<start?'redução de peso':target>start?'aumento de peso':'meta de manutenção'):'';
- root.innerHTML='<div class="evo-food-detail"><div><strong>'+(height?height.toFixed(1)+' cm':'—')+'</strong><span>Altura</span></div><div><strong>'+(current?current.toFixed(1)+' kg':'—')+'</strong><span>Peso atual'+(latest?' · '+fmt(latest.date):'')+'</span></div><div><strong>'+(target?target.toFixed(1)+' kg':'—')+'</strong><span>Meta de peso</span></div></div>'+(start?'<p><b>Peso inicial:</b> '+start.toFixed(1)+' kg</p>':'')+(remaining!=null?'<p><b>Distância até a meta:</b> '+remaining.toFixed(1)+' kg · '+direction+'</p>':'')+(progressed!=null?'<div class="evo-progress"><i style="width:'+progressed.toFixed(1)+'%"></i></div><p class="muted">'+progressed.toFixed(0)+'% do percurso entre o peso inicial e a meta.</p>':'')+(bmi?'<p class="muted">IMC de referência: '+bmi.toFixed(1)+' kg/m². Indicador de triagem; não define sozinho metas ou prescrição nutricional.</p>':'<p class="muted">Registre uma pesagem diária para atualizar o peso atual e o progresso.</p>');
+ root.innerHTML='<div class="evo-food-detail"><div><strong>'+(height?height.toFixed(1)+' cm':'—')+'</strong><span>Altura</span></div><div><strong>'+(current?current.toFixed(1)+' kg':'—')+'</strong><span>'+(latest?'Peso atual':'Peso de referência')+(latest?' · '+fmt(latest.date):'')+'</span></div><div><strong>'+(target?target.toFixed(1)+' kg':'—')+'</strong><span>Meta de peso</span></div></div>'+(start?'<p><b>Peso inicial:</b> '+start.toFixed(1)+' kg</p>':'')+(remaining!=null?'<p><b>Distância até a meta:</b> '+remaining.toFixed(1)+' kg · '+direction+'</p>':'')+(progressed!=null?'<div class="evo-progress"><i style="width:'+progressed.toFixed(1)+'%"></i></div><p class="muted">'+progressed.toFixed(0)+'% do percurso entre o peso inicial e a meta.</p>':'')+(bmi?'<p class="muted">IMC de referência: '+bmi.toFixed(1)+' kg/m². Indicador de triagem; não define sozinho metas ou prescrição nutricional.</p>':'<p class="muted">Registre uma pesagem diária para atualizar o peso atual e o progresso.</p>');
 }
 function saveBodyProfile(){
  const height=Number($('bodyHeightCm').value),start=Number($('bodyStartWeight').value),target=Number($('bodyTargetWeight').value);
