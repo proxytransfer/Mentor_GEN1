@@ -22,7 +22,7 @@ function extract(name) {
 const names = [
   'normalizePreferenceText', 'assessmentProteinRules', 'proteinFoodFamily', 'calculateClinicalTargets', 'findEquivalentFood', 'substituteMealComponent',
   'foodPreferenceScore', 'assessmentFoodConstraints', 'foodIsExcluded',
-  'mealComponent', 'sumMealComponents', 'buildMenuDay', 'trainingDayAllocation', 'optimizeMenuDayPortions', 'phaseTargets', 'fatTarget', 'recalculateMealPlanTotals', 'adjustMealPortion'
+  'mealComponent', 'sumMealComponents', 'buildMenuDay', 'trainingDayAllocation', 'optimizeMenuDayPortions', 'progressiveProteinTarget', 'phaseTargets', 'fatTarget', 'recalculateMealPlanTotals', 'adjustMealPortion'
 ];
 const definitions = names.map(extract).join('\n');
 const nutritionForPortion = (food, grams) => {
@@ -41,7 +41,7 @@ const db = {
 };
 const getNutritionFood = id => catalog.find(food => food.id === id);
 const api = new Function('db', 'allNutritionFoods', 'getNutritionFood', 'nutritionForPortion',
-  definitions + '; return {assessmentFoodConstraints, foodIsExcluded, buildMenuDay, trainingDayAllocation, optimizeMenuDayPortions, phaseTargets, proteinFoodFamily, calculateClinicalTargets, findEquivalentFood};'
+  definitions + '; return {assessmentFoodConstraints, foodIsExcluded, buildMenuDay, trainingDayAllocation, optimizeMenuDayPortions, progressiveProteinTarget, phaseTargets, proteinFoodFamily, calculateClinicalTargets, findEquivalentFood};'
 )(db, () => catalog, getNutritionFood, nutritionForPortion);
 
 const clinicalSettings = { weightKg: 96, goalMode: 'fat_loss', trainingType: 'resistance', clinicalProfile: { age: 37, sex: 'female', activity: 'active', pace: 0.5, specialCase: false } };
@@ -102,17 +102,19 @@ assert.notEqual(substitutionPlan.substitutionHistory[0].fromFoodId, substitution
 
 
 const rules = api.assessmentFoodConstraints();
-const settings = { meals: 3, trainingType: 'resistance', trainingDaysPerWeek: 4, energyTargetKcal: clinical.energyTargetKcal, clinicalCalculation: clinical, week: 1 };
+const settings = { meals: 3, trainingType: 'resistance', trainingDaysPerWeek: 4, energyTargetKcal: clinical.energyTargetKcal, proteinTargetG: clinical.proteinTargetG, clinicalCalculation: clinical, week: 1 };
+const progressiveTarget = api.progressiveProteinTarget(settings);
+assert.ok(progressiveTarget > db.baseline.protein && progressiveTarget < clinical.proteinTargetG, 'Six-week protein progression must ramp from baseline');
 const days = Array.from({ length: 7 }, (_, i) => {
   const allocation = api.trainingDayAllocation(settings, i, clinical.energyTargetKcal);
-  const menuDay = api.buildMenuDay(i, settings, clinical.proteinTargetG, rules, ['07:00', '12:00', '19:00']);
-  return api.optimizeMenuDayPortions(menuDay, allocation.targetKcal, clinical.proteinTargetG, settings, i);
+  const menuDay = api.buildMenuDay(i, settings, progressiveTarget, rules, ['07:00', '12:00', '19:00']);
+  return api.optimizeMenuDayPortions(menuDay, allocation.targetKcal, progressiveTarget, settings, i);
 });
 assert.equal(days.length, 7);
 assert.ok(days.every(d => d.meals.length === 3));
 assert.ok(days.every(d => d.optimization && d.optimization.status === 'within_5_percent'), 'Daily energy optimizer must reach ±5% when catalog capacity permits');
 assert.equal(days.filter(d => d.training.isTrainingDay).length, 4);
-assert.ok(days.every(d => d.totals.proteinG >= clinical.proteinTargetG * 0.9 && d.totals.proteinG <= clinical.proteinTargetG * 1.15 + 1));
+assert.ok(days.every(d => d.totals.proteinG >= progressiveTarget * 0.9 && d.totals.proteinG <= progressiveTarget * 1.15 + 1));
 assert.ok(Math.abs(days.reduce((sum, d) => sum + d.energyTargetKcal, 0) / 7 - clinical.energyTargetKcal) <= 25, 'Training/rest allocation must preserve weekly energy average');
 assert.ok(days.every(d => Object.values(d.totals).every(Number.isFinite)));
 assert.ok(days.every(d => d.meals.flatMap(m => m.components)
