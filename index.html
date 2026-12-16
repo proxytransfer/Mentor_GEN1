@@ -152,7 +152,7 @@ main{padding:18px}.menu-day-picker{display:grid;grid-template-columns:repeat(7,m
 <div class="card"><h2>🚶 Caminho do cardio</h2><p class="muted">Cada registro percorre seu caminho. Distância, tempo e calorias aparecem quando informados.</p><div id="evoCardio"></div></div>
 <div class="card"><h2>🧘 Mobilidade</h2><div id="evoMobility"></div></div>
 <div class="card"><h2>💪 Músculos trabalhados</h2><div id="evoBodyMap"></div></div>
-<div class="card"><h2>Altura e meta de peso</h2><div class="grid"><div class="field"><label>Altura (cm)</label><input id="bodyHeightCm" type="number" min="100" max="230" step="0.5" placeholder="Ex.: 165"></div><div class="field"><label>Peso inicial (kg)</label><input id="bodyStartWeight" type="number" min="30" max="300" step="0.1" placeholder="Primeira pesagem, se disponível"></div><div class="field"><label>Meta de peso (kg)</label><input id="bodyTargetWeight" type="number" min="30" max="300" step="0.1" placeholder="Ex.: 75"></div></div><button class="btn" onclick="saveBodyProfile()">Salvar medidas e meta</button><div id="bodyProfileSummary" class="hint" style="margin-top:12px">Informe altura e meta de peso para acompanhar a evolução.</div></div><div class="card"><h2>Indicadores registrados</h2><div id="evolutionStats"></div></div>
+<div class="card"><h2>Altura e meta de peso</h2><div class="grid"><div class="field"><label>Altura (cm)</label><input id="bodyHeightCm" type="number" min="100" max="230" step="0.5" placeholder="Ex.: 165"></div><div class="field"><label>Peso inicial (kg)</label><input id="bodyStartWeight" type="number" min="30" max="300" step="0.1" placeholder="Primeira pesagem, se disponível"></div><div class="field"><label>Meta de peso (kg)</label><input id="bodyTargetWeight" type="number" min="30" max="300" step="0.1" placeholder="Ex.: 75"></div></div><button class="btn" onclick="saveBodyProfile()">Salvar medidas e meta</button><div id="bodyProfileSummary" class="hint" style="margin-top:12px">Informe altura e meta de peso para acompanhar a evolução.</div></div><div class="card"><h2>Recalibração semanal</h2><p class="muted">Registre peso, medidas, adesão e recuperação uma vez por semana. A análise usa tendências, não uma pesagem isolada. Nenhuma meta ou plano aprovado é alterado automaticamente.</p><div class="grid"><div class="field"><label>Peso atual (kg)</label><input id="weeklyWeight" type="number" min="30" max="300" step="0.1"></div><div class="field"><label>Cintura (cm) — opcional</label><input id="weeklyWaist" type="number" min="30" max="250" step="0.1"></div><div class="field"><label>Quadril (cm) — opcional</label><input id="weeklyHip" type="number" min="40" max="250" step="0.1"></div><div class="field"><label>Adesão alimentar (%)</label><input id="weeklyAdherence" type="number" min="0" max="100" step="1" value="85"></div><div class="field"><label>Desempenho percebido (1–5)</label><select id="weeklyPerformance"><option value="1">1 · Muito pior</option><option value="2">2 · Pior</option><option value="3" selected>3 · Estável</option><option value="4">4 · Melhor</option><option value="5">5 · Muito melhor</option></select></div><div class="field"><label>Recuperação (1–5)</label><select id="weeklyRecovery"><option value="1">1 · Muito ruim</option><option value="2">2 · Ruim</option><option value="3" selected>3 · Regular</option><option value="4">4 · Boa</option><option value="5">5 · Muito boa</option></select></div></div><div class="field"><label>Observações da semana</label><textarea id="weeklyNotes" placeholder="Fome, energia, dificuldades, mudanças no treino..."></textarea></div><div class="actions"><button class="btn" onclick="saveWeeklyCheckin()">Salvar avaliação semanal</button><button class="btn secondary" onclick="analyzeAdaptiveRecalibration()">Analisar evolução</button></div><div id="adaptiveHistory"></div><div id="adaptiveProposal" class="hint">São necessárias pelo menos duas avaliações semanais, com intervalo mínimo de sete dias, para estimar a tendência.</div><div class="actions"><button class="btn" id="applyAdaptiveProposal" onclick="applyAdaptiveProposal()" disabled>Gerar novo cardápio em rascunho</button></div></div><div class="card"><h2>Indicadores registrados</h2><div id="evolutionStats"></div></div>
 <div class="card"><h2>Histórico de peso</h2><div id="weightHistory"></div></div>
 <div class="card"><h2>Histórico diário</h2><div id="dayHistory"></div></div>
 </section>
@@ -268,6 +268,7 @@ db.mealPlanSettings=db.mealPlanSettings||{};
 db.foodAssessment=db.foodAssessment||{};
 db.dailyFoodCheckins=db.dailyFoodCheckins||{};
 db.customNutritionFoods=db.customNutritionFoods||[];
+db.weeklyCheckins=Array.isArray(db.weeklyCheckins)?db.weeklyCheckins:[];
 const $=id=>document.getElementById(id);let day=today();
 function stableJsonStringify(value){if(Array.isArray(value))return '['+value.map(stableJsonStringify).join(',')+']';if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+stableJsonStringify(value[k])).join(',')+'}';return JSON.stringify(value)}
 function stateFingerprint(value){return stableJsonStringify(value??{})}
@@ -600,6 +601,85 @@ function refreshCurrentDay(){
 function dayData(){return db.days[day]||{}}
 function num(id){return Number($(id).value)||0}
 function init(){ loadBodyProfile();$('todayLabel').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});wireTabs();wireTrainingDays();wireFoodQuestionnaireAutosave();const d=dayData();['water','strength','cardio','vegetables','waterCups','weight','dayNotes'].forEach(k=>{if($(k))$(k).type==='checkbox'?$(k).checked=!!d[k]:$(k).value=d[k]??''});const r=db.recovery[day]||{};['sleepHours','sleepQuality','energy','recovery'].forEach(k=>$(k).value=r[k]??'');$('baseSugar').value=db.baseline.sugar??'';$('baseRefined').value=db.baseline.refined??'';render()}
+
+// REV 0.6 — check-in semanal e recalibração conservadora, sempre sob aprovação.
+function saveWeeklyCheckin(){
+ const weight=Number($('weeklyWeight').value),adherence=Number($('weeklyAdherence').value);
+ if(!Number.isFinite(weight)||weight<30||weight>300)return alert('Informe um peso válido entre 30 e 300 kg.');
+ if(!Number.isFinite(adherence)||adherence<0||adherence>100)return alert('A adesão deve estar entre 0 e 100%.');
+ const optional=id=>$(id).value===''?null:Number($(id).value);
+ const record={id:'weekly-'+Date.now(),date:day,weightKg:weight,waistCm:optional('weeklyWaist'),hipCm:optional('weeklyHip'),adherencePct:adherence,performance:Number($('weeklyPerformance').value)||3,recovery:Number($('weeklyRecovery').value)||3,notes:$('weeklyNotes').value.trim(),createdAt:new Date().toISOString()};
+ db.weeklyCheckins=db.weeklyCheckins||[];
+ const existing=db.weeklyCheckins.findIndex(x=>x.date===day);
+ if(existing>=0)db.weeklyCheckins[existing]={...db.weeklyCheckins[existing],...record,id:db.weeklyCheckins[existing].id};
+ else db.weeklyCheckins.push(record);
+ db.days[day]={...(db.days[day]||{}),weight:String(weight)};
+ persist();renderAdaptiveHistory();analyzeAdaptiveRecalibration();
+ alert('Avaliação semanal salva no histórico.');
+}
+function adaptiveRecalibrationDecision(checkins,goalMode,goalPace){
+ const ordered=(Array.isArray(checkins)?checkins:[]).filter(x=>Number.isFinite(Number(x.weightKg))&&x.date).slice().sort((a,b)=>a.date.localeCompare(b.date));
+ if(ordered.length<2)return {status:'insufficient_data',reason:'Registre pelo menos duas avaliações semanais.'};
+ const latest=ordered[ordered.length-1],previous=[...ordered].reverse().find(x=>(new Date(latest.date+'T12:00:00')-new Date(x.date+'T12:00:00'))/86400000>=7);
+ if(!previous)return {status:'insufficient_data',reason:'As avaliações precisam estar separadas por pelo menos sete dias.'};
+ const days=(new Date(latest.date+'T12:00:00')-new Date(previous.date+'T12:00:00'))/86400000;
+ const weeklyRate=(Number(latest.weightKg)-Number(previous.weightKg))*7/days;
+ const pace=Math.max(0,Number(goalPace)||0.35),adherence=Number(latest.adherencePct);
+ const waistDelta=Number.isFinite(Number(latest.waistCm))&&Number.isFinite(Number(previous.waistCm))?Number(latest.waistCm)-Number(previous.waistCm):null;
+ const performance=Number(latest.performance)||3,recovery=Number(latest.recovery)||3;
+ let adjustmentPct=0,reason='Tendência compatível ou dados insuficientes para alterar energia.';
+ if(!Number.isFinite(adherence)||adherence<80){reason='Adesão abaixo de 80%: manter metas e priorizar consistência antes de reduzir ou elevar energia.'}
+ else if(performance<=2||recovery<=2){reason='Desempenho ou recuperação baixos: manter energia e revisar carga, sono e recuperação antes de qualquer restrição.'}
+ else if(goalMode==='fat_loss'){
+  if(weeklyRate>Math.max(pace*1.5,Number(latest.weightKg)*0.01)){adjustmentPct=5;reason='Perda acima do ritmo de referência; proposta de elevar energia em 5% para reduzir agressividade.'}
+  else if(weeklyRate<pace*0.5&&(waistDelta===null||waistDelta>=-0.2)){adjustmentPct=-3;reason='Perda abaixo do ritmo de referência, sem redução relevante de cintura; proposta conservadora de reduzir energia em 3%.'}
+ }else if(goalMode==='muscle_gain'){
+  if(weeklyRate>Number(latest.weightKg)*0.01){adjustmentPct=-3;reason='Ganho de peso acima de 1% por semana; proposta de reduzir o superávit em 3%.'}
+  else if(weeklyRate<pace*0.5&&performance>=3){adjustmentPct=3;reason='Ganho abaixo do ritmo de referência com adesão adequada; proposta de elevar energia em 3%.'}
+ }else if(goalMode==='maintenance'&&Math.abs(weeklyRate)>Number(latest.weightKg)*0.0025){
+  adjustmentPct=weeklyRate>0?-3:3;reason='Peso afastando-se da faixa de manutenção; proposta de correção de 3%.';
+ }
+ return {status:'ready',fromDate:previous.date,toDate:latest.date,days,weightChangeKg:Number((Number(latest.weightKg)-Number(previous.weightKg)).toFixed(2)),weeklyRateKg:Number(weeklyRate.toFixed(3)),waistDeltaCm:waistDelta===null?null:Number(waistDelta.toFixed(1)),adherencePct:adherence,performance,recovery,adjustmentPct,reason};
+}
+function renderAdaptiveHistory(){
+ const root=$('adaptiveHistory');if(!root)return;
+ const rows=(db.weeklyCheckins||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
+ root.innerHTML=rows.slice(0,8).map(x=>'<div class="entry"><b>'+fmt(x.date)+' · '+Number(x.weightKg).toFixed(1)+' kg</b><div class="muted">Adesão '+Number(x.adherencePct||0)+'% · desempenho '+Number(x.performance||3)+'/5 · recuperação '+Number(x.recovery||3)+'/5'+(x.waistCm?' · cintura '+Number(x.waistCm).toFixed(1)+' cm':'')+'</div></div>').join('')||'<p class="muted">Nenhuma avaliação semanal registrada.</p>';
+}
+function analyzeAdaptiveRecalibration(){
+ const settings=readPlanSettings(),decision=adaptiveRecalibrationDecision(db.weeklyCheckins,settings.goalMode,settings.clinicalProfile.pace);
+ db.adaptiveRecalibration={...decision,analyzedAt:new Date().toISOString()};
+ const root=$('adaptiveProposal'),button=$('applyAdaptiveProposal');
+ if(button)button.disabled=decision.status!=='ready';
+ if(root){
+  if(decision.status!=='ready')root.textContent=decision.reason;
+  else root.innerHTML='<b>Análise de '+fmt(decision.fromDate)+' a '+fmt(decision.toDate)+'</b><br>Variação: '+(decision.weightChangeKg>0?'+':'')+decision.weightChangeKg+' kg · ritmo: '+decision.weeklyRateKg+' kg/semana'+(decision.waistDeltaCm===null?'':' · cintura: '+(decision.waistDeltaCm>0?'+':'')+decision.waistDeltaCm+' cm')+'<br>Adesão: '+decision.adherencePct+'% · desempenho: '+decision.performance+'/5 · recuperação: '+decision.recovery+'/5<br><b>Proposta energética: '+(decision.adjustmentPct>0?'+':'')+decision.adjustmentPct+'%</b><br>'+esc(decision.reason)+'<br><span class="muted">A proposta não altera metas nem cardápios. A decisão de gerar nova versão é do mentor.</span>';
+ }
+ renderAdaptiveHistory();persist();
+ return decision;
+}
+function applyAdaptiveProposal(){
+ const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ if(connection&&connection.role==='mentee')return alert('Somente o mentor pode recalibrar o cardápio.');
+ const proposal=db.adaptiveRecalibration;
+ if(!proposal||proposal.status!=='ready')return alert('Analise a evolução antes de gerar uma nova versão.');
+ const settings=readPlanSettings(),latest=(db.weeklyCheckins||[]).slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+ if(!latest)return alert('Avaliação semanal ausente.');
+ const weight=Number(latest.weightKg);
+ $('planWeight').value=String(weight);
+ const calculation=calculateClinicalTargets({...settings,weightKg:weight});
+ if(calculation.error)return alert('Não foi possível recalcular as metas: '+calculation.error);
+ const base=calculation.energyTargetKcal;
+ const adjusted=Math.round((base*(1+proposal.adjustmentPct/100))/25)*25;
+ $('planEnergy').value=String(adjusted);
+ $('planProtein').value=String(calculation.proteinTargetG);
+ db.mealPlanSettings={...settings,weightKg:weight,energyTargetKcal:adjusted,proteinTargetG:calculation.proteinTargetG,clinicalCalculation:{...calculation,energyTargetKcal:adjusted,adaptiveAdjustmentPct:proposal.adjustmentPct,baseEnergyTargetKcal:base},clinicalCalculationReviewed:true};
+ $('clinicalCalculationReviewed').checked=true;
+ generateMealPlan();
+ const plan=db.mealPlans&&db.mealPlans[settings.week];
+ if(plan){plan.recalibration={basedOn:{fromDate:proposal.fromDate,toDate:proposal.toDate,weeklyRateKg:proposal.weeklyRateKg,adherencePct:proposal.adherencePct,waistDeltaCm:proposal.waistDeltaCm},adjustmentPct:proposal.adjustmentPct,reason:proposal.reason,createdAt:new Date().toISOString()};persist();renderMealPlanUI();alert('Nova versão gerada como rascunho. O plano aprovado anterior foi preservado no histórico; aprove somente após revisar.');}
+}
+
 function saveDay(){let d={...dayData()};['water','strength','cardio','vegetables'].forEach(k=>d[k]=$(k).checked);['waterCups','weight','dayNotes'].forEach(k=>d[k]=$(k).value);db.days[day]=d;persist();alert('Registro diário salvo.')}
 const NUTRITION_DB_VERSION='TACO-4e-curated-3';
 const nutritionCatalog=[
