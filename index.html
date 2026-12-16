@@ -631,7 +631,7 @@ function adaptiveRecalibrationDecision(checkins,goalMode,goalPace){
  if(!Number.isFinite(adherence)||adherence<80){reason='Adesão abaixo de 80%: manter metas e priorizar consistência antes de reduzir ou elevar energia.'}
  else if(performance<=2||recovery<=2){reason='Desempenho ou recuperação baixos: manter energia e revisar carga, sono e recuperação antes de qualquer restrição.'}
  else if(goalMode==='fat_loss'){
-  if(weeklyRate>Math.max(pace*1.5,Number(latest.weightKg)*0.01)){adjustmentPct=5;reason='Perda acima do ritmo de referência; proposta de elevar energia em 5% para reduzir agressividade.'}
+  if(weeklyRate< -Math.max(pace*1.5,Number(latest.weightKg)*0.01)){adjustmentPct=5;reason='Perda acima do ritmo de referência; proposta de elevar energia em 5% para reduzir agressividade.'}
   else if(weeklyRate<pace*0.5&&(waistDelta===null||waistDelta>=-0.2)){adjustmentPct=-3;reason='Perda abaixo do ritmo de referência, sem redução relevante de cintura; proposta conservadora de reduzir energia em 3%.'}
  }else if(goalMode==='muscle_gain'){
   if(weeklyRate>Number(latest.weightKg)*0.01){adjustmentPct=-3;reason='Ganho de peso acima de 1% por semana; proposta de reduzir o superávit em 3%.'}
