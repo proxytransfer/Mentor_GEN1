@@ -1546,11 +1546,10 @@ function mealAppetiteSignals(mealNames,checkins){
   if(!((Number.isFinite(hunger)&&hunger>=7)||(Number.isFinite(satiety)&&satiety<=4)))continue;
   const text=normalizePreferenceText(check.appetiteTiming||'');
   if(!text)continue;
-  const aliases=[['cafe da manha','cafe','primeira refeicao'],['lanche da manha'],['almoco'],['lanche da tarde','lanche'],['jantar'],['ceia']];
   mealNames.forEach((name,index)=>{
    const normalized=normalizePreferenceText(name);
-   const candidates=[normalized,...(aliases[index]||[])];
-   if(candidates.some(term=>term&&text.includes(term)))counts[index]++;
+   const aliases=normalized.includes('cafe')?['cafe da manha','cafe','primeira refeicao']:normalized.includes('almoco')?['almoco']:normalized.includes('jantar')?['jantar']:normalized.includes('ceia')?['ceia']:normalized.includes('manha')?['lanche da manha']:normalized.includes('tarde')?['lanche da tarde','lanche']:normalized.includes('primeira')?['primeira refeicao','cafe']:['lanche'];
+   if([normalized,...aliases].some(term=>term&&text.includes(term)))counts[index]++;
   });
  }
  return counts;
