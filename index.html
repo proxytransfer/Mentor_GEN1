@@ -1703,8 +1703,8 @@ function weeklyMenuObjective(plan){
    });
   });
  });
- Object.values(foodCounts).forEach(n=>{if(n>2)score+=(n-2)*2.2;});
- Object.values(familyCounts).forEach(n=>{if(n>3)score+=(n-3)*1.1;});
+ Object.values(foodCounts).forEach(n=>{if(n>1)score+=(n-1)*7.5;});
+ Object.values(familyCounts).forEach(n=>{if(n>2)score+=(n-2)*3.5;});
  return score;
 }
 function optimizeWeeklyMenu(plan,rules){
