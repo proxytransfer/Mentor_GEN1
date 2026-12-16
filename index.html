@@ -1709,7 +1709,7 @@ function weeklyMenuObjective(plan){
 }
 function optimizeWeeklyMenu(plan,rules){
  if(!plan||!Array.isArray(plan.days)||plan.days.length!==7)return {status:'skipped',reason:'seven_day_plan_required',changes:0};
- const before=weeklyMenuMetrics(plan),beforeScore=weeklyMenuObjective(plan),changes=[];
+ const before=weeklyMenuMetrics(plan),beforeScore=weeklyMenuObjective(plan),changes=[],unresolved=[];
  const eligible=[];
  plan.days.forEach((d,di)=>(d.meals||[]).forEach((m,mi)=>(m.components||[]).forEach((c,ci)=>{
   const food=getNutritionFood(c.foodId);
@@ -1718,13 +1718,13 @@ function optimizeWeeklyMenu(plan,rules){
  for(const item of eligible){
   const day=plan.days[item.di],meal=day.meals[item.mi],current=meal.components[item.ci],original=getNutritionFood(current.foodId);
   if(!original)continue;
+  const oldGrams=Math.max(5,Number(current.portionGrams)||5),min=Math.max(5,Math.floor(oldGrams*.70/5)*5),max=Math.min(500,Math.ceil(oldGrams*1.30/5)*5),originalAvailable=original.available!==false&&!(original.stockGrams!=null&&Number.isFinite(Number(original.stockGrams))&&Number(original.stockGrams)<oldGrams);
   const usedInMeal=new Set(meal.components.filter((_,i)=>i!==item.ci).map(x=>x.foodId));
-  const pool=allNutritionFoods().filter(f=>f.group===original.group&&!foodIsExcluded(f,rules)&&f.available!==false&&!usedInMeal.has(f.id)&&!(f.stockGrams!=null&&Number.isFinite(Number(f.stockGrams))&&Number(f.stockGrams)<=0));
+  const pool=allNutritionFoods().filter(f=>f.group===original.group&&!foodIsExcluded(f,rules)&&f.available!==false&&!usedInMeal.has(f.id)&&!(f.stockGrams!=null&&Number.isFinite(Number(f.stockGrams))&&Number(f.stockGrams)<min));
   const ranked=pool.map(f=>({food:f,score:(foodPreferenceScore(f)>0?-.7:0)+(f.costPer100g!=null&&Number.isFinite(Number(f.costPer100g))?Number(f.costPer100g)*.03:0)+(foodSubstitutionWeekUse(plan,f.id,item.di,item.mi,item.ci)*1.5)})).sort((a,b)=>a.score-b.score).slice(0,14).map(x=>x.food);
-  const oldGrams=Math.max(5,Number(current.portionGrams)||5),originalAvailable=original.available!==false&&!(original.stockGrams!=null&&Number.isFinite(Number(original.stockGrams))&&Number(original.stockGrams)<oldGrams),options=[...(originalAvailable?[original]:[]),...ranked.filter(f=>f.id!==original.id)];
-  if(!options.length)continue;
-  let best={score:weeklyMenuObjective(plan),food:original,grams:oldGrams};
-  const min=Math.max(5,Math.floor(oldGrams*.70/5)*5),max=Math.min(500,Math.ceil(oldGrams*1.30/5)*5);
+  const options=[...(originalAvailable?[original]:[]),...ranked.filter(f=>f.id!==original.id)];
+  if(!options.length){if(!originalAvailable)unresolved.push({day:day.day,meal:meal.name,food:original.name});continue;}
+  let best=originalAvailable?{score:weeklyMenuObjective(plan),food:original,grams:oldGrams}:{score:Infinity,food:null,grams:null};
   for(const food of options){
    for(let grams=min;grams<=max;grams+=5){
     if(food.stockGrams!=null&&Number.isFinite(Number(food.stockGrams))&&grams>Number(food.stockGrams))continue;
@@ -1734,20 +1734,21 @@ function optimizeWeeklyMenu(plan,rules){
     if(score<best.score-.0001)best={score,food,grams};
    }
   }
+  if(!best.food){if(!originalAvailable)unresolved.push({day:day.day,meal:meal.name,food:original.name});continue;}
   meal.components[item.ci]=mealComponent(best.food,best.grams);
   recalculateMealPlanTotals(plan);
   if(best.food.id!==original.id||best.grams!==oldGrams)changes.push({day:day.day,meal:meal.name,fromFood:original.name,toFood:best.food.name,fromGrams:oldGrams,toGrams:best.grams});
  }
  recalculateMealPlanTotals(plan);
  const after=weeklyMenuMetrics(plan),afterScore=weeklyMenuObjective(plan);
- return {version:'REV-0.9',status:'optimized',at:new Date().toISOString(),changes:changes.length,changeLog:changes,before,after,objectiveBefore:Number(beforeScore.toFixed(3)),objectiveAfter:Number(afterScore.toFixed(3)),objectiveImprovement:Number((beforeScore-afterScore).toFixed(3)),method:'greedy_week_global_objective_14_candidates_5g_portion_steps',costCoverage:after.knownCostItems};
+ return {version:'REV-0.9',status:'optimized',at:new Date().toISOString(),changes:changes.length,changeLog:changes,unresolvedUnavailable:unresolved.length,unresolved,before,after,objectiveBefore:Number(beforeScore.toFixed(3)),objectiveAfter:Number(afterScore.toFixed(3)),objectiveImprovement:Number((beforeScore-afterScore).toFixed(3)),method:'greedy_week_global_objective_14_candidates_5g_portion_steps',costCoverage:after.knownCostItems};
 }
 
 function weeklyOptimizationPanel(plan,week,canEdit){
  const result=plan.weeklyOptimization||{},after=result.after||weeklyMenuMetrics(plan),fmt=x=>Number(x||0).toFixed(1);
  const cost=after.knownCost!=null?' · subtotal dos itens com preço cadastrado: R$ '+fmt(after.knownCost)+' ('+after.knownCostItems+' item(ns)); demais itens sem preço informado':' · sem preços cadastrados para estimar custo';
  const changes=Number(result.changes)||0;
- return "<div class='card'><b>Otimização global dos sete dias</b><div class='evo-food-detail'><div><strong>"+after.uniqueFoods+"</strong><span>Alimentos distintos</span></div><div><strong>"+after.repeatedFoods+"</strong><span>Alimentos repetidos</span></div><div><strong>"+after.proteinFamilies+"</strong><span>Famílias proteicas</span></div><div><strong>"+changes+"</strong><span>Ajustes aplicados</span></div></div><p class='muted'>"+(result.status==='optimized'?'Última execução: '+new Date(result.at).toLocaleString('pt-BR')+'. Objetivo matemático: '+fmt(result.objectiveBefore)+' → '+fmt(result.objectiveAfter)+' (melhoria '+fmt(result.objectiveImprovement)+').':'Indicadores atuais do cardápio; otimização semanal ainda não executada.')+cost+"</p>"+(canEdit?"<button class='btn secondary' onclick='reoptimizeWeeklyMenu("+week+")'>Reotimizar os sete dias</button>":"")+(result.changeLog?.length?"<details><summary>Ver alterações da otimização ("+result.changeLog.length+")</summary>"+result.changeLog.map(x=>"<div class='muted'>"+esc(x.day)+" · "+esc(x.meal)+": "+esc(x.fromFood)+" ("+x.fromGrams+" g) → "+esc(x.toFood)+" ("+x.toGrams+" g)</div>").join("")+"</details>":"")+"</div>";
+ return "<div class='card'><b>Otimização global dos sete dias</b><div class='evo-food-detail'><div><strong>"+after.uniqueFoods+"</strong><span>Alimentos distintos</span></div><div><strong>"+after.repeatedFoods+"</strong><span>Alimentos repetidos</span></div><div><strong>"+after.proteinFamilies+"</strong><span>Famílias proteicas</span></div><div><strong>"+changes+"</strong><span>Ajustes aplicados</span></div></div><p class='muted'>"+(result.status==='optimized'?'Última execução: '+new Date(result.at).toLocaleString('pt-BR')+'. Objetivo matemático: '+fmt(result.objectiveBefore)+' → '+fmt(result.objectiveAfter)+' (melhoria '+fmt(result.objectiveImprovement)+').':'Indicadores atuais do cardápio; otimização semanal ainda não executada.')+cost+"</p>"+(canEdit?"<button class='btn secondary' onclick='reoptimizeWeeklyMenu("+week+")'>Reotimizar os sete dias</button>":"")+(result.unresolvedUnavailable?"<p class='muted'>Alimentos indisponíveis sem substituto com estoque suficiente: "+result.unresolvedUnavailable+".</p>":"")+(result.changeLog?.length?"<details><summary>Ver alterações da otimização ("+result.changeLog.length+")</summary>"+result.changeLog.map(x=>"<div class='muted'>"+esc(x.day)+" · "+esc(x.meal)+": "+esc(x.fromFood)+" ("+x.fromGrams+" g) → "+esc(x.toFood)+" ("+x.toGrams+" g)</div>").join("")+"</details>":"")+"</div>";
 }
 function reoptimizeWeeklyMenu(week){
  const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
