@@ -35,7 +35,7 @@ Evoluir o planejador de cardápios para um ciclo de feedback semanal, usando pes
 ## Verificação executada
 - Compilação do JavaScript inline com `new Function`: PASS.
 - Verificação de IDs HTML duplicados: nenhum.
-- Nove cenários funcionais executados diretamente contra as funções reais extraídas do `index.html`, incluindo comparação de cargas: perda lenta, cintura em queda, baixa adesão, baixo desempenho, dados insuficientes, perda excessivamente rápida, ganho lento e deriva na manutenção: PASS.
+- Onze verificações funcionais executados diretamente contra as funções reais extraídas do `index.html`, incluindo comparação de cargas: perda lenta, cintura em queda, baixa adesão, baixo desempenho, dados insuficientes, perda excessivamente rápida, ganho lento e deriva na manutenção: PASS.
 - Suítes de regressão atualizadas: `scripts/test-meal-engine.mjs` e novo `scripts/test-adaptive-recalibration.mjs`.
 
 ## Limites
