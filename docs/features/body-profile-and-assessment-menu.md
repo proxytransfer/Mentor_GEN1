@@ -191,3 +191,37 @@ Carboidratos totais são exibidos apenas como informação e não recebem corte 
 - O algoritmo compara nutrientes disponíveis no catálogo; não estima biodisponibilidade, resposta glicêmica, digestibilidade, contaminação cruzada, qualidade sensorial ou estoque de mercado não cadastrado.
 - A equivalência é uma aproximação matemática para apoiar a revisão do mentor, não uma prescrição clínica automática.
 - Nenhuma migração Supabase foi necessária; o histórico permanece no JSONB existente program_state.data.
+
+
+## REV 0.9 — Otimizador global de cardápios em sete dias
+
+### Otimização conjunta
+- O gerador executa uma segunda etapa após otimizar cada dia: avalia o cardápio completo de sete dias, em vez de tratar os dias como problemas isolados.
+- Para cada componente elegível, considera até 14 candidatos do mesmo grupo nutricional, respeitando exclusões, disponibilidade, estoque informado e duplicidade dentro da refeição.
+- Testa porções em incrementos de 5 g, numa faixa de 70% a 130% da porção atual, limitada a 5–500 g e ao estoque cadastrado.
+- A função objetivo considera desvios de energia diária, insuficiência/excesso de proteína, aderência energética por refeição, repetição do mesmo alimento e concentração excessiva na mesma família proteica.
+- A penalidade operacional é de 7,5 pontos por ocorrência do mesmo alimento além da primeira e 3,5 pontos por ocorrência de uma família proteica além da segunda. Os pesos são parâmetros heurísticos, não limites clínicos.
+- Preferências alimentares e custo informado por 100 g influenciam a seleção preliminar de candidatos. O custo só é considerado quando efetivamente cadastrado; não há preço presumido para TACO.
+- A busca é uma heurística gulosa de melhoria local. Ela mantém uma alteração somente quando reduz o objetivo global; não garante ótimo matemático global.
+
+### Variedade, custo e disponibilidade
+- O relatório semanal mostra alimentos distintos, alimentos repetidos, famílias proteicas distintas, ajustes aplicados e evolução do objetivo.
+- O custo apresentado é somente o subtotal dos componentes com preço cadastrado, acompanhado da quantidade de itens cobertos. Não representa o custo total quando faltam preços.
+- Alimentos personalizados indisponíveis ou sem estoque suficiente não entram como candidatos. Se um alimento já presente no cardápio passar a indisponível, o otimizador tenta substituí-lo por alternativa elegível.
+- A busca permanece dentro do mesmo grupo nutricional do componente original; não transforma automaticamente fruta em cereal, vegetal em proteína ou equivalentes entre grupos.
+
+### Aplicação e aprovação
+- A geração do cardápio executa automaticamente a otimização semanal após a otimização diária.
+- O mentor pode executar novamente pelo controle “Reotimizar os sete dias”, disponível na aba Alimentação e no resumo da aba Cardápios.
+- Se o plano estava aprovado, a versão anterior é arquivada antes da reotimização. A versão alterada retorna a rascunho e exige nova aprovação.
+- Os indicadores e o registro das alterações ficam no próprio objeto do plano, dentro de program_state.data. Nenhuma migração Supabase foi necessária.
+
+### Limites
+- A função objetivo é uma heurística de organização, variedade e aproximação das metas já calculadas pelo motor anterior; não substitui avaliação clínica nem prova adequação nutricional.
+- A variedade é limitada pelo catálogo e pelas restrições da avaliação. A base TACO não contém preços comerciais, estoque de mercado ou disponibilidade regional em tempo real.
+- O otimizador não estima biodisponibilidade, resposta glicêmica, digestibilidade, preparo, desperdício, sazonalidade ou preferências sensoriais além dos campos existentes.
+- A composição alimentar continua sujeita à variabilidade de alimentos, marcas, cortes e métodos de preparo.
+
+### Referências de dados
+- NEPA/UNICAMP. Tabela Brasileira de Composição de Alimentos — TACO, 4ª edição. https://nepa.unicamp.br/tabela-brasileira-de-composicao-de-alimentos-4a-edicao/
+- FAO/INFOODS. Food composition data — uso e limitações de dados de composição. https://www.fao.org/infoods/infoods/tables-and-databases/en/
