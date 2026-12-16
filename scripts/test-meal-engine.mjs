@@ -40,9 +40,9 @@ const db = {
   }
 };
 const getNutritionFood = id => catalog.find(food => food.id === id);
-const api = new Function('db', 'allNutritionFoods', 'getNutritionFood', 'nutritionForPortion',
+const api = new Function('db', 'allNutritionFoods', 'getNutritionFood', 'nutritionForPortion', 'day',
   definitions + '; return {assessmentFoodConstraints, foodIsExcluded, buildMenuDay, trainingDayAllocation, optimizeMenuDayPortions, progressiveProteinTarget, phaseTargets, proteinFoodFamily, calculateClinicalTargets, findEquivalentFood, adaptiveRecalibrationDecision, trainingLoadTrend, parseMealClock, resolveMealTimes, mealAppetiteSignals, distributeMealTargets};'
-)(db, () => catalog, getNutritionFood, nutritionForPortion);
+) (db, () => catalog, getNutritionFood, nutritionForPortion, '2026-12-15');
 
 const clinicalSettings = { weightKg: 96, goalMode: 'fat_loss', trainingType: 'resistance', clinicalProfile: { age: 37, sex: 'female', activity: 'active', pace: 0.5, specialCase: false } };
 const clinical = api.calculateClinicalTargets(clinicalSettings);
