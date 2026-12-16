@@ -1450,7 +1450,7 @@ function phaseTargets(week){
  const sugarBase=Number(db.baseline.sugar)||0;
  const refinedBase=Number(db.baseline.refined)||0;
  const totalCarbsReference=Number(db.baseline.carbsTotal)||0;
- return {factor,sugarG:sugarBase*factor,refinedG:refinedBase*factor,totalCarbsReferenceG:totalCarbsReference||null,fruitMaxG:200};
+ return {factor,sugarG:db.baseline.sugar==null?null:sugarBase*factor,refinedG:db.baseline.refined==null?null:refinedBase*factor,totalCarbsReferenceG:totalCarbsReference||null,fruitMaxG:200};
 }
 function fastingHours(settings){
 if(settings.fastingProfile==='experienced')return settings.week===1?12:15;
@@ -1876,24 +1876,85 @@ function reoptimizeWeeklyMenu(week){
  persist();renderMealPlanUI();
  alert('Otimização semanal concluída: '+result.changes+' alteração(ões). O plano voltou para rascunho e precisa de nova aprovação.');
 }
+
+// REV 1.2 — contextual data hydration: reuse saved answers and measured execution.
+function measuredBaselineFromFoodLogs(){
+ const days=Object.entries(db.foods||{}).filter(([date,items])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Array.isArray(items)&&items.length);
+ const avgFor=key=>{
+  const valid=days.filter(([,items])=>items.every(x=>x[key]!==null&&x[key]!==undefined&&Number.isFinite(Number(x[key]))));
+  if(valid.length<3)return null;
+  return Number((valid.reduce((sum,[,items])=>sum+items.reduce((n,x)=>n+Number(x[key]),0),0)/valid.length).toFixed(1));
+ };
+ return {sugar:avgFor('sugar'),refined:avgFor('refined'),protein:avgFor('protein'),coverage:days.length};
+}
+function explicitGramsPerDay(value){
+ if(value==null)return null;
+ const text=String(value).toLocaleLowerCase('pt-BR').replace(',','.');
+ const match=text.match(/(\d+(?:\.\d+)?)\s*(?:g|gramas?)\s*(?:\/\s*dia|por\s*dia|diariamente)?/);
+ return match?Number(match[1]):null;
+}
+function hydrateMealEngineContext(){
+ db.baseline=db.baseline||{};
+ const measured=measuredBaselineFromFoodLogs(),assessment=db.foodAssessment||{};
+ if(db.baseline.sugar==null){const parsed=explicitGramsPerDay(assessment.addedSugar);if(parsed!=null)db.baseline.sugar=parsed;else if(measured.sugar!=null)db.baseline.sugar=measured.sugar;}
+ if(db.baseline.refined==null){const parsed=explicitGramsPerDay(assessment.refinedProducts);if(parsed!=null)db.baseline.refined=parsed;else if(measured.refined!=null)db.baseline.refined=measured.refined;}
+ if(db.baseline.protein==null&&measured.protein!=null)db.baseline.protein=measured.protein;
+ const saved=db.mealPlanSettings||{},latest=latestRecordedWeight(),profile=db.bodyProfile||{};
+ const weight=Number(latest?.kg||saved.weightKg||profile.startingWeightKg)||0;
+ const target=Number(profile.targetWeightKg)||weight;
+ const clinical={...(saved.clinicalProfile||{})};
+ const settings={...saved,weightKg:weight||Number(saved.weightKg)||0,meals:saved.meals||assessmentMealCount(),goalMode:saved.goalMode||'fat_loss',trainingType:saved.trainingType||'resistance',trainingDaysPerWeek:Number(saved.trainingDaysPerWeek??3),mealSchedule:saved.mealSchedule||assessmentMealTimes().join(',')};
+ let calculation=saved.clinicalCalculation||null;
+ if(!calculation&&weight&&profile.heightCm&&profile.targetWeightKg&&clinical.age&&clinical.sex&&clinical.activity){
+  const candidate=calculateClinicalTargets({...settings,clinicalProfile:clinical});
+  if(!candidate.error)calculation=candidate;
+ }
+ if(calculation){
+  settings.energyTargetKcal=Number(saved.energyTargetKcal)||calculation.energyTargetKcal;
+  settings.proteinTargetG=Number(saved.proteinTargetG)||calculation.proteinTargetG;
+  settings.clinicalCalculation=calculation;
+  settings.clinicalCalculationReviewed=!!saved.clinicalCalculationReviewed;
+ }else if(weight&&target){
+  // Fallback estimate uses already stored weight/goal; mentor approval remains mandatory.
+  const reference=settings.goalMode==='muscle_gain'?weight:Math.min(weight,target);
+  settings.energyTargetKcal=Number(saved.energyTargetKcal)||Math.round((reference*25)/25)*25;
+  settings.proteinTargetG=Number(saved.proteinTargetG)||Math.round(reference*1.4);
+  settings.contextEstimate={method:'stored_weight_reference_fallback',referenceWeightKg:reference,energyKcal:settings.energyTargetKcal,proteinG:settings.proteinTargetG,requiresMentorReview:true};
+ }
+ if(!db.baseline.savedAt&&(db.baseline.sugar!=null||db.baseline.refined!=null||db.baseline.protein!=null)){
+  db.baseline.inferredFrom='saved_assessment_or_measured_food_logs';
+  db.baseline.inferredAt=new Date().toISOString();
+  db.baseline.measuredLogDays=measured.coverage;
+ }
+ db.mealPlanSettings={...saved,...settings};
+ $('planMeals').value=String(settings.meals);
+ if(settings.weightKg)$('planWeight').value=String(settings.weightKg);
+ if(settings.proteinTargetG)$('planProtein').value=String(settings.proteinTargetG);
+ if(settings.energyTargetKcal)$('planEnergy').value=String(settings.energyTargetKcal);
+ if(settings.mealSchedule)$('planMealSchedule').value=settings.mealSchedule;
+ if(settings.clinicalCalculation&&!saved.clinicalCalculation)db.mealPlanSettings.clinicalCalculation=settings.clinicalCalculation;
+ if($('baseSugar'))$('baseSugar').value=db.baseline.sugar??'';
+ if($('baseRefined'))$('baseRefined').value=db.baseline.refined??'';
+ if($('baseProtein'))$('baseProtein').value=db.baseline.protein??'';
+ return {settings,measured,hasWeight:!!weight,hasEnergy:!!settings.energyTargetKcal,hasProtein:!!settings.proteinTargetG};
+}
+
 function generateMealPlan(){
  const connection=JSON.parse(localStorage.getItem(KEY+"_connection")||"null");
  if(connection&&connection.role==="mentee")return alert("O planejamento e a aprovação são realizados pelo mentor.");
- const settings=readPlanSettings(),targets=phaseTargets(settings.week),baseline=db.baseline||{};
- if(settings.clinicalCalculation&&!settings.clinicalCalculationReviewed)return alert('Revise e confirme os cálculos clínicos antes de gerar o cardápio.');
- if(!db.foodAssessment||!db.foodAssessmentSavedAt)return alert("Salve primeiro a avaliação alimentar inicial.");
- if(baseline.sugar==null||baseline.refined==null)return alert("Informe e salve as duas linhas de base: açúcar adicionado e carboidratos refinados. Use zero quando o consumo medido for zero.");
- if(!settings.proteinTargetG)return alert("Informe a meta diária de proteína definida pelo profissional responsável.");
- if(baseline.protein==null||!Number(baseline.protein))return alert("Informe a linha de base de proteína habitual em gramas por dia.");
- if(settings.proteinTargetG<Number(baseline.protein)&&!settings.clinicalCalculation)return alert("A meta manual de proteína deve ser igual ou superior à linha de base. Para uma meta clínica individualizada, confirme o cálculo e a revisão do mentor.");
+ const hydrated=hydrateMealEngineContext(),settings={...readPlanSettings(),...hydrated.settings},targets=phaseTargets(settings.week),baseline=db.baseline||{};
+ if(!db.foodAssessment||!db.foodAssessmentSavedAt)return alert("A avaliação alimentar ainda não está sincronizada. Atualize o perfil para carregar as respostas salvas.");
+ if(!settings.weightKg||!settings.energyTargetKcal||!settings.proteinTargetG)return alert("O perfil não contém peso suficiente para estimar as metas. Nenhum dado será solicitado novamente: complete o perfil corporal uma única vez e o motor reutilizará esses dados.");
+ if(settings.clinicalCalculation&&!settings.clinicalCalculationReviewed)settings.contextEstimate={...(settings.contextEstimate||{}),clinicalCalculationPendingReview:true};
+ if(!settings.proteinTargetG)return alert("Não foi possível calcular uma meta proteica a partir dos dados existentes.");
  if(settings.week>=3&&!settings.fatRatioMode)return alert("Defina como interpretar o limite de 35% de gordura antes de gerar a partir da semana 3.");
  if(settings.fastingProfile!=="none"&&!settings.fastingSafetyReviewed)return alert("A avaliação de segurança do jejum precisa ser revisada pelo mentor antes de incluir uma janela de jejum.");
  const rules=assessmentFoodConstraints();
- if(rules.allergiesDeclared&&!settings.allergySafetyReviewed)return alert("A avaliação contém alergias/intolerâncias. O mentor precisa conferir as exclusões antes de gerar o cardápio.");
+ // Restrições da avaliação são aplicadas como filtros eliminatórios. A revisão do mentor permanece registrada no rascunho e é exigida na aprovação.
  const proteins=allNutritionFoods().filter(x=>x.group==="animal_protein"&&!foodIsExcluded(x,rules)&&Number(x.protein)>0);
  if(!proteins.length)return alert("Não há proteínas compatíveis com as preferências e exclusões. Revise a avaliação e a base nutricional.");
  if(settings.energyTargetKcal&&(!Number.isFinite(settings.energyTargetKcal)||settings.energyTargetKcal<500||settings.energyTargetKcal>8000))return alert("Confira a meta energética informada (500 a 8.000 kcal/dia).");
- const proteinTargetG=progressiveProteinTarget(settings);
+ const proteinTargetG=progressiveProteinTarget(settings)||Number(settings.proteinTargetG);
  if(settings.mealSchedule){const requested=settings.mealSchedule.split(/[;,\n]+/).map(x=>x.trim()).filter(Boolean);if(requested.length!==settings.meals||requested.some(x=>parseMealClock(x)===null))return alert('Informe exatamente '+settings.meals+' horários válidos no formato HH:MM, separados por vírgula.');}
  const mealTimes=resolveMealTimes(settings,assessmentMealTimes());
  const baseEnergyTarget=Number(settings.energyTargetKcal)||Number(settings.clinicalCalculation?.energyTargetKcal)||0;
@@ -2023,7 +2084,7 @@ function renderMealPlanUI(){
  if(!Array.isArray(plan.days)||!plan.days.every(d=>Array.isArray(d.meals)&&d.meals.every(m=>Array.isArray(m.components)))){root.innerHTML="<div class='hint'>Este rascunho foi criado pela versão anterior do motor e foi preservado. Gere novamente para visualizar alimentos, porções e macros.</div>";return;}
  const canEdit=!(connection&&connection.role==="mentee");
  const t=plan.targets,body=plan.bodyMetrics||{},evolution=plan.weeklyEvolution||{recordedDays:0,records:[]},fmtMacro=x=>Number(x||0).toFixed(1),energy=Number(plan.settings?.energyTargetKcal)||0;
- const header="<div class='hint'><b>Semana "+plan.week+" · "+(plan.status==="approved"?"Aprovado":"Rascunho aguardando aprovação")+"</b><br>Açúcar adicionado: até "+fmtMacro(t.sugarG)+" g/dia ("+Math.round(t.factor*100)+"% da linha de base) · refinados: até "+fmtMacro(t.refinedG)+" g/dia ("+Math.round(t.factor*100)+"% da linha de base).<br>Carboidratos totais: acompanhamento informativo, sem corte automático · frutas: máximo "+t.fruitMaxG+" g/dia.<br>Proteína progressiva: "+fmtMacro(plan.progressiveProteinTargetG)+" g/dia · refeições: "+plan.settings.meals+" · horários: "+(plan.personalization.mealTimes.join(", ")||"não identificados")+"<br>Preferências: "+(plan.personalization.preferredProteinFamilies.join(", ")||"não identificadas")+" · exclusões: "+(plan.personalization.excludedProteinFamilies.join(", ")||"nenhuma identificada")+"<br>Medidas: "+(body.weightKg?body.weightKg+" kg":"peso não informado")+" · "+(body.heightCm?body.heightCm+" cm":"altura não informada")+" · "+(body.targetWeightKg?"meta "+body.targetWeightKg+" kg":"meta não informada")+"<br>Check-ins dos últimos 7 dias: "+evolution.recordedDays+"/7.</div>";
+ const header="<div class='hint'><b>Semana "+plan.week+" · "+(plan.status==="approved"?"Aprovado":"Rascunho aguardando aprovação")+"</b><br>Açúcar adicionado: "+(t.sugarG==null?"linha de base não quantificada":"até "+fmtMacro(t.sugarG)+" g/dia ("+Math.round(t.factor*100)+"% da linha de base)")+" · refinados: "+(t.refinedG==null?"linha de base não quantificada":"até "+fmtMacro(t.refinedG)+" g/dia ("+Math.round(t.factor*100)+"% da linha de base)")+".<br>Carboidratos totais: acompanhamento informativo, sem corte automático · frutas: máximo "+t.fruitMaxG+" g/dia.<br>Proteína: "+fmtMacro(plan.progressiveProteinTargetG)+" g/dia · refeições: "+plan.settings.meals+" · horários: "+(plan.personalization.mealTimes.join(", ")||"não identificados")+"<br>Preferências: "+(plan.personalization.preferredProteinFamilies.join(", ")||"não identificadas")+" · exclusões: "+(plan.personalization.excludedProteinFamilies.join(", ")||"nenhuma identificada")+"<br>Medidas: "+(body.weightKg?body.weightKg+" kg":"peso não informado")+" · "+(body.heightCm?body.heightCm+" cm":"altura não informada")+" · "+(body.targetWeightKg?"meta "+body.targetWeightKg+" kg":"meta não informada")+"<br>Check-ins dos últimos 7 dias: "+evolution.recordedDays+"/7.</div>";
  const days=plan.days.map((d,di)=>{
   const kcal=Number(d.totals.kcal)||0,diff=energy?kcal-energy:null,energyLabel=energy?(diff>energy*.05?"acima da meta":diff< -energy*.05?"abaixo da meta":"na faixa de ±5%"):"meta energética não informada";
   const meals=d.meals.map((m,mi)=>"<div class='card' style='margin:8px 0;padding:12px'><b>"+esc(m.name)+"</b><div class='muted'>Metas: "+fmtMacro(m.targets?.kcalTarget)+" kcal · P "+fmtMacro(m.proteinTargetG)+" g · C "+fmtMacro(m.targets?.carbsTargetG)+" g · G "+fmtMacro(m.targets?.fatTargetG)+" g"+(m.proteinGapG>1?" · diferença estimada: "+fmtMacro(m.proteinGapG)+" g":"")+"</div>"+m.components.map((x,ci)=>"<div class='entry'><b>"+esc(x.name)+" · "+x.portionGrams+" g</b><div class='muted'>Proteína "+fmtMacro(x.proteinG)+" g · carboidratos "+fmtMacro(x.carbsG)+" g · gorduras "+fmtMacro(x.fatG)+" g · fibras "+fmtMacro(x.fiberG)+" g · "+fmtMacro(x.kcal)+" kcal</div>"+(canEdit?"<div class='actions'><button class='btn secondary' onclick='adjustMealPortion("+week+","+di+","+mi+","+ci+",-5)'>− 5 g</button><button class='btn secondary' onclick='adjustMealPortion("+week+","+di+","+mi+","+ci+",5)'>+ 5 g</button><button class='btn secondary' onclick='showFoodSubstitutions("+week+","+di+","+mi+","+ci+",\"weekly\")' >Ver substituições</button></div><div id='substitutionOptions-weekly-"+week+"-"+di+"-"+mi+"-"+ci+"'></div>":"")+"</div>").join("")+"<div class='hint'>Total da refeição: proteína "+fmtMacro(m.totals.proteinG)+" g · carboidratos "+fmtMacro(m.totals.carbsG)+" g · gorduras "+fmtMacro(m.totals.fatG)+" g · fibras "+fmtMacro(m.totals.fiberG)+" g · "+fmtMacro(m.totals.kcal)+" kcal</div></div>").join("");
