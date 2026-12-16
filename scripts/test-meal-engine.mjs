@@ -20,7 +20,7 @@ function extract(name) {
   return source.slice(start, end < 0 ? source.length : end);
 }
 const names = [
-  'normalizePreferenceText', 'assessmentProteinRules', 'proteinFoodFamily', 'calculateClinicalTargets', 'findEquivalentFood', 'substituteMealComponent',
+  'adaptiveRecalibrationDecision', 'normalizePreferenceText', 'assessmentProteinRules', 'proteinFoodFamily', 'calculateClinicalTargets', 'findEquivalentFood', 'substituteMealComponent',
   'foodPreferenceScore', 'assessmentFoodConstraints', 'foodIsExcluded',
   'mealComponent', 'sumMealComponents', 'buildMenuDay', 'trainingDayAllocation', 'optimizeMenuDayPortions', 'progressiveProteinTarget', 'phaseTargets', 'fatTarget', 'recalculateMealPlanTotals', 'adjustMealPortion'
 ];
@@ -41,7 +41,7 @@ const db = {
 };
 const getNutritionFood = id => catalog.find(food => food.id === id);
 const api = new Function('db', 'allNutritionFoods', 'getNutritionFood', 'nutritionForPortion',
-  definitions + '; return {assessmentFoodConstraints, foodIsExcluded, buildMenuDay, trainingDayAllocation, optimizeMenuDayPortions, progressiveProteinTarget, phaseTargets, proteinFoodFamily, calculateClinicalTargets, findEquivalentFood};'
+  definitions + '; return {assessmentFoodConstraints, foodIsExcluded, buildMenuDay, trainingDayAllocation, optimizeMenuDayPortions, progressiveProteinTarget, phaseTargets, proteinFoodFamily, calculateClinicalTargets, findEquivalentFood, adaptiveRecalibrationDecision};'
 )(db, () => catalog, getNutritionFood, nutritionForPortion);
 
 const clinicalSettings = { weightKg: 96, goalMode: 'fat_loss', trainingType: 'resistance', clinicalProfile: { age: 37, sex: 'female', activity: 'active', pace: 0.5, specialCase: false } };
@@ -174,4 +174,43 @@ assert.equal(portionDb.mealPlanHistory.length, 1, 'The approved version must be 
 assert.equal(after.portionAdjustments.length, 1, 'Portion change must be auditable');
 assert.equal(after.weeklyTotals.kcal, after.days[0].totals.kcal);
 
-console.log('PASS: adaptive fat-loss, maintenance and muscle-gain targets; 7-day menus; training/rest energy allocation; beam-search portion optimization; macros; fruit cap; vegetables; legumes; carbohydrate taper; allergy exclusion; audited substitution and portion adjustment.');
+
+// REV 0.6: recalibração baseada em duas avaliações semanais, adesão, medidas e recuperação.
+const adaptive = [
+  {date:'2026-12-01',weightKg:96,waistCm:105,adherencePct:90,performance:3,recovery:4},
+  {date:'2026-12-08',weightKg:96.1,waistCm:105.2,adherencePct:92,performance:3,recovery:4}
+];
+const slowLoss = api.adaptiveRecalibrationDecision(adaptive,'fat_loss',0.5);
+assert.equal(slowLoss.status,'ready');
+assert.equal(slowLoss.adjustmentPct,-3);
+assert.equal(slowLoss.waistDeltaCm,0.2);
+const goodWaistTrend = api.adaptiveRecalibrationDecision([
+  adaptive[0],{...adaptive[1],waistCm:103.8}
+],'fat_loss',0.5);
+assert.equal(goodWaistTrend.adjustmentPct,0,'Waist reduction prevents unnecessary energy reduction');
+const lowAdherence = api.adaptiveRecalibrationDecision([
+  adaptive[0],{...adaptive[1],adherencePct:65}
+],'fat_loss',0.5);
+assert.equal(lowAdherence.adjustmentPct,0,'Low adherence must not trigger calorie restriction');
+const poorRecovery = api.adaptiveRecalibrationDecision([
+  adaptive[0],{...adaptive[1],performance:2}
+],'fat_loss',0.5);
+assert.equal(poorRecovery.adjustmentPct,0,'Poor performance/recovery must block restriction');
+assert.equal(api.adaptiveRecalibrationDecision([adaptive[0]],'fat_loss',0.5).status,'insufficient_data');
+assert.equal(api.adaptiveRecalibrationDecision([
+  adaptive[0],{...adaptive[1],date:'2026-12-04'}
+],'fat_loss',0.5).status,'insufficient_data');
+const rapidLoss = api.adaptiveRecalibrationDecision([
+  adaptive[0],{...adaptive[1],weightKg:94}
+],'fat_loss',0.5);
+assert.equal(rapidLoss.adjustmentPct,5,'Rapid loss should propose a conservative energy increase');
+const gainSlow = api.adaptiveRecalibrationDecision([
+  adaptive[0],{...adaptive[1],weightKg:96.05}
+],'muscle_gain',0.5);
+assert.equal(gainSlow.adjustmentPct,3);
+const maintenanceDrift = api.adaptiveRecalibrationDecision([
+  adaptive[0],{...adaptive[1],weightKg:96.4}
+],'maintenance',0);
+assert.equal(maintenanceDrift.adjustmentPct,-3);
+
+console.log('PASS: weekly adaptive recalibration; adaptive fat-loss, maintenance and muscle-gain targets; 7-day menus; training/rest energy allocation; beam-search portion optimization; macros; fruit cap; vegetables; legumes; carbohydrate taper; allergy exclusion; audited substitution and portion adjustment.');
