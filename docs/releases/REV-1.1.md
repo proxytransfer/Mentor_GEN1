@@ -35,3 +35,14 @@ Transformar uma recomendação da REV 1.0 em uma nova versão nutricional revis�
 
 ## Validação ainda pendente
 Não foram executados o script completo via Node.js, teste visual em navegador/Android ou sincronização de ponta a ponta em sessão Supabase real. A publicação do serviço foi confirmada como `live`, sem inferir a partir disso a aprovação desses testes.
+
+
+## Corrective patch — context-aware assessment (PR #49)
+
+- Merged PR: https://github.com/proxytransfer/Mentor_GEN1/pull/49
+- Merge commit: `934736117bea61442d4a8005645296a8b51fb5cd`
+- Existing assessment answers are hidden from the default form; only unanswered fields are shown.
+- Mentor can explicitly reopen all answers for review/editing.
+- Partial saves preserve hidden answers and legacy keys.
+- Blank baseline values for added sugar, refined carbohydrates and protein are rejected rather than stored as zero.
+- Regression tests added in `scripts/test-context-aware-assessment.mjs`; inline JavaScript and isolated helper behavior were verified. Full Node runtime, mobile browser and live end-to-end sync were not executed.
