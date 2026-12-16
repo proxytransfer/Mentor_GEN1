@@ -1459,8 +1459,9 @@ if(settings.fastingProfile==='new')return settings.week===1?8:10;
 return 0;
 }
 function progressiveProteinTarget(settings){
-const baseline=Number(db.baseline.protein)||0;
-if(!baseline||!settings.proteinTargetG)return null;
+const baseline=Number(db.baseline.protein);
+if(!Number.isFinite(baseline)||baseline<=0)return Number(settings.proteinTargetG)||null;
+if(!settings.proteinTargetG)return null;
 return baseline+(settings.proteinTargetG-baseline)*(settings.week/6);
 }
 function fatTarget(proteinG,mode,week){
