@@ -1739,7 +1739,7 @@ function adjustMealPortion(week,dayIndex,mealIndex,componentIndex,delta){
 }
 function foodSubstitutionWeekUse(plan,foodId,skipDay,skipMeal,skipComponent){
  let count=0;
- (plan.days||[]).forEach((d,di)=>(d.meals||[]).forEach((m,mi)=>(m.components||[]).forEach((c,ci)=>{
+ ((plan&&plan.days)||[]).forEach((d,di)=>(d.meals||[]).forEach((m,mi)=>(m.components||[]).forEach((c,ci)=>{
   if(di===skipDay&&mi===skipMeal&&ci===skipComponent)return;
   if(c.foodId===foodId)count++;
  })));
