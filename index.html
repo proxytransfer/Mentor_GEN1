@@ -1672,6 +1672,85 @@ function weeklyFoodEvolutionSnapshot(){
  }
  return {windowDays:7,recordedDays:records.length,records};
 }
+
+function weeklyMenuMetrics(plan){
+ const foodCounts={},familyCounts={},uniqueFoods=new Set(),proteinFamilies=new Set();let knownCost=0,knownCostItems=0;
+ (plan.days||[]).forEach(d=>(d.meals||[]).forEach(m=>(m.components||[]).forEach(c=>{
+  const food=getNutritionFood(c.foodId);if(!food)return;
+  uniqueFoods.add(food.id);foodCounts[food.id]=(foodCounts[food.id]||0)+1;
+  if(food.group==='animal_protein'){const family=proteinFoodFamily(food);if(family){proteinFamilies.add(family);familyCounts[family]=(familyCounts[family]||0)+1;}}
+  if(Number.isFinite(Number(food.costPer100g))&&Number(food.costPer100g)>=0){knownCost+=Number(food.costPer100g)*Number(c.portionGrams||0)/100;knownCostItems++;}
+ })));
+ const repeatedFoods=Object.values(foodCounts).filter(n=>n>1).length;
+ const maxFoodUses=Math.max(0,...Object.values(foodCounts));
+ return {uniqueFoods:uniqueFoods.size,repeatedFoods,maxFoodUses,proteinFamilies:proteinFamilies.size,knownCost:knownCostItems?Number(knownCost.toFixed(2)):null,knownCostItems};
+}
+function weeklyMenuObjective(plan){
+ let score=0;const foodCounts={},familyCounts={};
+ (plan.days||[]).forEach(d=>{
+  const t=d.totals||sumMealComponents((d.meals||[]).flatMap(m=>m.components||[]));
+  const kcalTarget=Number(d.energyTargetKcal||plan.settings?.energyTargetKcal||0),proteinTarget=Number(plan.progressiveProteinTargetG||0);
+  if(kcalTarget>0)score+=Math.abs(t.kcal-kcalTarget)/kcalTarget*100;
+  if(proteinTarget>0){score+=Math.max(0,proteinTarget-t.proteinG)/proteinTarget*85;score+=Math.max(0,t.proteinG-proteinTarget*1.15)/proteinTarget*55;}
+  (d.meals||[]).forEach(m=>{
+   const mt=m.targets||{},actual=m.totals||sumMealComponents(m.components||[]);
+   if(Number(mt.kcalTarget)>0)score+=Math.abs(actual.kcal-mt.kcalTarget)/mt.kcalTarget*13;
+   if(Number(m.proteinTargetG)>0)score+=Math.max(0,m.proteinTargetG-actual.proteinG)/m.proteinTargetG*10;
+   (m.components||[]).forEach(c=>{
+    const food=getNutritionFood(c.foodId);if(!food)return;
+    foodCounts[food.id]=(foodCounts[food.id]||0)+1;
+    if(food.group==='animal_protein'){const family=proteinFoodFamily(food);if(family)familyCounts[family]=(familyCounts[family]||0)+1;}
+   });
+  });
+ });
+ Object.values(foodCounts).forEach(n=>{if(n>2)score+=(n-2)*2.2;});
+ Object.values(familyCounts).forEach(n=>{if(n>3)score+=(n-3)*1.1;});
+ return score;
+}
+function optimizeWeeklyMenu(plan,rules){
+ if(!plan||!Array.isArray(plan.days)||plan.days.length!==7)return {status:'skipped',reason:'seven_day_plan_required',changes:0};
+ const before=weeklyMenuMetrics(plan),beforeScore=weeklyMenuObjective(plan),changes=[];
+ const eligible=[];
+ plan.days.forEach((d,di)=>(d.meals||[]).forEach((m,mi)=>(m.components||[]).forEach((c,ci)=>{
+  const food=getNutritionFood(c.foodId);
+  if(food&&food.available!==false&&!(food.stockGrams!=null&&Number.isFinite(Number(food.stockGrams))&&Number(food.stockGrams)<=0))eligible.push({di,mi,ci,food});
+ })));
+ for(const item of eligible){
+  const day=plan.days[item.di],meal=day.meals[item.mi],current=meal.components[item.ci],original=getNutritionFood(current.foodId);
+  if(!original)continue;
+  const usedInMeal=new Set(meal.components.filter((_,i)=>i!==item.ci).map(x=>x.foodId));
+  const pool=allNutritionFoods().filter(f=>f.group===original.group&&!foodIsExcluded(f,rules)&&f.available!==false&&!usedInMeal.has(f.id)&&!(f.stockGrams!=null&&Number.isFinite(Number(f.stockGrams))&&Number(f.stockGrams)<=0));
+  const ranked=pool.map(f=>({food:f,score:(foodPreferenceScore(f)>0?-.7:0)+(Number.isFinite(Number(f.costPer100g))?Number(f.costPer100g)*.03:0)+(foodSubstitutionWeekUse(plan,f.id,item.di,item.mi,item.ci)*1.5)})).sort((a,b)=>a.score-b.score).slice(0,14).map(x=>x.food);
+  const options=[original,...ranked.filter(f=>f.id!==original.id)],oldGrams=Math.max(5,Number(current.portionGrams)||5);
+  let best={score:weeklyMenuObjective(plan),food:original,grams:oldGrams};
+  const min=Math.max(5,Math.floor(oldGrams*.70/5)*5),max=Math.min(500,Math.ceil(oldGrams*1.30/5)*5);
+  for(const food of options){
+   for(let grams=min;grams<=max;grams+=5){
+    if(food.stockGrams!=null&&Number.isFinite(Number(food.stockGrams))&&grams>Number(food.stockGrams))continue;
+    meal.components[item.ci]=mealComponent(food,grams);
+    recalculateMealPlanTotals(plan);
+    const score=weeklyMenuObjective(plan);
+    if(score<best.score-.0001)best={score,food,grams};
+   }
+  }
+  meal.components[item.ci]=mealComponent(best.food,best.grams);
+  recalculateMealPlanTotals(plan);
+  if(best.food.id!==original.id||best.grams!==oldGrams)changes.push({day:day.day,meal:meal.name,fromFood:original.name,toFood:best.food.name,fromGrams:oldGrams,toGrams:best.grams});
+ }
+ recalculateMealPlanTotals(plan);
+ const after=weeklyMenuMetrics(plan),afterScore=weeklyMenuObjective(plan);
+ return {version:'REV-0.9',status:'optimized',at:new Date().toISOString(),changes:changes.length,changeLog:changes,before,after,objectiveBefore:Number(beforeScore.toFixed(3)),objectiveAfter:Number(afterScore.toFixed(3)),objectiveImprovement:Number((beforeScore-afterScore).toFixed(3)),method:'greedy_week_global_objective_14_candidates_5g_portion_steps',costCoverage:after.knownCostItems};
+}
+function reoptimizeWeeklyMenu(week){
+ const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ if(connection&&connection.role==='mentee')return alert('Somente o mentor pode reotimizar o cardápio.');
+ const plan=db.mealPlans?.[week];if(!plan||!Array.isArray(plan.days)||plan.days.length!==7)return alert('Gere um cardápio completo de sete dias antes de otimizar.');
+ if(plan.status==='approved'){db.mealPlanHistory=db.mealPlanHistory||[];db.mealPlanHistory.push(JSON.parse(JSON.stringify(plan)));}
+ const result=optimizeWeeklyMenu(plan,assessmentFoodConstraints());
+ plan.weeklyOptimization=result;plan.status='draft';delete plan.approvedAt;delete plan.approvedBy;
+ persist();renderMealPlanUI();
+ alert('Otimização semanal concluída: '+result.changes+' alteração(ões). O plano voltou para rascunho e precisa de nova aprovação.');
+}
 function generateMealPlan(){
  const connection=JSON.parse(localStorage.getItem(KEY+"_connection")||"null");
  if(connection&&connection.role==="mentee")return alert("O planejamento e a aprovação são realizados pelo mentor.");
@@ -1698,7 +1777,7 @@ function generateMealPlan(){
  const prior=db.mealPlans&&db.mealPlans[settings.week];if(prior){db.mealPlanHistory=db.mealPlanHistory||[];db.mealPlanHistory.push(prior);}
  const totals=days.reduce((t,d)=>({kcal:t.kcal+d.totals.kcal,proteinG:t.proteinG+d.totals.proteinG,carbsG:t.carbsG+d.totals.carbsG,fatG:t.fatG+d.totals.fatG,fiberG:t.fiberG+d.totals.fiberG}),{kcal:0,proteinG:0,carbsG:0,fatG:0,fiberG:0});
  const plan={week:settings.week,personalization:{mealTimes,preferredProteinFamilies:rules.preferredFamilies,excludedProteinFamilies:rules.excludedFamilies,assessmentMealCount:assessmentMealCount(),allergiesReviewed:settings.allergySafetyReviewed},bodyMetrics:{heightCm:Number(db.bodyProfile?.heightCm)||null,weightKg:settings.weightKg||null,targetWeightKg:Number(db.bodyProfile?.targetWeightKg)||null},generatedAt:new Date().toISOString(),status:"draft",settings,targets,clinicalCalculation:settings.clinicalCalculation||null,fastingHours:fastingHours(settings),progressiveProteinTargetG:proteinTargetG,fatTargetG:settings.week>=3?fatTarget(proteinTargetG,settings.fatRatioMode,settings.week):null,days,weeklyTotals:totals,weeklyEvolution:weeklyFoodEvolutionSnapshot(),methodology:{reducedOnly:["added_sugar","refined_carbohydrates"],preserved:["fruit","vegetables","legumes","fiber"],totalCarbohydratesAreInformational:true,fruitLimitG:200}};
- db.mealPlanSettings=settings;db.currentPlanWeek=settings.week;db.mealPlans=db.mealPlans||{};db.mealPlans[settings.week]=plan;persist();renderMealPlanUI();
+ plan.weeklyOptimization=optimizeWeeklyMenu(plan,rules);db.mealPlanSettings=settings;db.currentPlanWeek=settings.week;db.mealPlans=db.mealPlans||{};db.mealPlans[settings.week]=plan;persist();renderMealPlanUI();
 }
 function approveMealPlan(){
 const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
