@@ -1776,7 +1776,7 @@ function generateExecutionReview(week){
  const weekly=(db.weeklyCheckins||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  const trend=adaptiveRecalibrationDecision(weekly,plan.settings?.goalMode,plan.settings?.goalPace,db.workouts||{});
  if(trend.status==="insufficient_data")suggestions.push({code:"trend_data",severity:"info",text:"Tendência corporal: "+trend.reason});
- else suggestions.push({code:"trend",severity:"info",text:"Tendência de peso: "+Number(trend.weeklyRate).toFixed(2)+" kg/semana. "+trend.reason+" Variação energética sugerida pelo motor: "+Number(trend.adjustmentPct||0)+"%; exige avaliação e aprovação do mentor."});
+ else suggestions.push({code:"trend",severity:"info",text:"Tendência de peso: "+Number(trend.weeklyRateKg).toFixed(2)+" kg/semana. "+trend.reason+" Variação energética sugerida pelo motor: "+Number(trend.adjustmentPct||0)+"%; exige avaliação e aprovação do mentor."});
  const review={version:"1.0",createdAt:new Date().toISOString(),windowStart:snap.windowStart,windowEnd:snap.windowEnd,snapshot:snap,trend,suggestions,status:"pending_mentor_review"};
  plan.executionReviews=Array.isArray(plan.executionReviews)?plan.executionReviews:[];plan.executionReviews.push(review);plan.executionReviews=plan.executionReviews.slice(-12);
  persist();renderMealPlanUI();renderDailyMenuTab();
