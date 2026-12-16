@@ -25,6 +25,11 @@ assert.match(source, /function\s+recalculateMealPlanTotals\s*\(/, 'Meal macro re
 assert.match(html, /id="planEnergy"/, 'Professional energy target input is missing');
 assert.match(source, /function\s+calculateClinicalTargets\s*\(/, 'Clinical target calculation is missing');
 assert.match(source, /function\s+findEquivalentFood\s*\(/, 'Macro-equivalent substitution is missing');
+assert.match(source, /function\s+findEquivalentFoods\s*\(/, 'Ranked substitution candidates are missing');
+assert.match(source, /function\s+applyFoodSubstitution\s*\(/, 'Explicit substitution action is missing');
+assert.match(source, /function\s+scoreFoodSubstitution\s*\(/, 'Multinutrient substitution score is missing');
+assert.match(source, /repeatPenalty/, 'Weekly variety penalty is missing');
+assert.match(source, /candidate\.available!==false/, 'Availability filter is missing');
 assert.match(source, /function\s+substituteMealComponent\s*\(/, 'Audited substitution action is missing');
 assert.match(html, /id="clinicalAge"/, 'Clinical age input is missing');
 assert.match(html, /id="clinicalCalculationReviewed"/, 'Clinical calculation review gate is missing');
@@ -44,5 +49,9 @@ assert.match(html, /id="planMealDistribution"/, 'Meal energy distribution select
 assert.match(html, /appetiteTiming/, 'Meal-specific appetite feedback is missing');
 assert.match(source, /function\s+distributeMealTargets\s*\(/, 'Per-meal target distributor is missing');
 assert.match(source, /TACO-4e-curated-3/, 'Expanded nutrition catalog version is missing');
-assert.match(html, /Substituir equivalente/, 'Substitution control is missing');
+assert.match(html, /Ver substituições/, 'Substitution chooser is missing');
+assert.match(html, /customFoodCost/, 'Optional custom-food cost field is missing');
+assert.match(html, /customFoodAvailable/, 'Custom-food availability control is missing');
+assert.match(html, /customFoodStock/, 'Custom-food stock field is missing');
+assert.match(html, /substitutionOptions-/, 'Inline substitution result panels are missing');
 console.log('PASS: complete inline script compiles; tabs, meal engine, energy comparison, portion controls and Nível 2 carbohydrate rules are present.');

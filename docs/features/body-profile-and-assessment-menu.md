@@ -162,3 +162,32 @@ Carboidratos totais são exibidos apenas como informação e não recebem corte 
 - A busca de porções de 120 estados agora considera desvio de energia/proteína diário e por refeição, além de carboidratos e gorduras por refeição.
 - Novas configurações persistem em `db.mealPlanSettings` e no snapshot do cardápio; nenhuma migração Supabase foi necessária.
 - Limites, evidências e validação: `docs/releases/REV-0.7.md`.
+
+
+## REV 0.8 — Motor inteligente de substituição alimentar
+
+### Busca e equivalência
+- A substituição deixa de aplicar automaticamente uma única opção. O mentor abre uma lista de até cinco alternativas elegíveis, ranqueadas por distância nutricional.
+- A busca permanece na mesma categoria do alimento original, respeita alergias, intolerâncias, recusas e exclusões já registradas e evita repetir no mesmo dia um alimento que já esteja no cardápio.
+- Para cada candidato, o motor testa porções de 5 g entre 5 e 500 g e escolhe a quantidade que minimiza simultaneamente os desvios relativos de energia, proteína, carboidratos, gorduras e fibras.
+- A função de pontuação pondera energia (1,15), proteína (1,55), carboidratos (0,85), gordura (0,65) e fibras (0,55). O limiar operacional de elegibilidade é 1,05; a lista mostra os desvios para revisão humana.
+- O ranqueamento penaliza repetição ao longo dos sete dias, favorece alimentos explicitamente indicados como preferidos e considera custo quando o alimento personalizado possui preço cadastrado.
+
+### Disponibilidade e custo
+- Cadastro de alimento personalizado aceita custo opcional em R$/100 g e um indicador de disponibilidade.
+- Itens personalizados marcados como indisponíveis são removidos da busca. O motor também reconhece stockGrams quando essa propriedade estiver presente nos dados; a porção não excede o estoque informado.
+- Alimentos da TACO não recebem preço ou estoque presumido. Sem dados de custo, o motor não inventa comparações econômicas.
+
+### Aplicação e auditoria
+- A interface exibe alternativas e macros antes da aplicação; o mentor escolhe explicitamente a opção.
+- Ao aplicar, o motor recalcula a refeição, o dia e a semana, incluindo energia, proteína, carboidratos, gorduras e fibras.
+- O histórico registra alimento e porção anteriores/novos, pontuação, erros nutricionais por dimensão, repetição semanal e efeito do custo.
+- Se o plano estava aprovado, a versão aprovada é arquivada e a versão modificada retorna a rascunho. Uma nova aprovação do mentor é obrigatória.
+- Os controles permanecem indisponíveis para o perfil de participante.
+
+### Evidência e limites
+- Chan & Tagkopoulos (2026), PLOS Digital Health, avaliaram substituições de um a três ingredientes e ajuste de porções em refeições reais/modeladas; os resultados apoiam a abordagem de mudanças pequenas, adequação nutricional e consideração de custo, mas não validam clinicamente este motor específico. https://doi.org/10.1371/journal.pdig.0001367
+- A composição alimentar continua baseada na TACO ou em rótulo/fonte informada para alimentos personalizados. Valores médios de tabelas não garantem a composição exata de cada preparação.
+- O algoritmo compara nutrientes disponíveis no catálogo; não estima biodisponibilidade, resposta glicêmica, digestibilidade, contaminação cruzada, qualidade sensorial ou estoque de mercado não cadastrado.
+- A equivalência é uma aproximação matemática para apoiar a revisão do mentor, não uma prescrição clínica automática.
+- Nenhuma migração Supabase foi necessária; o histórico permanece no JSONB existente program_state.data.
