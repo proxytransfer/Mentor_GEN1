@@ -46,5 +46,7 @@ Evoluir o planejador de cardápios para um ciclo de feedback semanal, usando pes
 - A validação realizada nesta etapa foi estática/funcional em runtime isolado. Não declara teste visual em navegador de produção, Android ou sincronização real com Supabase.
 
 ## Estado de integração
-- Branch: `feat/adaptive-recalibration-rev-0-6`
-- PR/merge/deploy: pendentes.
+- Branch integrada: `feat/adaptive-recalibration-rev-0-6`
+- PR #43: merged — https://github.com/proxytransfer/Mentor_GEN1/pull/43
+- Commit de integração: `b13a618b48bb9dd4bfc71c0e201f03c106b4c20e`
+- Render: deploy `dep-dcgu2c6k1f9s73b7ut8g` iniciado; aguardando confirmação de estado `live`.
