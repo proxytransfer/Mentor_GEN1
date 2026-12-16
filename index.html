@@ -1713,7 +1713,7 @@ function optimizeWeeklyMenu(plan,rules){
  const eligible=[];
  plan.days.forEach((d,di)=>(d.meals||[]).forEach((m,mi)=>(m.components||[]).forEach((c,ci)=>{
   const food=getNutritionFood(c.foodId);
-  if(food&&food.available!==false&&!(food.stockGrams!=null&&Number.isFinite(Number(food.stockGrams))&&Number(food.stockGrams)<=0))eligible.push({di,mi,ci,food});
+  if(food)eligible.push({di,mi,ci,food});
  })));
  for(const item of eligible){
   const day=plan.days[item.di],meal=day.meals[item.mi],current=meal.components[item.ci],original=getNutritionFood(current.foodId);
@@ -1721,7 +1721,8 @@ function optimizeWeeklyMenu(plan,rules){
   const usedInMeal=new Set(meal.components.filter((_,i)=>i!==item.ci).map(x=>x.foodId));
   const pool=allNutritionFoods().filter(f=>f.group===original.group&&!foodIsExcluded(f,rules)&&f.available!==false&&!usedInMeal.has(f.id)&&!(f.stockGrams!=null&&Number.isFinite(Number(f.stockGrams))&&Number(f.stockGrams)<=0));
   const ranked=pool.map(f=>({food:f,score:(foodPreferenceScore(f)>0?-.7:0)+(f.costPer100g!=null&&Number.isFinite(Number(f.costPer100g))?Number(f.costPer100g)*.03:0)+(foodSubstitutionWeekUse(plan,f.id,item.di,item.mi,item.ci)*1.5)})).sort((a,b)=>a.score-b.score).slice(0,14).map(x=>x.food);
-  const options=[original,...ranked.filter(f=>f.id!==original.id)],oldGrams=Math.max(5,Number(current.portionGrams)||5);
+  const oldGrams=Math.max(5,Number(current.portionGrams)||5),originalAvailable=original.available!==false&&!(original.stockGrams!=null&&Number.isFinite(Number(original.stockGrams))&&Number(original.stockGrams)<oldGrams),options=[...(originalAvailable?[original]:[]),...ranked.filter(f=>f.id!==original.id)];
+  if(!options.length)continue;
   let best={score:weeklyMenuObjective(plan),food:original,grams:oldGrams};
   const min=Math.max(5,Math.floor(oldGrams*.70/5)*5),max=Math.min(500,Math.ceil(oldGrams*1.30/5)*5);
   for(const food of options){
