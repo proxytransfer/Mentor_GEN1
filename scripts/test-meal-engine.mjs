@@ -20,7 +20,7 @@ function extract(name) {
   return source.slice(start, end < 0 ? source.length : end);
 }
 const names = [
-  'trainingLoadTrend', 'adaptiveRecalibrationDecision', 'normalizePreferenceText', 'assessmentProteinRules', 'proteinFoodFamily', 'calculateClinicalTargets', 'findEquivalentFood', 'foodSubstitutionWeekUse', 'scoreFoodSubstitution', 'findEquivalentFoods', 'applyFoodSubstitution', 'substituteMealComponent',
+  'weeklyMenuMetrics', 'weeklyMenuObjective', 'optimizeWeeklyMenu', 'trainingLoadTrend', 'adaptiveRecalibrationDecision', 'normalizePreferenceText', 'assessmentProteinRules', 'proteinFoodFamily', 'calculateClinicalTargets', 'findEquivalentFood', 'foodSubstitutionWeekUse', 'scoreFoodSubstitution', 'findEquivalentFoods', 'applyFoodSubstitution', 'substituteMealComponent',
   'foodPreferenceScore', 'assessmentFoodConstraints', 'foodIsExcluded',
   'mealComponent', 'sumMealComponents', 'parseMealClock', 'resolveMealTimes', 'mealAppetiteSignals', 'distributeMealTargets', 'buildMenuDay', 'trainingDayAllocation', 'optimizeMenuDayPortions', 'progressiveProteinTarget', 'phaseTargets', 'fatTarget', 'recalculateMealPlanTotals', 'adjustMealPortion'
 ];
@@ -68,6 +68,31 @@ assert.equal(maintenance.appliedSurplusKcal, 0);
 assert.ok(Math.abs(maintenance.energyTargetKcal - maintenance.tdeeKcal) <= 12.5, 'Maintenance target must remain at estimated TDEE after 25 kcal rounding');
 assert.equal(api.calculateClinicalTargets({ ...clinicalSettings, goalMode: 'fat_loss', weightKg: 96 }).goalMode, 'fat_loss');
 assert.ok(catalog.length >= 39, 'Expanded TACO catalog is missing');
+const weeklyDb = { ...db, foodAssessment: { ...db.foodAssessment, proteinPreferences: '', foodsLiked: '', allergies: '', intolerances: '' } };
+const weeklyApi = new Function('db', 'allNutritionFoods', 'getNutritionFood', 'nutritionForPortion', 'day',
+  definitions + '; return {assessmentFoodConstraints, optimizeWeeklyMenu, weeklyMenuMetrics, weeklyMenuObjective, mealComponent, recalculateMealPlanTotals};'
+)(weeklyDb, () => catalog, getNutritionFood, nutritionForPortion, '2026-12-15');
+const repeatedProtein = catalog.find(food => food.group === 'animal_protein' && Number(food.protein) > 0);
+assert.ok(repeatedProtein, 'Protein fixture missing');
+const weeklyPlan = {
+  settings: { energyTargetKcal: 1800, goalMode: 'maintenance' },
+  progressiveProteinTargetG: 40,
+  days: Array.from({ length: 7 }, (_, index) => {
+    const component = weeklyApi.mealComponent(repeatedProtein, 100);
+    const totals = { kcal: component.kcal, proteinG: component.proteinG, carbsG: component.carbsG, fatG: component.fatG, fiberG: component.fiberG };
+    return { day: 'Dia ' + index, energyTargetKcal: 1800, meals: [{ name: 'Almoço', targets: { kcalTarget: 1800 }, proteinTargetG: 40, components: [component], totals }], totals };
+  })
+};
+const weeklyBefore = weeklyApi.weeklyMenuMetrics(weeklyPlan);
+const optimized = weeklyApi.optimizeWeeklyMenu(weeklyPlan, weeklyApi.assessmentFoodConstraints());
+assert.equal(optimized.status, 'optimized');
+assert.equal(weeklyPlan.days.length, 7);
+assert.ok(optimized.objectiveAfter <= optimized.objectiveBefore, 'Weekly objective must not deteriorate');
+assert.ok(optimized.after.uniqueFoods >= optimized.before.uniqueFoods, 'Weekly optimizer must not reduce ingredient variety');
+assert.ok(optimized.after.proteinFamilies >= optimized.before.proteinFamilies, 'Protein-family diversity must not deteriorate');
+assert.equal(weeklyPlan.weeklyTotals.kcal, weeklyPlan.days.reduce((sum, d) => sum + d.totals.kcal, 0), 'Weekly totals must reconcile');
+assert.equal(optimized.version, 'REV-0.9');
+
 assert.ok(catalog.some(food => food.id === 'taco-260' && food.group === 'added_fat'), 'Olive oil entry missing');
 
 db.bodyProfile.targetWeightKg = 35;
