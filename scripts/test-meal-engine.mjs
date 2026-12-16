@@ -86,6 +86,14 @@ const repeatScore = api.scoreFoodSubstitution(chickenForSwap, 100, repeatedCandi
 }, 0, 0, 0);
 assert.ok(repeatScore.score > freshScore.score, 'Weekly repetition must be penalized');
 assert.equal(repeatScore.repeatCount, 1);
+const savedCatalog = catalog.slice();
+const unavailableFood = { ...chickenForSwap, id: 'test-unavailable', available: false };
+const stockLimitedFood = { ...chickenForSwap, id: 'test-stock-limited', available: true, stockGrams: 10 };
+catalog.splice(0, catalog.length, chickenForSwap, unavailableFood, stockLimitedFood);
+const blockedCandidates = api.findEquivalentFoods(chickenForSwap, 100, api.assessmentFoodConstraints(), new Set(), { days: [] }, 0, 0, 0);
+assert.equal(blockedCandidates.length, 0, 'Unavailable and insufficient-stock candidates must be filtered');
+catalog.splice(0, catalog.length, ...savedCatalog);
+
 
 
 const substitutionPlan = {
