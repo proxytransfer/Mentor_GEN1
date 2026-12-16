@@ -25,3 +25,13 @@ Transformar uma recomendação da REV 1.0 em uma nova versão nutricional revis�
 - Compilação do script inline completo após a alteração.
 - Teste isolado da função real de aprovação com dependências controladas: arquivamento, sete recalculações, energia, estado de rascunho e nova aprovação.
 - Testes completos Node/browser/Android e sincronização Supabase real não são declarados aprovados antecipadamente.
+
+## Integração e publicação
+- PR #48: merged em `main`.
+- Commit de integração: `5d219a3492e3ef95af5057eaf8786e36e1f6f2a2`.
+- Deploy Render: `dep-dch0r76k1f9s73bbeou0` — `live`.
+- Script inline completo compilado após merge.
+- Função real de aprovação executada isoladamente com dependências controladas: versão aprovada arquivada, sete dias recalculados, ajuste energético aplicado, nova versão em rascunho e reaprovação exigida.
+
+## Validação ainda pendente
+Não foram executados o script completo via Node.js, teste visual em navegador/Android ou sincronização de ponta a ponta em sessão Supabase real. A publicação do serviço foi confirmada como `live`, sem inferir a partir disso a aprovação desses testes.
