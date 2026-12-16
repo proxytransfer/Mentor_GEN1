@@ -202,14 +202,14 @@ assert.equal(api.adaptiveRecalibrationDecision([
 ],'fat_loss',0.5).status,'insufficient_data');
 
 const decliningLoads = {
- '2026-11-10':[{exercise:'Leg press',load:100},{exercise:'Supino',load:60}],
- '2026-11-11':[{exercise:'Remada',load:50}],
+ '2026-11-12':[{exercise:'Leg press',load:100},{exercise:'Supino',load:60}],
+ '2026-11-13':[{exercise:'Remada',load:50}],
  '2026-12-02':[{exercise:'Leg press',load:85},{exercise:'Supino',load:51}],
  '2026-12-03':[{exercise:'Remada',load:42}]
 };
 const loadTrend = api.trainingLoadTrend(decliningLoads,'2026-12-08');
 assert.equal(loadTrend.matchedExercises,3);
-assert.equal(loadTrend.changePct,-14);
+assert.equal(loadTrend.changePct,-15.3);
 const loadDropBlocksRestriction = api.adaptiveRecalibrationDecision(adaptive,'fat_loss',0.5,decliningLoads);
 assert.equal(loadDropBlocksRestriction.adjustmentPct,0,'A decline of at least 10% in matched exercise loads must block energy restriction');
 
