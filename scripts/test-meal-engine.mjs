@@ -82,7 +82,7 @@ assert.ok(Number.isFinite(equivalent.metrics.score), 'Candidate ranking score mu
 const repeatedCandidate = { ...chickenForSwap, id: 'test-repeat', costPer100g: 2 };
 const freshScore = api.scoreFoodSubstitution(chickenForSwap, 100, repeatedCandidate, 100, { days: [] }, 0, 0, 0);
 const repeatScore = api.scoreFoodSubstitution(chickenForSwap, 100, repeatedCandidate, 100, {
-  days: [{ meals: [{ components: [{ foodId: 'test-repeat' }] }] }]
+  days: [{ meals: [{ components: [] }, { components: [{ foodId: 'test-repeat' }] }] }]
 }, 0, 0, 0);
 assert.ok(repeatScore.score > freshScore.score, 'Weekly repetition must be penalized');
 assert.equal(repeatScore.repeatCount, 1);
