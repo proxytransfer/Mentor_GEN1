@@ -54,4 +54,5 @@ Passar da otimização isolada de cada dia para uma segunda etapa que avalia e m
 - Branch: feat/weekly-menu-optimizer-rev-0-9
 - PR #46: merged — https://github.com/proxytransfer/Mentor_GEN1/pull/46
 - Commit de integração: 4a843ca52042af667eb2828c8a9854ab34935e00
-- Deploy Render: aguardando publicação do commit de integração.
+- Deploy Render do código REV 0.9: dep-dcgvmuek1f9s73ba3000 — live.
+- URL publicada: https://mentor-gen1-nivel2.onrender.com
