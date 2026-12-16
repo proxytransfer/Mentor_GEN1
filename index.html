@@ -1782,7 +1782,7 @@ function showFoodSubstitutions(week,dayIndex,mealIndex,componentIndex){
  if(!component)return alert('Alimento não encontrado no plano.');
  const original=getNutritionFood(component.foodId);
  if(!original)return alert('O alimento original não está mais disponível na base.');
- const rules=assessmentFoodConstraints(),used=new Set(plan.days[dayIndex].meals.flatMap(m=>m.components).filter((x,ci)=>!(m===meal&&ci===componentIndex)).map(x=>x.foodId));
+ const rules=assessmentFoodConstraints(),used=new Set(plan.days[dayIndex].meals.flatMap((m,mi)=>m.components.filter((x,ci)=>!(mi===mealIndex&&ci===componentIndex)).map(x=>x.foodId)));
  const candidates=findEquivalentFoods(original,Number(component.portionGrams)||100,rules,used,plan,dayIndex,mealIndex,componentIndex);
  const root=$('substitutionOptions-'+week+'-'+dayIndex+'-'+mealIndex+'-'+componentIndex);
  if(!root)return;
@@ -1797,7 +1797,7 @@ function applyFoodSubstitution(week,dayIndex,mealIndex,componentIndex,foodId){
  if(!component)return alert('Alimento não encontrado no plano.');
  const original=getNutritionFood(component.foodId),candidate=getNutritionFood(foodId);
  if(!original||!candidate)return alert('Alimento original ou substituto não encontrado na base.');
- const rules=assessmentFoodConstraints(),used=new Set(plan.days[dayIndex].meals.flatMap(m=>m.components).filter((x,ci)=>!(m===meal&&ci===componentIndex)).map(x=>x.foodId));
+ const rules=assessmentFoodConstraints(),used=new Set(plan.days[dayIndex].meals.flatMap((m,mi)=>m.components.filter((x,ci)=>!(mi===mealIndex&&ci===componentIndex)).map(x=>x.foodId)));
  const selected=findEquivalentFoods(original,Number(component.portionGrams)||100,rules,used,plan,dayIndex,mealIndex,componentIndex).find(x=>x.food.id===foodId);
  if(!selected)return alert('Esta alternativa deixou de atender aos critérios. Atualize a lista e tente novamente.');
  if(plan.status==='approved'){db.mealPlanHistory=db.mealPlanHistory||[];db.mealPlanHistory.push(JSON.parse(JSON.stringify(plan)));}
@@ -1810,24 +1810,6 @@ function applyFoodSubstitution(week,dayIndex,mealIndex,componentIndex,foodId){
 }
 function substituteMealComponent(week,dayIndex,mealIndex,componentIndex){
  showFoodSubstitutions(week,dayIndex,mealIndex,componentIndex);
-}
-function substituteMealComponent(week,dayIndex,mealIndex,componentIndex){
- const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
- if(connection&&connection.role==='mentee')return alert('Somente o mentor pode substituir alimentos.');
- const plan=db.mealPlans&&db.mealPlans[week],meal=plan?.days?.[dayIndex]?.meals?.[mealIndex],component=meal?.components?.[componentIndex];
- if(!component)return alert('Alimento não encontrado no plano.');
- const original=allNutritionFoods().find(x=>x.id===component.foodId);
- if(!original)return alert('O alimento original não está mais disponível na base.');
- const rules=assessmentFoodConstraints(),used=new Set(plan.days[dayIndex].meals.flatMap(m=>m.components).filter(x=>x.foodId!==component.foodId).map(x=>x.foodId));
- const replacement=findEquivalentFood(original,Number(component.portionGrams)||100,rules,used);
- if(!replacement)return alert('Não há substituição equivalente disponível nesta categoria sem repetir alimentos do dia. Amplie a base nutricional ou revise as exclusões.');
- if(plan.status==='approved'){db.mealPlanHistory=db.mealPlanHistory||[];db.mealPlanHistory.push(JSON.parse(JSON.stringify(plan)));}
- const previousGrams=component.portionGrams,next=mealComponent(replacement.food,replacement.grams);
- meal.components[componentIndex]=next;
- plan.substitutionHistory=plan.substitutionHistory||[];
- plan.substitutionHistory.push({at:new Date().toISOString(),day:plan.days[dayIndex].day,meal:meal.name,fromFoodId:original.id,fromFood:original.name,toFoodId:replacement.food.id,toFood:replacement.food.name,fromGrams:previousGrams,toGrams:replacement.grams,macroDistance:Number(replacement.score.toFixed(4))});
- recalculateMealPlanTotals(plan);plan.status='draft';delete plan.approvedAt;delete plan.approvedBy;
- persist();renderMealPlanUI();
 }
 function renderMealPlanUI(){
  const root=$("mealPlanOutput");if(!root)return;
