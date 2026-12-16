@@ -1569,11 +1569,15 @@ function distributeMealTargets(dayPlan,targetKcal,proteinTargetG,settings,mealTi
  }
  signals.forEach((hits,i)=>{if(hits>=2)weights[i]*=1.06;});
  const sum=weights.reduce((a,b)=>a+b,0),kcalTargets=weights.map(w=>targetKcal*w/sum);
- const proteinTargets=meals.map(()=>proteinTargetG/meals.length);
+ const proteinTargets=meals.map(()=>proteinTargetG/meals.length),carbWeights=weights.slice(),fatWeights=weights.slice();
+ if(workout!==null&&settings.trainingType!=='none'){
+  meals.forEach((meal,i)=>{const clock=parseMealClock(mealTimes[i]);if(clock===null)return;let delta=clock-workout;if(delta>720)delta-=1440;if(delta< -720)delta+=1440;if(delta>=-180&&delta<=-45)carbWeights[i]*=1.15;else if(delta> -45&&delta<=150){carbWeights[i]*=1.20;fatWeights[i]*=.85;}});
+ }
+ const carbSum=carbWeights.reduce((a,b)=>a+b,0),fatSum=fatWeights.reduce((a,b)=>a+b,0);
  const fatDailyG=Math.max(0,targetKcal*.30/9),carbDailyG=Math.max(0,(targetKcal-proteinTargetG*4-fatDailyG*9)/4);
  const result=meals.map((meal,i)=>({
   name:meal.name,kcalTarget:Math.round(kcalTargets[i]),proteinTargetG:Number(proteinTargets[i].toFixed(1)),
-  carbsTargetG:Number((carbDailyG*weights[i]/sum).toFixed(1)),fatTargetG:Number((fatDailyG*weights[i]/sum).toFixed(1)),
+  carbsTargetG:Number((carbDailyG*carbWeights[i]/carbSum).toFixed(1)),fatTargetG:Number((fatDailyG*fatWeights[i]/fatSum).toFixed(1)),
   appetiteSignals:signals[i]||0,weight:Number((weights[i]/sum).toFixed(4))
  }));
  if(result.length)result[result.length-1].kcalTarget+=targetKcal-result.reduce((a,x)=>a+x.kcalTarget,0);
@@ -1629,7 +1633,7 @@ function optimizeMenuDayPortions(dayPlan,targetKcal,proteinTargetG,settings,dayI
  const total=()=>sumMealComponents(dayPlan.meals.flatMap(m=>m.components));
  const fatTargetG=settings.week>=3?fatTarget(proteinTargetG,settings.fatRatioMode,settings.week):null;
  const proteinUpperG=proteinTargetG*1.15;
- const score=(t,perMeal)=>Math.abs(t.kcal-targetKcal)+Math.max(0,proteinTargetG-t.proteinG)*20+Math.max(0,t.proteinG-proteinUpperG)*20+(fatTargetG?Math.max(0,t.fatG-fatTargetG)*12:0)+perMeal.reduce((sum,m,i)=>sum+Math.abs(m.kcal-mealTargets[i].kcalTarget)*.30+Math.abs(m.proteinG-mealTargets[i].proteinTargetG)*12,0);
+ const score=(t,perMeal)=>Math.abs(t.kcal-targetKcal)+Math.max(0,proteinTargetG-t.proteinG)*20+Math.max(0,t.proteinG-proteinUpperG)*20+(fatTargetG?Math.max(0,t.fatG-fatTargetG)*12:0)+perMeal.reduce((sum,m,i)=>sum+Math.abs(m.kcal-mealTargets[i].kcalTarget)*.30+Math.abs(m.proteinG-mealTargets[i].proteinTargetG)*12+Math.abs(m.carbsG-mealTargets[i].carbsTargetG)*1.2+Math.abs(m.fatG-mealTargets[i].fatTargetG)*1.0,0);
  const initialMeals=dayPlan.meals.map(m=>sumMealComponents(m.components));
  let beam=[{grams:[],totals:total(),mealTotals:initialMeals,score:score(total(),initialMeals)}];
  for(let j=0;j<flexible.length;j++){
