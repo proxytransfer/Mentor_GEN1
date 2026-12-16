@@ -1884,7 +1884,7 @@ function reoptimizeWeeklyMenu(week){
 function measuredBaselineFromFoodLogs(){
  const days=Object.entries(db.foods||{}).filter(([date,items])=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Array.isArray(items)&&items.length);
  const avgFor=key=>{
-  const valid=days.filter(([,items])=>items.every(x=>x[key]!==null&&x[key]!==undefined&&Number.isFinite(Number(x[key]))));
+  const valid=days.filter(([,items])=>items.every(x=>x[key]!==null&&x[key]!==undefined&&Number.isFinite(Number(x[key]))&&(x.baselineEvidence?.[key]===true||Number(x[key])>0)));
   if(valid.length<3)return null;
   return Number((valid.reduce((sum,[,items])=>sum+items.reduce((n,x)=>n+Number(x[key]),0),0)/valid.length).toFixed(1));
  };
@@ -2138,7 +2138,7 @@ function saveBaselineWithEngine(){
 function addFoodWithEngine(){
 const name=$('foodName').value.trim();if(!name)return alert('Informe o alimento.');
 const provided=['foodProtein','foodCarbs','foodFat'].map(id=>$(id).value.trim()).filter(value=>value!=='');if(provided.length<2)return alert('Informe pelo menos dois macronutrientes para registrar uma porção com dados úteis.');
-(db.foods[day]??=[]).push({meal:$('mealType').value,name,qty:$('foodQty').value,protein:num('foodProtein'),carbsTotal:num('foodCarbs'),sugar:num('foodSugar'),fat:num('foodFat'),fruitGrams:num('foodFruit'),refined:num('foodRefined'),fiber:$('foodFiber').checked});
+(db.foods[day]??=[]).push({meal:$('mealType').value,name,qty:$('foodQty').value,protein:num('foodProtein'),carbsTotal:num('foodCarbs'),sugar:num('foodSugar'),fat:num('foodFat'),fruitGrams:num('foodFruit'),refined:num('foodRefined'),fiber:$('foodFiber').checked,baselineEvidence:{protein:num('foodProtein')>0,sugar:num('foodSugar')>0,refined:num('foodRefined')>0}});
 ['foodName','foodQty','foodProtein'].forEach(k=>$(k).value='');['foodSugar','foodCarbs','foodFat','foodFruit','foodRefined'].forEach(k=>$(k).value='0');$('foodFiber').checked=false;persist();
 }
 function sumFoodsWithEngine(){
