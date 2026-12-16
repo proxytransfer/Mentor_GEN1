@@ -9,7 +9,7 @@
 - Context hydration from the saved food assessment, body profile, meal-plan settings, current recorded weight, and measured food logs.
 - Automatic meal-count and schedule resolution from already stored answers.
 - Energy/protein fallback estimates using stored weight and goal when a complete clinical calculation is unavailable. Such estimates are explicitly marked and cannot be mentor-approved until reviewed.
-- Measured baseline derivation from at least three complete food-log days; explicit gram quantities in the assessment are accepted only when units are present.
+- Measured baseline derivation from at least three complete food-log days with positive values or explicit evidence markers; zero-default form fields are not mistaken for measured zero. Explicit gram quantities in the assessment are accepted only when units are present.
 - Unknown sugar/refined-carbohydrate baselines remain unknown instead of being converted into zero-gram targets.
 - Baseline fields are optional; no repeat questionnaire is required to generate a draft.
 - Allergy exclusions are applied during generation; mentor confirmation remains required before approval when allergies/intolerances were declared.
