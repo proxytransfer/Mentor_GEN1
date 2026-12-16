@@ -230,3 +230,8 @@ Carboidratos totais são exibidos apenas como informação e não recebem corte 
 ## REV 1.0 — Ciclo adaptativo de execução
 
 A REV 1.0 compara médias dos registros alimentares reais dos últimos sete dias com o cardápio semanal, mede cobertura dos dados, identifica desvios de energia/proteína e interpreta sinais registrados de fome/saciedade. A análise é armazenada no plano e aguarda revisão do mentor. Registros incompletos não são tratados como zero; nenhuma meta, porção ou plano aprovado é alterado automaticamente. Reutiliza a recalibração semanal existente e não exige migração do Supabase.
+
+
+## REV 1.1 — Recalibração aprovada pelo mentor
+
+A análise da REV 1.0 passa a persistir a decisão numérica da tendência semanal. O mentor pode manter o plano atual ou aprovar explicitamente um ajuste energético conservador (limite operacional de ±5%) quando houver recomendação válida. A aprovação arquiva a versão aprovada de origem, clona o plano, recalcula a distribuição diária de energia e metas por refeição usando `distributeMealTargets` e `optimizeMenuDayPortions`, reaplica o otimizador global de sete dias e grava uma nova versão como rascunho. A meta proteica e as regras de açúcar/refinados, teto de frutas e fibras permanecem preservadas. O participante só recebe a nova versão após aprovação posterior do mentor. Sem migração de banco; histórico e decisões ficam no JSONB existente.

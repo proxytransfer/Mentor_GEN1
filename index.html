@@ -1776,18 +1776,70 @@ function generateExecutionReview(week){
  const weekly=(db.weeklyCheckins||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  const trend=adaptiveRecalibrationDecision(weekly,plan.settings?.goalMode,plan.settings?.goalPace,db.workouts||{});
  if(trend.status==="insufficient_data")suggestions.push({code:"trend_data",severity:"info",text:"Tendência corporal: "+trend.reason});
- else suggestions.push({code:"trend",severity:"info",text:"Tendência de peso: "+Number(trend.weeklyRate).toFixed(2)+" kg/semana. "+trend.reason+" Variação energética sugerida pelo motor: "+Number(trend.adjustmentPct||0)+"%; exige avaliação e aprovação do mentor."});
- const review={version:"1.0",createdAt:new Date().toISOString(),windowStart:snap.windowStart,windowEnd:snap.windowEnd,snapshot:snap,suggestions,status:"pending_mentor_review"};
+ else suggestions.push({code:"trend",severity:"info",text:"Tendência de peso: "+Number(trend.weeklyRateKg).toFixed(2)+" kg/semana. "+trend.reason+" Variação energética sugerida pelo motor: "+Number(trend.adjustmentPct||0)+"%; exige avaliação e aprovação do mentor."});
+ const review={version:"1.0",createdAt:new Date().toISOString(),windowStart:snap.windowStart,windowEnd:snap.windowEnd,snapshot:snap,trend,suggestions,status:"pending_mentor_review"};
  plan.executionReviews=Array.isArray(plan.executionReviews)?plan.executionReviews:[];plan.executionReviews.push(review);plan.executionReviews=plan.executionReviews.slice(-12);
  persist();renderMealPlanUI();renderDailyMenuTab();
  alert("Análise de execução gerada. Nenhuma meta ou plano foi alterado; revise as recomendações antes de criar uma nova versão.");
 }
+function approveExecutionRecalibration(week,reviewIndex){
+ const connection=JSON.parse(localStorage.getItem(KEY+"_connection")||"null");
+ if(connection&&connection.role==="mentee")return alert("Somente o mentor pode aprovar uma recalibração.");
+ const current=db.mealPlans?.[week],review=current?.executionReviews?.[reviewIndex];
+ if(!current||!review||review.status!=="pending_mentor_review")return alert("Esta análise não está mais aguardando decisão.");
+ if(current.status!=="approved")return alert("A versão de origem precisa estar aprovada antes de gerar uma recalibração.");
+ const pct=Number(review.trend?.adjustmentPct);
+ if(!Number.isFinite(pct)||pct===0||Math.abs(pct)>5)return alert("A análise não contém um ajuste energético válido para aprovação. Mantenha o plano ou gere nova análise.");
+ const currentEnergy=Number(current.settings?.energyTargetKcal)||Number(current.settings?.clinicalCalculation?.energyTargetKcal)||0;
+ if(!currentEnergy)return alert("A meta energética original não está disponível.");
+ const nextEnergy=Math.round(currentEnergy*(1+pct/100));
+ if(nextEnergy<500||nextEnergy>8000)return alert("A meta recalculada ficaria fora do intervalo operacional de 500 a 8.000 kcal/dia.");
+ const proteinTarget=Number(current.progressiveProteinTargetG)||Number(current.settings?.proteinTargetG);
+ if(!proteinTarget)return alert("A meta proteica não está disponível; a versão atual foi preservada.");
+ const previous=JSON.parse(JSON.stringify(current));
+ db.mealPlanHistory=db.mealPlanHistory||[];
+ db.mealPlanHistory.push(previous);
+ const next=JSON.parse(JSON.stringify(current)),settings=next.settings;
+ settings.energyTargetKcal=nextEnergy;
+ if(settings.clinicalCalculation&&typeof settings.clinicalCalculation==="object")settings.clinicalCalculation.energyTargetKcal=nextEnergy;
+ const mealTimes=next.personalization?.mealTimes?.length?next.personalization.mealTimes:resolveMealTimes(settings,assessmentMealTimes());
+ next.days.forEach((dayPlan,index)=>{
+  const allocation=trainingDayAllocation(settings,index,nextEnergy);
+  const mealTargets=distributeMealTargets(dayPlan,allocation.targetKcal,proteinTarget,settings,mealTimes);
+  optimizeMenuDayPortions(dayPlan,allocation.targetKcal,proteinTarget,settings,index,mealTargets);
+ });
+ recalculateMealPlanTotals(next);
+ next.weeklyOptimization=optimizeWeeklyMenu(next,assessmentFoodConstraints());
+ const approvedReview=next.executionReviews[reviewIndex];
+ approvedReview.status="approved_for_recalibration";
+ approvedReview.mentorDecisionAt=new Date().toISOString();
+ approvedReview.approvedAdjustmentPct=pct;
+ next.status="draft";
+ delete next.approvedAt;delete next.approvedBy;
+ next.recalibration={version:"REV-1.1",createdAt:new Date().toISOString(),sourcePlanGeneratedAt:current.generatedAt||null,sourceEnergyKcal:currentEnergy,targetEnergyKcal:nextEnergy,adjustmentPct:pct,reviewIndex,decision:"mentor_approved",requiresReapproval:true};
+ next.generatedAt=new Date().toISOString();
+ db.mealPlans[week]=next;
+ persist();renderMealPlanUI();renderDailyMenuTab();
+ alert("Nova versão recalculada em rascunho: "+currentEnergy+" → "+nextEnergy+" kcal/dia ("+(pct>0?"+":"")+pct+"%). Revise porções, macros e os sete dias antes de aprovar e publicar.");
+}
+function retainExecutionPlan(week,reviewIndex){
+ const connection=JSON.parse(localStorage.getItem(KEY+"_connection")||"null");
+ if(connection&&connection.role==="mentee")return alert("Somente o mentor pode registrar esta decisão.");
+ const plan=db.mealPlans?.[week],review=plan?.executionReviews?.[reviewIndex];
+ if(!review||review.status!=="pending_mentor_review")return alert("Esta análise não está mais aguardando decisão.");
+ review.status="retained_current_plan";
+ review.mentorDecisionAt=new Date().toISOString();
+ persist();renderMealPlanUI();renderDailyMenuTab();
+}
 function executionFeedbackPanel(plan,week,canEdit){
- const reviews=Array.isArray(plan.executionReviews)?plan.executionReviews:[],r=reviews[reviews.length-1],fmt=x=>x==null?"—":Number(x).toFixed(1);
+ const reviews=Array.isArray(plan.executionReviews)?plan.executionReviews:[],index=reviews.length-1,r=reviews[index],fmt=x=>x==null?"—":Number(x).toFixed(1);
  const button=canEdit?"<button class='btn secondary' onclick='generateExecutionReview("+week+")'>Analisar execução dos últimos 7 dias</button>":"";
  if(!r)return "<div class='card'><b>REV 1.0 · Execução e aprendizagem</b><p class='muted'>Compare os registros reais com as médias do cardápio. A análise exige registros suficientes e não altera metas automaticamente.</p>"+button+"</div>";
- const x=r.snapshot||{},items=(r.suggestions||[]).map(v=>"<div class='entry'><b>"+(v.severity==="review"?"Revisar · ":v.severity==="ok"?"Alinhado · ":"Informação · ")+"</b>"+esc(v.text)+"</div>").join("");
- return "<div class='card'><b>REV 1.0 · Análise de execução</b><p class='muted'>Janela: "+esc(r.windowStart)+" a "+esc(r.windowEnd)+" · gerada em "+new Date(r.createdAt).toLocaleString("pt-BR")+".</p><div class='evo-food-detail'><div><strong>"+x.recordedDays+"/7</strong><span>Dias com alimentos</span></div><div><strong>"+fmt(x.actualProteinG)+" g</strong><span>Proteína média registrada</span></div><div><strong>"+fmt(x.actualKcal)+" kcal</strong><span>Energia média registrada</span></div><div><strong>"+x.energyCoverage+"/7</strong><span>Dias com kcal completas</span></div></div><p class='muted'>Referência do cardápio: "+fmt(x.plannedProteinG)+" g de proteína e "+fmt(x.plannedKcal)+" kcal/dia. Cobertura de proteína: "+x.proteinCoverage+"/7 dias. Fome média: "+fmt(x.avgHunger)+" · saciedade média: "+fmt(x.avgSatiety)+".</p>"+items+"<p class='muted'>Estado: aguardando revisão do mentor. Esta análise não substitui avaliação clínica e não altera o cardápio aprovado.</p>"+button+"</div>";
+ const x=r.snapshot||{},trend=r.trend||{},items=(r.suggestions||[]).map(v=>"<div class='entry'><b>"+(v.severity==="review"?"Revisar · ":v.severity==="ok"?"Alinhado · ":"Informação · ")+"</b>"+esc(v.text)+"</div>").join("");
+ const pending=r.status==="pending_mentor_review",adjustment=Number(trend.adjustmentPct)||0;
+ const decision=pending&&canEdit?(plan.status==="approved"&&adjustment!==0&&Math.abs(adjustment)<=5?"<button class='btn primary' onclick='approveExecutionRecalibration("+week+","+index+")'>Aprovar ajuste e gerar nova versão</button>":"")+"<button class='btn secondary' onclick='retainExecutionPlan("+week+","+index+")'>Manter plano atual</button>":"";
+ const state=r.status==="approved_for_recalibration"?"Ajuste aprovado; nova versão em rascunho.":r.status==="retained_current_plan"?"Mentor manteve o plano atual.":pending?"Aguardando decisão do mentor.":"Análise revisada.";
+ return "<div class='card'><b>REV 1.0 / 1.1 · Execução e recalibração</b><p class='muted'>Janela: "+esc(r.windowStart)+" a "+esc(r.windowEnd)+" · gerada em "+new Date(r.createdAt).toLocaleString("pt-BR")+".</p><div class='evo-food-detail'><div><strong>"+x.recordedDays+"/7</strong><span>Dias com alimentos</span></div><div><strong>"+fmt(x.actualProteinG)+" g</strong><span>Proteína média registrada</span></div><div><strong>"+fmt(x.actualKcal)+" kcal</strong><span>Energia média registrada</span></div><div><strong>"+x.energyCoverage+"/7</strong><span>Dias com kcal completas</span></div></div><p class='muted'>Referência do cardápio: "+fmt(x.plannedProteinG)+" g de proteína e "+fmt(x.plannedKcal)+" kcal/dia. Cobertura de proteína: "+x.proteinCoverage+"/7 dias. Fome média: "+fmt(x.avgHunger)+" · saciedade média: "+fmt(x.avgSatiety)+".</p>"+items+"<p class='muted'>Tendência: "+esc(trend.reason||"sem proposta energética disponível")+(adjustment?" Ajuste proposto: "+(adjustment>0?"+":"")+adjustment+"%.":" Sem alteração energética sugerida.")+"</p><p class='muted'>Estado: "+state+" A nova versão exige revisão e aprovação antes de ser disponibilizada ao participante.</p>"+decision+button+"</div>";
 }
 function weeklyOptimizationPanel(plan,week,canEdit){
  const result=plan.weeklyOptimization||{},after=result.after||weeklyMenuMetrics(plan),fmt=x=>Number(x||0).toFixed(1);

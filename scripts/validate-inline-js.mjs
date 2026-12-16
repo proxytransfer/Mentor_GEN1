@@ -43,6 +43,11 @@ assert.match(source, /function\s+executionFeedbackSnapshot\s*\(/, 'Execution fee
 assert.match(source, /function\s+generateExecutionReview\s*\(/, 'Adaptive execution review is missing');
 assert.match(source, /function\s+executionFeedbackPanel\s*\(/, 'Execution feedback panel is missing');
 assert.match(source, /pending_mentor_review/, 'Mentor review gate is missing');
+assert.match(source, /function\s+approveExecutionRecalibration\s*\(/, 'Mentor-approved recalibration action is missing');
+assert.match(source, /function\s+retainExecutionPlan\s*\(/, 'Keep-current-plan decision is missing');
+assert.match(source, /approved_for_recalibration/, 'Approved recalibration state is missing');
+assert.match(source, /retained_current_plan/, 'Retained plan decision state is missing');
+assert.match(source, /requiresReapproval:true/, 'Recalibrated draft approval gate is missing');
 assert.match(source, /function\s+optimizeWeeklyMenu\s*\(/, 'Seven-day global optimizer is missing');
 assert.match(source, /function\s+weeklyMenuObjective\s*\(/, 'Weekly multi-objective score is missing');
 assert.match(source, /function\s+reoptimizeWeeklyMenu\s*\(/, 'Mentor weekly reoptimization control is missing');
