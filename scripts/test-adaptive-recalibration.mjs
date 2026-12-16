@@ -1,0 +1,24 @@
+#!/usr/bin/env node
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+const html=readFileSync(process.argv[2]||'index.html','utf8');
+const start=html.lastIndexOf('<script>'),end=html.indexOf('</script>',start);
+assert.ok(start>=0&&end>start,'Inline application script missing');
+const source=html.slice(start+8,end);
+new Function(source);
+const begin=source.indexOf('function adaptiveRecalibrationDecision(');
+assert.ok(begin>=0,'Adaptive decision engine missing');
+const finish=source.indexOf('\nfunction ',begin+10);
+const fn=source.slice(begin,finish<0?source.length:finish);
+const decide=new Function(fn+';return adaptiveRecalibrationDecision;')();
+const a=[{date:'2026-12-01',weightKg:96,waistCm:105,adherencePct:90,performance:3,recovery:4},{date:'2026-12-08',weightKg:96.1,waistCm:105.2,adherencePct:92,performance:3,recovery:4}];
+assert.equal(decide(a,'fat_loss',.5).adjustmentPct,-3);
+assert.equal(decide([a[0],{...a[1],waistCm:103.8}],'fat_loss',.5).adjustmentPct,0);
+assert.equal(decide([a[0],{...a[1],adherencePct:65}],'fat_loss',.5).adjustmentPct,0);
+assert.equal(decide([a[0],{...a[1],performance:2}],'fat_loss',.5).adjustmentPct,0);
+assert.equal(decide([a[0]],'fat_loss',.5).status,'insufficient_data');
+assert.equal(decide([a[0],{...a[1],date:'2026-12-04'}],'fat_loss',.5).status,'insufficient_data');
+assert.equal(decide([a[0],{...a[1],weightKg:94}],'fat_loss',.5).adjustmentPct,5);
+assert.equal(decide([a[0],{...a[1],weightKg:96.05}],'muscle_gain',.5).adjustmentPct,3);
+assert.equal(decide([a[0],{...a[1],weightKg:96.4}],'maintenance',0).adjustmentPct,-3);
+console.log('PASS: REV 0.6 weekly trend, waist, adherence, performance, recovery and conservative energy adjustments.');
