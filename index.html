@@ -1759,8 +1759,8 @@ function executionFeedbackSnapshot(plan){
  const plannedKcal=Number(plan.weeklyTotals?.kcal)/Math.max(1,plan.days?.length||7),plannedProtein=Number(plan.weeklyTotals?.proteinG)/Math.max(1,plan.days?.length||7);
  const proteinRows=records.filter(x=>x.proteinG!==null),energyRows=records.filter(x=>x.kcal!==null);
  const avg=rows=>rows.length?rows.reduce((n,x)=>n+x,0)/rows.length:null;
- const hunger=records.map(x=>Number(String(x.checkin.hungerBefore||"").match(/(?:^|\\D)(10|[0-9])(?:\\D|$)/)?.[1])).filter(Number.isFinite);
- const satiety=records.map(x=>Number(String(x.checkin.satietyAfter||"").match(/(?:^|\\D)(10|[0-9])(?:\\D|$)/)?.[1])).filter(Number.isFinite);
+ const hunger=records.map(x=>Number(String(x.checkin.hungerBefore||"").match(/(?:^|\D)(10|[0-9])(?:\D|$)/)?.[1])).filter(Number.isFinite);
+ const satiety=records.map(x=>Number(String(x.checkin.satietyAfter||"").match(/(?:^|\D)(10|[0-9])(?:\D|$)/)?.[1])).filter(Number.isFinite);
  return {windowStart:dates[0],windowEnd:dates[6],recordedDays:records.length,records,plannedKcal:Number.isFinite(plannedKcal)?plannedKcal:null,plannedProteinG:Number.isFinite(plannedProtein)?plannedProtein:null,actualKcal:avg(energyRows.map(x=>x.kcal)),actualProteinG:avg(proteinRows.map(x=>x.proteinG)),energyCoverage:energyRows.length,proteinCoverage:proteinRows.length,avgHunger:hunger.length?avg(hunger):null,avgSatiety:satiety.length?avg(satiety):null};
 }
 function generateExecutionReview(week){
