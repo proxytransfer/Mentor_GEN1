@@ -20,7 +20,7 @@ function extract(name) {
   return source.slice(start, end < 0 ? source.length : end);
 }
 const names = [
-  'trainingLoadTrend', 'adaptiveRecalibrationDecision', 'normalizePreferenceText', 'assessmentProteinRules', 'proteinFoodFamily', 'calculateClinicalTargets', 'findEquivalentFood', 'substituteMealComponent',
+  'trainingLoadTrend', 'adaptiveRecalibrationDecision', 'normalizePreferenceText', 'assessmentProteinRules', 'proteinFoodFamily', 'calculateClinicalTargets', 'findEquivalentFood', 'foodSubstitutionWeekUse', 'scoreFoodSubstitution', 'findEquivalentFoods', 'applyFoodSubstitution', 'substituteMealComponent',
   'foodPreferenceScore', 'assessmentFoodConstraints', 'foodIsExcluded',
   'mealComponent', 'sumMealComponents', 'parseMealClock', 'resolveMealTimes', 'mealAppetiteSignals', 'distributeMealTargets', 'buildMenuDay', 'trainingDayAllocation', 'optimizeMenuDayPortions', 'progressiveProteinTarget', 'phaseTargets', 'fatTarget', 'recalculateMealPlanTotals', 'adjustMealPortion'
 ];
@@ -74,9 +74,11 @@ db.bodyProfile.targetWeightKg = 35;
 assert.match(api.calculateClinicalTargets({ weightKg: 40, goalMode: 'fat_loss', clinicalProfile: { age: 78, sex: 'female', activity: 'sedentary', pace: 0.5, specialCase: false } }).error, /abaixo de 800 kcal/);
 db.bodyProfile.targetWeightKg = 75;
 const chickenForSwap = catalog.find(x => /frango/i.test(x.name));
-const equivalent = api.findEquivalentFood(chickenForSwap, 120, api.assessmentFoodConstraints(), new Set());
+const equivalent = api.findEquivalentFood(chickenForSwap, 120, api.assessmentFoodConstraints(), new Set(), { days: [] }, 0, 0, 0);
 assert.ok(equivalent && equivalent.food.id !== chickenForSwap.id, 'Equivalent substitution must select another catalog item');
 assert.ok(equivalent.grams >= 5 && equivalent.grams <= 500);
+assert.equal(equivalent.grams % 5, 0, 'Substitute portions must use 5 g increments');
+assert.ok(Number.isFinite(equivalent.metrics.score), 'Candidate ranking score must be finite');
 
 const substitutionPlan = {
   status: 'approved',
@@ -87,18 +89,23 @@ const substitutionPlan = {
 };
 const substitutionDb = { ...db, mealPlans: { 1: substitutionPlan }, mealPlanHistory: [] };
 const substitute = new Function(
-  'db', 'allNutritionFoods', 'nutritionForPortion', 'localStorage', 'KEY',
-  'persist', 'renderMealPlanUI', 'alert',
-  definitions + '; return substituteMealComponent;'
+  'db', 'allNutritionFoods', 'getNutritionFood', 'nutritionForPortion', 'localStorage', 'KEY',
+  'persist', 'renderMealPlanUI', 'renderDailyMenuTab', 'alert',
+  definitions + '; return applyFoodSubstitution;'
 )(
-  substitutionDb, () => catalog, nutritionForPortion, { getItem: () => null }, 'test-key',
-  () => {}, () => {}, message => { throw new Error(message); }
+  substitutionDb, () => catalog, getNutritionFood, nutritionForPortion,
+  { getItem: () => null }, 'test-key', () => {}, () => {}, () => {},
+  message => { throw new Error(message); }
 );
-substitute(1, 0, 0, 0);
+substitute(1, 0, 0, 0, equivalent.food.id);
 assert.equal(substitutionPlan.status, 'draft');
 assert.equal(substitutionDb.mealPlanHistory.length, 1);
 assert.equal(substitutionPlan.substitutionHistory.length, 1);
+assert.equal(substitutionPlan.substitutionHistory[0].engine, 'REV-0.8');
 assert.notEqual(substitutionPlan.substitutionHistory[0].fromFoodId, substitutionPlan.substitutionHistory[0].toFoodId);
+assert.ok(substitutionPlan.substitutionHistory[0].nutrientErrors.energy >= 0);
+assert.ok(substitutionPlan.weeklyTotals.kcal > 0);
+
 
 
 const rules = api.assessmentFoodConstraints();
