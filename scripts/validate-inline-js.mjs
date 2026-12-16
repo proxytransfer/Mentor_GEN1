@@ -38,6 +38,11 @@ assert.match(source, /beam_search_120_states_5g/, 'Beam-search optimizer is miss
 assert.match(html, /id="planGoalMode"/, 'Goal mode selector is missing');
 assert.match(html, /id="planTrainingType"/, 'Training type selector is missing');
 assert.match(html, /id="planTrainingDays"/, 'Training frequency selector is missing');
+assert.match(html, /id="planMealSchedule"/, 'Meal schedule input is missing');
+assert.match(html, /id="planTrainingTime"/, 'Training time input is missing');
+assert.match(html, /id="planMealDistribution"/, 'Meal energy distribution selector is missing');
+assert.match(html, /appetiteTiming/, 'Meal-specific appetite feedback is missing');
+assert.match(source, /function\\s+distributeMealTargets\\s*\\(/, 'Per-meal target distributor is missing');
 assert.match(source, /TACO-4e-curated-3/, 'Expanded nutrition catalog version is missing');
 assert.match(html, /Substituir equivalente/, 'Substitution control is missing');
 console.log('PASS: complete inline script compiles; tabs, meal engine, energy comparison, portion controls and Nível 2 carbohydrate rules are present.');
