@@ -339,6 +339,7 @@ async function loadParticipantState(id,remoteValue){
  if(assessmentError)throw assessmentError;
  if(assessmentRow&&assessmentRow.assessment){db.foodAssessment=assessmentRow.assessment;db.foodAssessmentSavedAt=assessmentRow.saved_at||db.foodAssessmentSavedAt;localStorage.setItem(KEY,JSON.stringify(db));render()}
  else if(Object.keys(db.foodAssessment).length){if(!db.foodAssessmentSavedAt)db.foodAssessmentSavedAt=new Date().toISOString();await syncFoodAssessmentToCloud()}
+ if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();
  renderFoodQuestionnaires(true);
 }
 async function syncToCloud(){
