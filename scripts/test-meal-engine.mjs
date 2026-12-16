@@ -20,7 +20,7 @@ function extract(name) {
   return source.slice(start, end < 0 ? source.length : end);
 }
 const names = [
-  'adaptiveRecalibrationDecision', 'normalizePreferenceText', 'assessmentProteinRules', 'proteinFoodFamily', 'calculateClinicalTargets', 'findEquivalentFood', 'substituteMealComponent',
+  'trainingLoadTrend', 'adaptiveRecalibrationDecision', 'normalizePreferenceText', 'assessmentProteinRules', 'proteinFoodFamily', 'calculateClinicalTargets', 'findEquivalentFood', 'substituteMealComponent',
   'foodPreferenceScore', 'assessmentFoodConstraints', 'foodIsExcluded',
   'mealComponent', 'sumMealComponents', 'buildMenuDay', 'trainingDayAllocation', 'optimizeMenuDayPortions', 'progressiveProteinTarget', 'phaseTargets', 'fatTarget', 'recalculateMealPlanTotals', 'adjustMealPortion'
 ];
@@ -41,7 +41,7 @@ const db = {
 };
 const getNutritionFood = id => catalog.find(food => food.id === id);
 const api = new Function('db', 'allNutritionFoods', 'getNutritionFood', 'nutritionForPortion',
-  definitions + '; return {assessmentFoodConstraints, foodIsExcluded, buildMenuDay, trainingDayAllocation, optimizeMenuDayPortions, progressiveProteinTarget, phaseTargets, proteinFoodFamily, calculateClinicalTargets, findEquivalentFood, adaptiveRecalibrationDecision};'
+  definitions + '; return {assessmentFoodConstraints, foodIsExcluded, buildMenuDay, trainingDayAllocation, optimizeMenuDayPortions, progressiveProteinTarget, phaseTargets, proteinFoodFamily, calculateClinicalTargets, findEquivalentFood, adaptiveRecalibrationDecision, trainingLoadTrend};'
 )(db, () => catalog, getNutritionFood, nutritionForPortion);
 
 const clinicalSettings = { weightKg: 96, goalMode: 'fat_loss', trainingType: 'resistance', clinicalProfile: { age: 37, sex: 'female', activity: 'active', pace: 0.5, specialCase: false } };
@@ -200,6 +200,19 @@ assert.equal(api.adaptiveRecalibrationDecision([adaptive[0]],'fat_loss',0.5).sta
 assert.equal(api.adaptiveRecalibrationDecision([
   adaptive[0],{...adaptive[1],date:'2026-12-04'}
 ],'fat_loss',0.5).status,'insufficient_data');
+
+const decliningLoads = {
+ '2026-11-10':[{exercise:'Leg press',load:100},{exercise:'Supino',load:60}],
+ '2026-11-11':[{exercise:'Remada',load:50}],
+ '2026-12-02':[{exercise:'Leg press',load:85},{exercise:'Supino',load:51}],
+ '2026-12-03':[{exercise:'Remada',load:42}]
+};
+const loadTrend = api.trainingLoadTrend(decliningLoads,'2026-12-08');
+assert.equal(loadTrend.matchedExercises,3);
+assert.equal(loadTrend.changePct,-14);
+const loadDropBlocksRestriction = api.adaptiveRecalibrationDecision(adaptive,'fat_loss',0.5,decliningLoads);
+assert.equal(loadDropBlocksRestriction.adjustmentPct,0,'A decline of at least 10% in matched exercise loads must block energy restriction');
+
 const rapidLoss = api.adaptiveRecalibrationDecision([
   adaptive[0],{...adaptive[1],weightKg:94}
 ],'fat_loss',0.5);
