@@ -1794,14 +1794,14 @@ function approveExecutionRecalibration(week,reviewIndex){
  if(!currentEnergy)return alert("A meta energética original não está disponível.");
  const nextEnergy=Math.round(currentEnergy*(1+pct/100));
  if(nextEnergy<500||nextEnergy>8000)return alert("A meta recalculada ficaria fora do intervalo operacional de 500 a 8.000 kcal/dia.");
+ const proteinTarget=Number(current.progressiveProteinTargetG)||Number(current.settings?.proteinTargetG);
+ if(!proteinTarget)return alert("A meta proteica não está disponível; a versão atual foi preservada.");
  const previous=JSON.parse(JSON.stringify(current));
  db.mealPlanHistory=db.mealPlanHistory||[];
  db.mealPlanHistory.push(previous);
  const next=JSON.parse(JSON.stringify(current)),settings=next.settings;
  settings.energyTargetKcal=nextEnergy;
  if(settings.clinicalCalculation&&typeof settings.clinicalCalculation==="object")settings.clinicalCalculation.energyTargetKcal=nextEnergy;
- const proteinTarget=Number(next.progressiveProteinTargetG)||Number(settings.proteinTargetG);
- if(!proteinTarget)return alert("A meta proteica não está disponível; a versão atual foi preservada.");
  const mealTimes=next.personalization?.mealTimes?.length?next.personalization.mealTimes:resolveMealTimes(settings,assessmentMealTimes());
  next.days.forEach((dayPlan,index)=>{
   const allocation=trainingDayAllocation(settings,index,nextEnergy);
