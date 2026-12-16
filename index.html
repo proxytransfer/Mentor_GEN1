@@ -677,9 +677,10 @@ function applyAdaptiveProposal(){
  $('planProtein').value=String(calculation.proteinTargetG);
  db.mealPlanSettings={...settings,weightKg:weight,energyTargetKcal:adjusted,proteinTargetG:calculation.proteinTargetG,clinicalCalculation:{...calculation,energyTargetKcal:adjusted,adaptiveAdjustmentPct:proposal.adjustmentPct,baseEnergyTargetKcal:base},clinicalCalculationReviewed:true};
  $('clinicalCalculationReviewed').checked=true;
+ const previousPlan=db.mealPlans&&db.mealPlans[settings.week];
  generateMealPlan();
  const plan=db.mealPlans&&db.mealPlans[settings.week];
- if(plan){plan.recalibration={basedOn:{fromDate:proposal.fromDate,toDate:proposal.toDate,weeklyRateKg:proposal.weeklyRateKg,adherencePct:proposal.adherencePct,waistDeltaCm:proposal.waistDeltaCm},adjustmentPct:proposal.adjustmentPct,reason:proposal.reason,createdAt:new Date().toISOString()};persist();renderMealPlanUI();alert('Nova versão gerada como rascunho. O plano aprovado anterior foi preservado no histórico; aprove somente após revisar.');}
+ if(plan&&plan!==previousPlan){plan.recalibration={basedOn:{fromDate:proposal.fromDate,toDate:proposal.toDate,weeklyRateKg:proposal.weeklyRateKg,adherencePct:proposal.adherencePct,waistDeltaCm:proposal.waistDeltaCm},adjustmentPct:proposal.adjustmentPct,reason:proposal.reason,createdAt:new Date().toISOString()};persist();renderMealPlanUI();alert('Nova versão gerada como rascunho. O plano aprovado anterior foi preservado no histórico; aprove somente após revisar.');}
 }
 
 function saveDay(){let d={...dayData()};['water','strength','cardio','vegetables'].forEach(k=>d[k]=$(k).checked);['waterCups','weight','dayNotes'].forEach(k=>d[k]=$(k).value);db.days[day]=d;persist();alert('Registro diário salvo.')}
