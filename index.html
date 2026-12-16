@@ -1672,6 +1672,94 @@ function weeklyFoodEvolutionSnapshot(){
  }
  return {windowDays:7,recordedDays:records.length,records};
 }
+
+function weeklyMenuMetrics(plan){
+ const foodCounts={},familyCounts={},uniqueFoods=new Set(),proteinFamilies=new Set();let knownCost=0,knownCostItems=0;
+ (plan.days||[]).forEach(d=>(d.meals||[]).forEach(m=>(m.components||[]).forEach(c=>{
+  const food=getNutritionFood(c.foodId);if(!food)return;
+  uniqueFoods.add(food.id);foodCounts[food.id]=(foodCounts[food.id]||0)+1;
+  if(food.group==='animal_protein'){const family=proteinFoodFamily(food);if(family){proteinFamilies.add(family);familyCounts[family]=(familyCounts[family]||0)+1;}}
+  if(food.costPer100g!=null&&Number.isFinite(Number(food.costPer100g))&&Number(food.costPer100g)>=0){knownCost+=Number(food.costPer100g)*Number(c.portionGrams||0)/100;knownCostItems++;}
+ })));
+ const repeatedFoods=Object.values(foodCounts).filter(n=>n>1).length;
+ const maxFoodUses=Math.max(0,...Object.values(foodCounts));
+ return {uniqueFoods:uniqueFoods.size,repeatedFoods,maxFoodUses,proteinFamilies:proteinFamilies.size,knownCost:knownCostItems?Number(knownCost.toFixed(2)):null,knownCostItems};
+}
+function weeklyMenuObjective(plan){
+ let score=0;const foodCounts={},familyCounts={};
+ (plan.days||[]).forEach(d=>{
+  const t=d.totals||sumMealComponents((d.meals||[]).flatMap(m=>m.components||[]));
+  const kcalTarget=Number(d.energyTargetKcal||plan.settings?.energyTargetKcal||0),proteinTarget=Number(plan.progressiveProteinTargetG||0);
+  if(kcalTarget>0)score+=Math.abs(t.kcal-kcalTarget)/kcalTarget*100;
+  if(proteinTarget>0){score+=Math.max(0,proteinTarget-t.proteinG)/proteinTarget*85;score+=Math.max(0,t.proteinG-proteinTarget*1.15)/proteinTarget*55;}
+  (d.meals||[]).forEach(m=>{
+   const mt=m.targets||{},actual=m.totals||sumMealComponents(m.components||[]);
+   if(Number(mt.kcalTarget)>0)score+=Math.abs(actual.kcal-mt.kcalTarget)/mt.kcalTarget*13;
+   if(Number(m.proteinTargetG)>0)score+=Math.max(0,m.proteinTargetG-actual.proteinG)/m.proteinTargetG*10;
+   (m.components||[]).forEach(c=>{
+    const food=getNutritionFood(c.foodId);if(!food)return;
+    foodCounts[food.id]=(foodCounts[food.id]||0)+1;
+    if(food.group==='animal_protein'){const family=proteinFoodFamily(food);if(family)familyCounts[family]=(familyCounts[family]||0)+1;}
+   });
+  });
+ });
+ Object.values(foodCounts).forEach(n=>{if(n>1)score+=(n-1)*7.5;});
+ Object.values(familyCounts).forEach(n=>{if(n>2)score+=(n-2)*3.5;});
+ return score;
+}
+function optimizeWeeklyMenu(plan,rules){
+ if(!plan||!Array.isArray(plan.days)||plan.days.length!==7)return {status:'skipped',reason:'seven_day_plan_required',changes:0};
+ const before=weeklyMenuMetrics(plan),beforeScore=weeklyMenuObjective(plan),changes=[],unresolved=[];
+ const eligible=[];
+ plan.days.forEach((d,di)=>(d.meals||[]).forEach((m,mi)=>(m.components||[]).forEach((c,ci)=>{
+  const food=getNutritionFood(c.foodId);
+  if(food)eligible.push({di,mi,ci,food});
+ })));
+ for(const item of eligible){
+  const day=plan.days[item.di],meal=day.meals[item.mi],current=meal.components[item.ci],original=getNutritionFood(current.foodId);
+  if(!original)continue;
+  const oldGrams=Math.max(5,Number(current.portionGrams)||5),min=Math.max(5,Math.floor(oldGrams*.70/5)*5),max=Math.min(500,Math.ceil(oldGrams*1.30/5)*5),originalAvailable=original.available!==false&&!(original.stockGrams!=null&&Number.isFinite(Number(original.stockGrams))&&Number(original.stockGrams)<oldGrams);
+  const usedInMeal=new Set(meal.components.filter((_,i)=>i!==item.ci).map(x=>x.foodId));
+  const pool=allNutritionFoods().filter(f=>f.group===original.group&&!foodIsExcluded(f,rules)&&f.available!==false&&!usedInMeal.has(f.id)&&!(f.stockGrams!=null&&Number.isFinite(Number(f.stockGrams))&&Number(f.stockGrams)<min));
+  const ranked=pool.map(f=>({food:f,score:(foodPreferenceScore(f)>0?-.7:0)+(f.costPer100g!=null&&Number.isFinite(Number(f.costPer100g))?Number(f.costPer100g)*.03:0)+(foodSubstitutionWeekUse(plan,f.id,item.di,item.mi,item.ci)*1.5)})).sort((a,b)=>a.score-b.score).slice(0,14).map(x=>x.food);
+  const options=[...(originalAvailable?[original]:[]),...ranked.filter(f=>f.id!==original.id)];
+  if(!options.length){if(!originalAvailable)unresolved.push({day:day.day,meal:meal.name,food:original.name});continue;}
+  let best=originalAvailable?{score:weeklyMenuObjective(plan),food:original,grams:oldGrams}:{score:Infinity,food:null,grams:null};
+  for(const food of options){
+   for(let grams=min;grams<=max;grams+=5){
+    if(food.stockGrams!=null&&Number.isFinite(Number(food.stockGrams))&&grams>Number(food.stockGrams))continue;
+    meal.components[item.ci]=mealComponent(food,grams);
+    recalculateMealPlanTotals(plan);
+    const score=weeklyMenuObjective(plan);
+    if(score<best.score-.0001)best={score,food,grams};
+   }
+  }
+  if(!best.food){if(!originalAvailable)unresolved.push({day:day.day,meal:meal.name,food:original.name});continue;}
+  meal.components[item.ci]=mealComponent(best.food,best.grams);
+  recalculateMealPlanTotals(plan);
+  if(best.food.id!==original.id||best.grams!==oldGrams)changes.push({day:day.day,meal:meal.name,fromFood:original.name,toFood:best.food.name,fromGrams:oldGrams,toGrams:best.grams});
+ }
+ recalculateMealPlanTotals(plan);
+ const after=weeklyMenuMetrics(plan),afterScore=weeklyMenuObjective(plan);
+ return {version:'REV-0.9',status:'optimized',at:new Date().toISOString(),changes:changes.length,changeLog:changes,unresolvedUnavailable:unresolved.length,unresolved,before,after,objectiveBefore:Number(beforeScore.toFixed(3)),objectiveAfter:Number(afterScore.toFixed(3)),objectiveImprovement:Number((beforeScore-afterScore).toFixed(3)),method:'greedy_week_global_objective_14_candidates_5g_portion_steps',costCoverage:after.knownCostItems};
+}
+
+function weeklyOptimizationPanel(plan,week,canEdit){
+ const result=plan.weeklyOptimization||{},after=result.after||weeklyMenuMetrics(plan),fmt=x=>Number(x||0).toFixed(1);
+ const cost=after.knownCost!=null?' · subtotal dos itens com preço cadastrado: R$ '+fmt(after.knownCost)+' ('+after.knownCostItems+' item(ns)); demais itens sem preço informado':' · sem preços cadastrados para estimar custo';
+ const changes=Number(result.changes)||0;
+ return "<div class='card'><b>Otimização global dos sete dias</b><div class='evo-food-detail'><div><strong>"+after.uniqueFoods+"</strong><span>Alimentos distintos</span></div><div><strong>"+after.repeatedFoods+"</strong><span>Alimentos repetidos</span></div><div><strong>"+after.proteinFamilies+"</strong><span>Famílias proteicas</span></div><div><strong>"+changes+"</strong><span>Ajustes aplicados</span></div></div><p class='muted'>"+(result.status==='optimized'?'Última execução: '+new Date(result.at).toLocaleString('pt-BR')+'. Objetivo matemático: '+fmt(result.objectiveBefore)+' → '+fmt(result.objectiveAfter)+' (melhoria '+fmt(result.objectiveImprovement)+').':'Indicadores atuais do cardápio; otimização semanal ainda não executada.')+cost+"</p>"+(canEdit?"<button class='btn secondary' onclick='reoptimizeWeeklyMenu("+week+")'>Reotimizar os sete dias</button>":"")+(result.unresolvedUnavailable?"<p class='muted'>Alimentos indisponíveis sem substituto com estoque suficiente: "+result.unresolvedUnavailable+".</p>":"")+(result.changeLog?.length?"<details><summary>Ver alterações da otimização ("+result.changeLog.length+")</summary>"+result.changeLog.map(x=>"<div class='muted'>"+esc(x.day)+" · "+esc(x.meal)+": "+esc(x.fromFood)+" ("+x.fromGrams+" g) → "+esc(x.toFood)+" ("+x.toGrams+" g)</div>").join("")+"</details>":"")+"</div>";
+}
+function reoptimizeWeeklyMenu(week){
+ const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ if(connection&&connection.role==='mentee')return alert('Somente o mentor pode reotimizar o cardápio.');
+ const plan=db.mealPlans?.[week];if(!plan||!Array.isArray(plan.days)||plan.days.length!==7)return alert('Gere um cardápio completo de sete dias antes de otimizar.');
+ if(plan.status==='approved'){db.mealPlanHistory=db.mealPlanHistory||[];db.mealPlanHistory.push(JSON.parse(JSON.stringify(plan)));}
+ const result=optimizeWeeklyMenu(plan,assessmentFoodConstraints());
+ plan.weeklyOptimization=result;plan.status='draft';delete plan.approvedAt;delete plan.approvedBy;
+ persist();renderMealPlanUI();
+ alert('Otimização semanal concluída: '+result.changes+' alteração(ões). O plano voltou para rascunho e precisa de nova aprovação.');
+}
 function generateMealPlan(){
  const connection=JSON.parse(localStorage.getItem(KEY+"_connection")||"null");
  if(connection&&connection.role==="mentee")return alert("O planejamento e a aprovação são realizados pelo mentor.");
@@ -1698,7 +1786,7 @@ function generateMealPlan(){
  const prior=db.mealPlans&&db.mealPlans[settings.week];if(prior){db.mealPlanHistory=db.mealPlanHistory||[];db.mealPlanHistory.push(prior);}
  const totals=days.reduce((t,d)=>({kcal:t.kcal+d.totals.kcal,proteinG:t.proteinG+d.totals.proteinG,carbsG:t.carbsG+d.totals.carbsG,fatG:t.fatG+d.totals.fatG,fiberG:t.fiberG+d.totals.fiberG}),{kcal:0,proteinG:0,carbsG:0,fatG:0,fiberG:0});
  const plan={week:settings.week,personalization:{mealTimes,preferredProteinFamilies:rules.preferredFamilies,excludedProteinFamilies:rules.excludedFamilies,assessmentMealCount:assessmentMealCount(),allergiesReviewed:settings.allergySafetyReviewed},bodyMetrics:{heightCm:Number(db.bodyProfile?.heightCm)||null,weightKg:settings.weightKg||null,targetWeightKg:Number(db.bodyProfile?.targetWeightKg)||null},generatedAt:new Date().toISOString(),status:"draft",settings,targets,clinicalCalculation:settings.clinicalCalculation||null,fastingHours:fastingHours(settings),progressiveProteinTargetG:proteinTargetG,fatTargetG:settings.week>=3?fatTarget(proteinTargetG,settings.fatRatioMode,settings.week):null,days,weeklyTotals:totals,weeklyEvolution:weeklyFoodEvolutionSnapshot(),methodology:{reducedOnly:["added_sugar","refined_carbohydrates"],preserved:["fruit","vegetables","legumes","fiber"],totalCarbohydratesAreInformational:true,fruitLimitG:200}};
- db.mealPlanSettings=settings;db.currentPlanWeek=settings.week;db.mealPlans=db.mealPlans||{};db.mealPlans[settings.week]=plan;persist();renderMealPlanUI();
+ plan.weeklyOptimization=optimizeWeeklyMenu(plan,rules);db.mealPlanSettings=settings;db.currentPlanWeek=settings.week;db.mealPlans=db.mealPlans||{};db.mealPlans[settings.week]=plan;persist();renderMealPlanUI();
 }
 function approveMealPlan(){
 const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
@@ -1826,7 +1914,7 @@ function renderMealPlanUI(){
   return "<div class='entry'><b>"+d.day+"</b>"+meals+"<div class='evo-food-detail'><div><strong>"+fmtMacro(d.totals.proteinG)+" g</strong><span>Proteína</span></div><div><strong>"+fmtMacro(d.totals.carbsG)+" g</strong><span>Carboidratos</span></div><div><strong>"+fmtMacro(d.totals.fiberG)+" g</strong><span>Fibras</span></div><div><strong>"+fmtMacro(kcal)+" kcal</strong><span>Energia · "+energyLabel+(energy?" ("+(diff>0?"+":"")+fmtMacro(diff)+" kcal)": "")+"</span></div></div></div>";
  }).join("");
  const w=plan.weeklyTotals||{kcal:0,proteinG:0,carbsG:0,fatG:0,fiberG:0},avg=Number(w.kcal||0)/7,avgDiff=energy?avg-energy:null;
- root.innerHTML=header+"<div class='card'><b>Resumo médio diário do cardápio</b><div class='evo-food-detail'><div><strong>"+fmtMacro(w.proteinG/7)+" g</strong><span>Proteína</span></div><div><strong>"+fmtMacro(w.carbsG/7)+" g</strong><span>Carboidratos</span></div><div><strong>"+fmtMacro(w.fatG/7)+" g</strong><span>Gorduras</span></div><div><strong>"+fmtMacro(avg)+" kcal</strong><span>Energia calculada</span></div></div><p class='muted'>"+(energy?"Meta informada: "+fmtMacro(energy)+" kcal/dia · diferença média: "+(avgDiff>0?"+":"")+fmtMacro(avgDiff)+" kcal/dia.":"Informe uma meta energética definida pelo profissional para comparar o resultado.")+"<br>Fibras: "+fmtMacro(w.fiberG/7)+" g/dia. Ajustes de porção são de 5 g e recalculam automaticamente todos os macros. Qualquer ajuste reabre o plano para aprovação do mentor.</p></div>"+days+"<p class='muted'>Gerado em "+new Date(plan.generatedAt).toLocaleString("pt-BR")+". Composição calculada por porção comestível usando "+NUTRITION_DB_VERSION+". A comparação energética é informativa; não define necessidade clínica. Revise alergias, intolerâncias, preparo, disponibilidade e porções antes de aprovar.</p>";
+ root.innerHTML=header+weeklyOptimizationPanel(plan,week,canEdit)+"<div class='card'><b>Resumo médio diário do cardápio</b><div class='evo-food-detail'><div><strong>"+fmtMacro(w.proteinG/7)+" g</strong><span>Proteína</span></div><div><strong>"+fmtMacro(w.carbsG/7)+" g</strong><span>Carboidratos</span></div><div><strong>"+fmtMacro(w.fatG/7)+" g</strong><span>Gorduras</span></div><div><strong>"+fmtMacro(avg)+" kcal</strong><span>Energia calculada</span></div></div><p class='muted'>"+(energy?"Meta informada: "+fmtMacro(energy)+" kcal/dia · diferença média: "+(avgDiff>0?"+":"")+fmtMacro(avgDiff)+" kcal/dia.":"Informe uma meta energética definida pelo profissional para comparar o resultado.")+"<br>Fibras: "+fmtMacro(w.fiberG/7)+" g/dia. Ajustes de porção são de 5 g e recalculam automaticamente todos os macros. Qualquer ajuste reabre o plano para aprovação do mentor.</p></div>"+days+"<p class='muted'>Gerado em "+new Date(plan.generatedAt).toLocaleString("pt-BR")+". Composição calculada por porção comestível usando "+NUTRITION_DB_VERSION+". A comparação energética é informativa; não define necessidade clínica. Revise alergias, intolerâncias, preparo, disponibilidade e porções antes de aprovar.</p>";
  renderDailyMenuTab();
 }
 function selectMenuWeek(value){
@@ -1853,7 +1941,7 @@ function renderDailyMenuTab(){
  const fmt=x=>Number(x||0).toFixed(1),energy=Number(d.energyTargetKcal||plan.settings?.energyTargetKcal||0),diff=energy?d.totals.kcal-energy:0;
  const meals=d.meals.map((m,mi)=>"<div class='card'><h3>"+esc(m.name)+"</h3><div class='muted'>Meta: "+fmt(m.targets?.kcalTarget)+" kcal · P "+fmt(m.proteinTargetG)+" g · C "+fmt(m.targets?.carbsTargetG)+" g · G "+fmt(m.targets?.fatTargetG)+" g · realizado "+fmt(m.totals.kcal)+" kcal / "+fmt(m.totals.proteinG)+" g P</div>"+m.components.map((x,ci)=>"<div class='entry'><b>"+esc(x.name)+" · "+x.portionGrams+" g</b><div class='muted'>"+fmt(x.kcal)+" kcal · P "+fmt(x.proteinG)+" g · C "+fmt(x.carbsG)+" g · G "+fmt(x.fatG)+" g · fibras "+fmt(x.fiberG)+" g</div>"+(canEdit?"<div class='actions'><button class='btn secondary' onclick='adjustMealPortion("+week+","+selected+","+mi+","+ci+",-5)'>− 5 g</button><button class='btn secondary' onclick='adjustMealPortion("+week+","+selected+","+mi+","+ci+",5)'>+ 5 g</button><button class='btn secondary' onclick='showFoodSubstitutions("+week+","+selected+","+mi+","+ci+",\"daily\")' >Ver substituições</button></div><div id='substitutionOptions-daily-"+week+"-"+selected+"-"+mi+"-"+ci+"'></div>":"")+"</div>").join('')+"<div class='hint'>Total da refeição: "+fmt(m.totals.kcal)+" kcal · proteína "+fmt(m.totals.proteinG)+" g · carboidratos "+fmt(m.totals.carbsG)+" g · gorduras "+fmt(m.totals.fatG)+" g · fibras "+fmt(m.totals.fiberG)+" g</div></div>").join('');
  const opt=d.optimization||{},optText=opt.status==='within_5_percent'?'Meta energética atingida dentro de ±5%.':'Diferença em relação à meta: '+fmt(opt.energyGapKcal)+' kcal. A base atual pode não ter variedade suficiente para fechar a meta; revisar alimentos e porções.';
- root.innerHTML="<div class='hint'><b>"+esc(d.day)+" · "+(plan.status==='approved'?'Plano aprovado':'Rascunho aguardando aprovação')+"</b><br>"+(d.training?.isTrainingDay?'Dia de treino':'Dia sem treino programado')+" · Meta energética: "+fmt(energy)+" kcal · Resultado: "+fmt(d.totals.kcal)+" kcal ("+(diff>0?'+':'')+fmt(diff)+" kcal)<br>Proteína: "+fmt(d.totals.proteinG)+" g · Carboidratos: "+fmt(d.totals.carbsG)+" g · Gorduras: "+fmt(d.totals.fatG)+" g · Fibras: "+fmt(d.totals.fiberG)+" g<br>"+esc(optText)+"</div>"+meals+"<p class='muted'>Porções calculadas pela base "+NUTRITION_DB_VERSION+". Alterações do mentor recalculam os totais e reabrem o plano para aprovação.</p>";
+ root.innerHTML=weeklyOptimizationPanel(plan,week,canEdit)+"<div class='hint'><b>"+esc(d.day)+" · "+(plan.status==='approved'?'Plano aprovado':'Rascunho aguardando aprovação')+"</b><br>"+(d.training?.isTrainingDay?'Dia de treino':'Dia sem treino programado')+" · Meta energética: "+fmt(energy)+" kcal · Resultado: "+fmt(d.totals.kcal)+" kcal ("+(diff>0?'+':'')+fmt(diff)+" kcal)<br>Proteína: "+fmt(d.totals.proteinG)+" g · Carboidratos: "+fmt(d.totals.carbsG)+" g · Gorduras: "+fmt(d.totals.fatG)+" g · Fibras: "+fmt(d.totals.fiberG)+" g<br>"+esc(optText)+"</div>"+meals+"<p class='muted'>Porções calculadas pela base "+NUTRITION_DB_VERSION+". Alterações do mentor recalculam os totais e reabrem o plano para aprovação.</p>";
 }
 
 function saveBaselineWithEngine(){
