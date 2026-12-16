@@ -152,3 +152,13 @@ Carboidratos totais são exibidos apenas como informação e não recebem corte 
 - Baixa adesão (<80%), desempenho/recuperação ≤2 ou queda ≥10% na carga média comparável bloqueiam restrição energética. Uma medida isolada não dispara recalibração.
 - O mentor escolhe explicitamente gerar nova versão; o plano aprovado anterior é arquivado e a nova versão fica como rascunho aguardando aprovação.
 - Não há alteração de schema Supabase: os novos registros ficam no JSONB existente de `program_state.data`.
+
+
+## REV 0.7 — Distribuição nutricional por refeição
+- Metas de energia, proteína, carboidratos e gorduras são distribuídas entre as refeições; energia e proteína diárias permanecem as metas soberanas.
+- O mentor pode configurar horários de cada refeição, horário do treino e perfil de distribuição energética (equilibrada, mais cedo ou mais tarde).
+- A proximidade do treino prioriza energia/carboidratos no pré e pós-treino, sem aumentar o total diário.
+- Registros de fome/saciedade dos últimos sete dias podem deslocar 6% da participação relativa para uma refeição identificada, somente após pelo menos dois registros convergentes; a energia diária não muda.
+- A busca de porções de 120 estados agora considera desvio de energia/proteína diário e por refeição, além de carboidratos e gorduras por refeição.
+- Novas configurações persistem em `db.mealPlanSettings` e no snapshot do cardápio; nenhuma migração Supabase foi necessária.
+- Limites, evidências e validação: `docs/releases/REV-0.7.md`.
