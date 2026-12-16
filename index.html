@@ -608,7 +608,10 @@ function saveWeeklyCheckin(){
  if(!Number.isFinite(weight)||weight<30||weight>300)return alert('Informe um peso válido entre 30 e 300 kg.');
  if(!Number.isFinite(adherence)||adherence<0||adherence>100)return alert('A adesão deve estar entre 0 e 100%.');
  const optional=id=>$(id).value===''?null:Number($(id).value);
- const record={id:'weekly-'+Date.now(),date:day,weightKg:weight,waistCm:optional('weeklyWaist'),hipCm:optional('weeklyHip'),adherencePct:adherence,performance:Number($('weeklyPerformance').value)||3,recovery:Number($('weeklyRecovery').value)||3,notes:$('weeklyNotes').value.trim(),createdAt:new Date().toISOString()};
+ const waist=optional('weeklyWaist'),hip=optional('weeklyHip');
+ if(waist!==null&&(!Number.isFinite(waist)||waist<30||waist>250))return alert('Confira a medida de cintura (30 a 250 cm).');
+ if(hip!==null&&(!Number.isFinite(hip)||hip<40||hip>250))return alert('Confira a medida de quadril (40 a 250 cm).');
+ const record={id:'weekly-'+Date.now(),date:day,weightKg:weight,waistCm:waist,hipCm:hip,adherencePct:adherence,performance:Number($('weeklyPerformance').value)||3,recovery:Number($('weeklyRecovery').value)||3,notes:$('weeklyNotes').value.trim(),createdAt:new Date().toISOString()};
  db.weeklyCheckins=db.weeklyCheckins||[];
  const existing=db.weeklyCheckins.findIndex(x=>x.date===day);
  if(existing>=0)db.weeklyCheckins[existing]={...db.weeklyCheckins[existing],...record,id:db.weeklyCheckins[existing].id};
@@ -651,6 +654,7 @@ function adaptiveRecalibrationDecision(checkins,goalMode,goalPace,workouts={}){
  const weeklyRate=(Number(latest.weightKg)-Number(previous.weightKg))*7/days;
  const pace=Math.max(0,Number(goalPace)||0.35),adherence=Number(latest.adherencePct);
  const waistDelta=latest.waistCm!=null&&previous.waistCm!=null&&Number.isFinite(Number(latest.waistCm))&&Number.isFinite(Number(previous.waistCm))?Number(latest.waistCm)-Number(previous.waistCm):null;
+ const hipDelta=latest.hipCm!=null&&previous.hipCm!=null&&Number.isFinite(Number(latest.hipCm))&&Number.isFinite(Number(previous.hipCm))?Number(latest.hipCm)-Number(previous.hipCm):null;
  const performance=Number(latest.performance)||3,recovery=Number(latest.recovery)||3,loadTrend=trainingLoadTrend(workouts,latest.date);
  let adjustmentPct=0,reason='Tendência compatível ou dados insuficientes para alterar energia.';
  if(!Number.isFinite(adherence)||adherence<80){reason='Adesão abaixo de 80%: manter metas e priorizar consistência antes de reduzir ou elevar energia.'}
@@ -665,7 +669,7 @@ function adaptiveRecalibrationDecision(checkins,goalMode,goalPace,workouts={}){
  }else if(goalMode==='maintenance'&&Math.abs(weeklyRate)>Number(latest.weightKg)*0.0025){
   adjustmentPct=weeklyRate>0?-3:3;reason='Peso afastando-se da faixa de manutenção; proposta de correção de 3%.';
  }
- return {status:'ready',fromDate:previous.date,toDate:latest.date,days,weightChangeKg:Number((Number(latest.weightKg)-Number(previous.weightKg)).toFixed(2)),weeklyRateKg:Number(weeklyRate.toFixed(3)),waistDeltaCm:waistDelta===null?null:Number(waistDelta.toFixed(1)),adherencePct:adherence,performance,recovery,trainingLoadChangePct:loadTrend?.changePct??null,matchedExercises:loadTrend?.matchedExercises??0,adjustmentPct,reason};
+ return {status:'ready',fromDate:previous.date,toDate:latest.date,days,weightChangeKg:Number((Number(latest.weightKg)-Number(previous.weightKg)).toFixed(2)),weeklyRateKg:Number(weeklyRate.toFixed(3)),waistDeltaCm:waistDelta===null?null:Number(waistDelta.toFixed(1)),hipDeltaCm:hipDelta===null?null:Number(hipDelta.toFixed(1)),adherencePct:adherence,performance,recovery,trainingLoadChangePct:loadTrend?.changePct??null,matchedExercises:loadTrend?.matchedExercises??0,adjustmentPct,reason};
 }
 function renderAdaptiveHistory(){
  const root=$('adaptiveHistory');if(!root)return;
@@ -681,7 +685,7 @@ function analyzeAdaptiveRecalibration(){
  if(button)button.disabled=decision.status!=='ready';
  if(root){
   if(decision.status!=='ready')root.textContent=decision.reason;
-  else root.innerHTML='<b>Análise de '+fmt(decision.fromDate)+' a '+fmt(decision.toDate)+'</b><br>Variação: '+(decision.weightChangeKg>0?'+':'')+decision.weightChangeKg+' kg · ritmo: '+decision.weeklyRateKg+' kg/semana'+(decision.waistDeltaCm===null?'':' · cintura: '+(decision.waistDeltaCm>0?'+':'')+decision.waistDeltaCm+' cm')+'<br>Adesão: '+decision.adherencePct+'% · desempenho: '+decision.performance+'/5 · recuperação: '+decision.recovery+'/5'+(decision.trainingLoadChangePct===null?'':' · carga média: '+(decision.trainingLoadChangePct>0?'+':'')+decision.trainingLoadChangePct+'%')+'<br><b>Proposta energética: '+(decision.adjustmentPct>0?'+':'')+decision.adjustmentPct+'%</b><br>'+esc(decision.reason)+'<br><span class="muted">A proposta não altera metas nem cardápios. A decisão de gerar nova versão é do mentor.</span>';
+  else root.innerHTML='<b>Análise de '+fmt(decision.fromDate)+' a '+fmt(decision.toDate)+'</b><br>Variação: '+(decision.weightChangeKg>0?'+':'')+decision.weightChangeKg+' kg · ritmo: '+decision.weeklyRateKg+' kg/semana'+(decision.waistDeltaCm===null?'':' · cintura: '+(decision.waistDeltaCm>0?'+':'')+decision.waistDeltaCm+' cm')+(decision.hipDeltaCm===null?'':' · quadril: '+(decision.hipDeltaCm>0?'+':'')+decision.hipDeltaCm+' cm')+'<br>Adesão: '+decision.adherencePct+'% · desempenho: '+decision.performance+'/5 · recuperação: '+decision.recovery+'/5'+(decision.trainingLoadChangePct===null?'':' · carga média: '+(decision.trainingLoadChangePct>0?'+':'')+decision.trainingLoadChangePct+'%')+'<br><b>Proposta energética: '+(decision.adjustmentPct>0?'+':'')+decision.adjustmentPct+'%</b><br>'+esc(decision.reason)+'<br><span class="muted">A proposta não altera metas nem cardápios. A decisão de gerar nova versão é do mentor.</span>';
  }
  renderAdaptiveHistory();persist();
  return decision;
