@@ -147,8 +147,8 @@ Carboidratos totais são exibidos apenas como informação e não recebem corte 
 
 ## REV 0.6 — Recalibração adaptativa semanal
 - Check-in semanal registra peso, cintura, quadril, adesão alimentar, desempenho percebido, recuperação e observações em `db.weeklyCheckins`.
-- O motor exige dois registros com intervalo mínimo de sete dias e considera ritmo semanal, cintura, adesão, desempenho e recuperação.
+- O motor exige dois registros com intervalo mínimo de sete dias e considera ritmo semanal, cintura, adesão, desempenho, recuperação e variação de carga média nos exercícios coincidentes (janelas de 14 dias).
 - Ajustes propostos são conservadores: até ±5% em redução de gordura e ±3% em ganho/manutenção, conforme regras descritas em `docs/releases/REV-0.6.md`.
-- Baixa adesão (<80%) ou desempenho/recuperação ≤2 bloqueiam alterações energéticas. Uma medida isolada não dispara recalibração.
+- Baixa adesão (<80%), desempenho/recuperação ≤2 ou queda ≥10% na carga média comparável bloqueiam restrição energética. Uma medida isolada não dispara recalibração.
 - O mentor escolhe explicitamente gerar nova versão; o plano aprovado anterior é arquivado e a nova versão fica como rascunho aguardando aprovação.
 - Não há alteração de schema Supabase: os novos registros ficam no JSONB existente de `program_state.data`.
