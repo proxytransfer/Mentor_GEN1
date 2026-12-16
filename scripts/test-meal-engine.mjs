@@ -41,7 +41,7 @@ const db = {
 };
 const getNutritionFood = id => catalog.find(food => food.id === id);
 const api = new Function('db', 'allNutritionFoods', 'getNutritionFood', 'nutritionForPortion', 'day',
-  definitions + '; return {assessmentFoodConstraints, foodIsExcluded, buildMenuDay, trainingDayAllocation, optimizeMenuDayPortions, progressiveProteinTarget, phaseTargets, proteinFoodFamily, calculateClinicalTargets, findEquivalentFood, adaptiveRecalibrationDecision, trainingLoadTrend, parseMealClock, resolveMealTimes, mealAppetiteSignals, distributeMealTargets};'
+  definitions + '; return {assessmentFoodConstraints, foodIsExcluded, buildMenuDay, trainingDayAllocation, optimizeMenuDayPortions, progressiveProteinTarget, phaseTargets, proteinFoodFamily, calculateClinicalTargets, findEquivalentFood, findEquivalentFoods, scoreFoodSubstitution, foodSubstitutionWeekUse, adaptiveRecalibrationDecision, trainingLoadTrend, parseMealClock, resolveMealTimes, mealAppetiteSignals, distributeMealTargets};'
 ) (db, () => catalog, getNutritionFood, nutritionForPortion, '2026-12-15');
 
 const clinicalSettings = { weightKg: 96, goalMode: 'fat_loss', trainingType: 'resistance', clinicalProfile: { age: 37, sex: 'female', activity: 'active', pace: 0.5, specialCase: false } };
@@ -79,6 +79,14 @@ assert.ok(equivalent && equivalent.food.id !== chickenForSwap.id, 'Equivalent su
 assert.ok(equivalent.grams >= 5 && equivalent.grams <= 500);
 assert.equal(equivalent.grams % 5, 0, 'Substitute portions must use 5 g increments');
 assert.ok(Number.isFinite(equivalent.metrics.score), 'Candidate ranking score must be finite');
+const repeatedCandidate = { ...chickenForSwap, id: 'test-repeat', costPer100g: 2 };
+const freshScore = api.scoreFoodSubstitution(chickenForSwap, 100, repeatedCandidate, 100, { days: [] }, 0, 0, 0);
+const repeatScore = api.scoreFoodSubstitution(chickenForSwap, 100, repeatedCandidate, 100, {
+  days: [{ meals: [{ components: [{ foodId: 'test-repeat' }] }] }]
+}, 0, 0, 0);
+assert.ok(repeatScore.score > freshScore.score, 'Weekly repetition must be penalized');
+assert.equal(repeatScore.repeatCount, 1);
+
 
 const substitutionPlan = {
   status: 'approved',
