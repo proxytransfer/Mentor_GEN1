@@ -44,5 +44,8 @@ assert.match(html, /id="planMealDistribution"/, 'Meal energy distribution select
 assert.match(html, /appetiteTiming/, 'Meal-specific appetite feedback is missing');
 assert.match(source, /function\s+distributeMealTargets\s*\(/, 'Per-meal target distributor is missing');
 assert.match(source, /TACO-4e-curated-3/, 'Expanded nutrition catalog version is missing');
-assert.match(html, /Substituir equivalente/, 'Substitution control is missing');
+assert.match(html, /Ver substituições/, 'Substitution chooser is missing');
+assert.match(html, /customFoodCost/, 'Optional custom-food cost field is missing');
+assert.match(html, /customFoodAvailable/, 'Custom-food availability control is missing');
+assert.match(html, /substitutionOptions-/, 'Inline substitution result panels are missing');
 console.log('PASS: complete inline script compiles; tabs, meal engine, energy comparison, portion controls and Nível 2 carbohydrate rules are present.');
