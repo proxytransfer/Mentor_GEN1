@@ -225,3 +225,8 @@ Carboidratos totais são exibidos apenas como informação e não recebem corte 
 ### Referências de dados
 - NEPA/UNICAMP. Tabela Brasileira de Composição de Alimentos — TACO, 4ª edição. https://nepa.unicamp.br/tabela-brasileira-de-composicao-de-alimentos-4a-edicao/
 - FAO/INFOODS. Food composition data — uso e limitações de dados de composição. https://www.fao.org/infoods/infoods/tables-and-databases/en/
+
+
+## REV 1.0 — Ciclo adaptativo de execução
+
+A REV 1.0 compara médias dos registros alimentares reais dos últimos sete dias com o cardápio semanal, mede cobertura dos dados, identifica desvios de energia/proteína e interpreta sinais registrados de fome/saciedade. A análise é armazenada no plano e aguarda revisão do mentor. Registros incompletos não são tratados como zero; nenhuma meta, porção ou plano aprovado é alterado automaticamente. Reutiliza a recalibração semanal existente e não exige migração do Supabase.
