@@ -73,7 +73,7 @@ main{padding:18px}.menu-day-picker{display:grid;grid-template-columns:repeat(7,m
 </section>
 <section class="panel" id="alimentacao">
 <div class="date">Alimentação</div><p class="muted">Registro de refeições e acompanhamento nutricional.</p>
-<div class="card" id="baselineAssessmentCard"><h2>Avaliação alimentar inicial</h2><p class="muted">Preencha com o consumo habitual, considerando uma semana representativa. Registre quantidades e horários reais. Esta avaliação cria a linha de base; não é uma meta nem uma dieta prescrita.</p><div id="baselineQuestionnaire"></div><div class="actions"><button class="btn" onclick="saveFoodAssessment()">Salvar avaliação inicial</button></div><div id="assessmentStatus" class="muted"></div></div>
+<div class="card" id="baselineAssessmentCard"><h2>Avaliação alimentar inicial</h2><p class="muted">Preencha com o consumo habitual, considerando uma semana representativa. Registre quantidades e horários reais. Esta avaliação cria a linha de base; não é uma meta nem uma dieta prescrita.</p><div id="assessmentContextNotice"></div><div id="baselineQuestionnaire"></div><div class="actions"><button class="btn" onclick="saveFoodAssessment()">Salvar avaliação inicial</button></div><div id="assessmentStatus" class="muted"></div></div>
 <div class="card"><h2>Check-in alimentar diário</h2><p class="muted">Registre como a alimentação aconteceu hoje. Os alimentos e quantidades detalhados ficam no registro de refeições abaixo.</p><div id="dailyFoodQuestionnaire"></div><div class="actions"><button class="btn" onclick="saveDailyFoodCheckin()">Salvar check-in de hoje</button></div></div>
 <div class="card" id="mealEngineCard"><h2>Planejamento alimentar · 6 semanas</h2><p class="muted">Gera um rascunho semanal a partir da avaliação, dos alimentos registrados e das metas configuradas pelo mentor. O mentor revisa e aprova antes de disponibilizar ao participante.</p><div class="grid"><div class="field"><label>Semana atual</label><select id="planWeek"><option value="1">Semana 1</option><option value="2">Semana 2</option><option value="3">Semana 3</option><option value="4">Semana 4</option><option value="5">Semana 5</option><option value="6">Semana 6</option></select></div><div class="field"><label>Refeições por dia</label><input id="planMeals" type="number" min="1" max="8" value="3"></div>
 <div class="field"><label>Horários das refeições (HH:MM, separados por vírgula)</label><input id="planMealSchedule" type="text" placeholder="07:30, 12:30, 19:00"></div>
@@ -497,9 +497,15 @@ const dailyFoodQuestions=[
 ["context","Alguma situação alterou sua alimentação hoje? (trabalho, fome, pressa, evento, disponibilidade)."],
 ["notes","Observações: digestão, desconforto, dificuldade ou facilidade para seguir a rotina."]
 ];
+let foodAssessmentReviewMode=false;
+function questionnaireHasAnswer(value){return value!==null&&value!==undefined&&String(value).trim()!=='';}
+function pendingFoodAssessmentQuestions(questions,values){
+return questions.filter(([key])=>foodAssessmentReviewMode||!questionnaireHasAnswer(values[key]));
+}
 function renderQuestionnaire(containerId,questions,values,force=false){
 const root=$(containerId);if(!root)return;
 const expected=questions.map(([key])=>key);
+if(!expected.length){root.innerHTML='<p class="hint">Todas as respostas disponíveis já estão registradas. Use “Revisar respostas” se precisar corrigir algum dado.</p>';return;}
 const fields=[...root.querySelectorAll('[data-question]')];
 const current=fields.map(el=>el.dataset.question);
 if(!force&&current.length===expected.length&&current.every((key,index)=>key===expected[index])){
@@ -508,18 +514,30 @@ return;
 }
 root.innerHTML=questions.map(([key,label])=>'<div class="field"><label>'+esc(label)+'</label><textarea data-question="'+key+'" placeholder="Registre a resposta...">'+esc(values[key]||'')+'</textarea></div>').join('');
 }
+function toggleFoodAssessmentReview(){
+foodAssessmentReviewMode=!foodAssessmentReviewMode;
+renderFoodQuestionnaires(true);
+}
 function renderFoodQuestionnaires(force=false){
 const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
 const isMentee=connection&&connection.role==='mentee';
 const baselineCard=$('baselineAssessmentCard');
 if(baselineCard)baselineCard.classList.toggle('hidden',!!isMentee);
-if(!isMentee)renderQuestionnaire('baselineQuestionnaire',[...baselineQuestions,...extraFoodQuestions],db.foodAssessment||{},force);
+const assessmentQuestions=[...baselineQuestions,...extraFoodQuestions],assessmentValues=db.foodAssessment||{};
+const answeredCount=assessmentQuestions.filter(([key])=>questionnaireHasAnswer(assessmentValues[key])).length;
+const missingCount=assessmentQuestions.length-answeredCount;
+if(!isMentee){
+const notice=$('assessmentContextNotice');
+if(notice)notice.innerHTML='<p class="hint">'+answeredCount+' de '+assessmentQuestions.length+' campos já respondidos. '+(missingCount?missingCount+' ainda precisam de resposta.':'Nenhuma pergunta respondida será solicitada novamente.')+'</p><button class="btn secondary" type="button" onclick="toggleFoodAssessmentReview()">'+(foodAssessmentReviewMode?'Ocultar respostas já registradas':'Revisar respostas registradas')+'</button>';
+renderQuestionnaire('baselineQuestionnaire',pendingFoodAssessmentQuestions(assessmentQuestions,assessmentValues),assessmentValues,force);
+}
 renderQuestionnaire('dailyFoodQuestionnaire',dailyFoodQuestions,(db.dailyFoodCheckins||{})[day]||{},force);
 if($('assessmentStatus'))$('assessmentStatus').textContent=db.foodAssessmentSavedAt?'Última avaliação salva em '+new Date(db.foodAssessmentSavedAt).toLocaleString('pt-BR'):'Avaliação inicial ainda não salva.';
 }
 function collectQuestionnaire(containerId,questions){
-const root=$(containerId),out={};
-questions.forEach(([key])=>{const el=root.querySelector('[data-question="'+key+'"]');out[key]=el?el.value:''});
+const previous=containerId==='baselineQuestionnaire'?(db.foodAssessment||{}):((db.dailyFoodCheckins||{})[day]||{});
+const root=$(containerId),out={...previous};
+questions.forEach(([key])=>{const el=root.querySelector('[data-question="'+key+'"]');if(el)out[key]=el.value;});
 return out;
 }
 let foodAutosaveTimer=null,foodAssessmentNeedsCloudSync=false;
@@ -579,7 +597,8 @@ async function saveFoodAssessment(){
  db.foodAssessment=collectQuestionnaire('baselineQuestionnaire',[...baselineQuestions,...extraFoodQuestions]);
  db.foodAssessmentSavedAt=new Date().toISOString();if(!db.mealPlanSettings?.meals)$('planMeals').value=assessmentMealCount();persist();clearTimeout(syncTimer);
  const stateSaved=await syncToCloud(),assessmentSaved=await syncFoodAssessmentToCloud();
- alert(stateSaved&&assessmentSaved?'Avaliação alimentar salva e sincronizada com o mentor.':'Avaliação mantida neste aparelho; a sincronização precisa ser concluída antes de encerrar.');
+ foodAssessmentReviewMode=false;renderFoodQuestionnaires(true);
+ alert(stateSaved&&assessmentSaved?'Avaliação alimentar salva e sincronizada com o mentor. As respostas já registradas não serão perguntadas novamente.':'Avaliação mantida neste aparelho; a sincronização precisa ser concluída antes de encerrar.');
 }
 async function saveDailyFoodCheckin(){
 db.dailyFoodCheckins=db.dailyFoodCheckins||{};
@@ -2042,13 +2061,18 @@ function renderDailyMenuTab(){
 }
 
 function saveBaselineWithEngine(){
-db.baseline=db.baseline||{};
-db.baseline.sugar=num('baseSugar');
-db.baseline.refined=num('baseRefined');
-db.baseline.protein=num('baseProtein');
-db.baseline.carbsTotal=num('baseCarbs');
-db.baseline.savedAt=new Date().toISOString();
-persist();
+ const required=['baseSugar','baseRefined','baseProtein'];
+ const missing=required.filter(id=>$(id)&&$(id).value.trim()==='');
+ if(missing.length)return alert('Preencha açúcar adicionado, carboidratos refinados e proteína habitual. Use zero somente quando o consumo medido for realmente zero.');
+ const invalid=required.filter(id=>!Number.isFinite(Number($(id).value))||Number($(id).value)<0);
+ if(invalid.length)return alert('A linha de base aceita somente valores numéricos iguais ou maiores que zero.');
+ db.baseline=db.baseline||{};
+ db.baseline.sugar=num('baseSugar');
+ db.baseline.refined=num('baseRefined');
+ db.baseline.protein=num('baseProtein');
+ db.baseline.carbsTotal=$('baseCarbs').value.trim()===''?null:num('baseCarbs');
+ db.baseline.savedAt=new Date().toISOString();
+ persist();
 }
 function addFoodWithEngine(){
 const name=$('foodName').value.trim();if(!name)return alert('Informe o alimento.');
