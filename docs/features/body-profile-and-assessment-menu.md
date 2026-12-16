@@ -143,3 +143,12 @@ Carboidratos totais são exibidos apenas como informação e não recebem corte 
 10. NIDDK Body Weight Planner, modelo dinâmico de mudança de peso e adaptação do gasto energético. https://www.niddk.nih.gov/bwp
 11. TACO 4ª edição — NEPA/Unicamp, fonte brasileira de composição de alimentos. https://nepa.unicamp.br/tabela-brasileira-de-composicao-de-alimentos-4a-edicao/
 12. Hall et al. (2015), revisão sistemática sobre compensações fisiológicas e comportamentais na mudança de peso. https://pubmed.ncbi.nlm.nih.gov/25323965/
+
+
+## REV 0.6 — Recalibração adaptativa semanal
+- Check-in semanal registra peso, cintura, quadril, adesão alimentar, desempenho percebido, recuperação e observações em `db.weeklyCheckins`.
+- O motor exige dois registros com intervalo mínimo de sete dias e considera ritmo semanal, cintura, adesão, desempenho e recuperação.
+- Ajustes propostos são conservadores: até ±5% em redução de gordura e ±3% em ganho/manutenção, conforme regras descritas em `docs/releases/REV-0.6.md`.
+- Baixa adesão (<80%) ou desempenho/recuperação ≤2 bloqueiam alterações energéticas. Uma medida isolada não dispara recalibração.
+- O mentor escolhe explicitamente gerar nova versão; o plano aprovado anterior é arquivado e a nova versão fica como rascunho aguardando aprovação.
+- Não há alteração de schema Supabase: os novos registros ficam no JSONB existente de `program_state.data`.
