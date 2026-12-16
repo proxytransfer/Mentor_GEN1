@@ -625,7 +625,7 @@ function adaptiveRecalibrationDecision(checkins,goalMode,goalPace){
  const days=(new Date(latest.date+'T12:00:00')-new Date(previous.date+'T12:00:00'))/86400000;
  const weeklyRate=(Number(latest.weightKg)-Number(previous.weightKg))*7/days;
  const pace=Math.max(0,Number(goalPace)||0.35),adherence=Number(latest.adherencePct);
- const waistDelta=Number.isFinite(Number(latest.waistCm))&&Number.isFinite(Number(previous.waistCm))?Number(latest.waistCm)-Number(previous.waistCm):null;
+ const waistDelta=latest.waistCm!=null&&previous.waistCm!=null&&Number.isFinite(Number(latest.waistCm))&&Number.isFinite(Number(previous.waistCm))?Number(latest.waistCm)-Number(previous.waistCm):null;
  const performance=Number(latest.performance)||3,recovery=Number(latest.recovery)||3;
  let adjustmentPct=0,reason='Tendência compatível ou dados insuficientes para alterar energia.';
  if(!Number.isFinite(adherence)||adherence<80){reason='Adesão abaixo de 80%: manter metas e priorizar consistência antes de reduzir ou elevar energia.'}
@@ -643,6 +643,8 @@ function adaptiveRecalibrationDecision(checkins,goalMode,goalPace){
 }
 function renderAdaptiveHistory(){
  const root=$('adaptiveHistory');if(!root)return;
+ const todayRecord=(db.weeklyCheckins||[]).find(x=>x.date===day);
+ if(todayRecord){$('weeklyWeight').value=todayRecord.weightKg??'';$('weeklyWaist').value=todayRecord.waistCm??'';$('weeklyHip').value=todayRecord.hipCm??'';$('weeklyAdherence').value=todayRecord.adherencePct??85;$('weeklyPerformance').value=todayRecord.performance??3;$('weeklyRecovery').value=todayRecord.recovery??3;$('weeklyNotes').value=todayRecord.notes??'';}
  const rows=(db.weeklyCheckins||[]).slice().sort((a,b)=>b.date.localeCompare(a.date));
  root.innerHTML=rows.slice(0,8).map(x=>'<div class="entry"><b>'+fmt(x.date)+' · '+Number(x.weightKg).toFixed(1)+' kg</b><div class="muted">Adesão '+Number(x.adherencePct||0)+'% · desempenho '+Number(x.performance||3)+'/5 · recuperação '+Number(x.recovery||3)+'/5'+(x.waistCm?' · cintura '+Number(x.waistCm).toFixed(1)+' cm':'')+'</div></div>').join('')||'<p class="muted">Nenhuma avaliação semanal registrada.</p>';
 }
@@ -1095,7 +1097,7 @@ let dates=Object.keys(db.days).sort().reverse();$('dayHistory').innerHTML=dates.
 let weights=dates.filter(d=>db.days[d].weight).map(d=>({d,v:Number(db.days[d].weight)}));$('weightHistory').innerHTML=weights.map(x=>`<div class="entry">${fmt(x.d)} <b>${x.v.toFixed(1)} kg</b></div>`).join('')||'<p class="muted">Sem pesagens registradas.</p>';
 let totalW=Object.values(db.workouts).reduce((n,a)=>n+a.length,0),totalC=Object.values(db.cardios).reduce((n,a)=>n+a.reduce((s,x)=>s+x.min,0),0);$('evolutionStats').innerHTML=`<div class="statgrid"><div class="stat"><strong>${dates.length}</strong><span>dias registrados</span></div><div class="stat"><strong>${totalW}</strong><span>exercícios registrados</span></div><div class="stat"><strong>${totalC}</strong><span>minutos de cardio</span></div></div>`;
 $('mentorSummary').innerHTML=`<div class="statgrid"><div class="stat"><strong>${dates.length}</strong><span>dias com registro</span></div><div class="stat"><strong>${totalW}</strong><span>exercícios</span></div><div class="stat"><strong>${totalC}</strong><span>min cardio</span></div></div><p class="muted">Açúcar adicionado hoje: ${s.s.toFixed(1)} g · carboidratos refinados hoje: ${(s.r||0).toFixed(1)} g · proteína registrada: ${s.p.toFixed(1)} g.</p>`;
-$('mentorNotes').innerHTML=(db.mentorNotes||[]).map(n=>`<div class="entry"><b>${fmt(n.date)}</b><div>${esc(n.text)}</div></div>`).join('');renderFoodQuestionnaires();renderMenteeActivity()}
+$('mentorNotes').innerHTML=(db.mentorNotes||[]).map(n=>`<div class="entry"><b>${fmt(n.date)}</b><div>${esc(n.text)}</div></div>`).join('');renderFoodQuestionnaires();renderMenteeActivity();renderAdaptiveHistory()}
 async function refreshMenteeActivity(){
 if(!sb||!participantId){setStatus('Abra um acompanhamento antes de atualizar os registros.');return}
 const button=$('menteeActivityCard')?.querySelector('button');
