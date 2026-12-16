@@ -2138,8 +2138,8 @@ function saveBaselineWithEngine(){
 function addFoodWithEngine(){
 const name=$('foodName').value.trim();if(!name)return alert('Informe o alimento.');
 const provided=['foodProtein','foodCarbs','foodFat'].map(id=>$(id).value.trim()).filter(value=>value!=='');if(provided.length<2)return alert('Informe pelo menos dois macronutrientes para registrar uma porção com dados úteis.');
-(db.foods[day]??=[]).push({meal:$('mealType').value,name,qty:$('foodQty').value,protein:num('foodProtein'),carbsTotal:num('foodCarbs'),sugar:num('foodSugar'),fat:num('foodFat'),fruitGrams:num('foodFruit'),refined:num('foodRefined'),fiber:$('foodFiber').checked,baselineEvidence:{protein:num('foodProtein')>0,sugar:num('foodSugar')>0,refined:num('foodRefined')>0}});
-['foodName','foodQty','foodProtein'].forEach(k=>$(k).value='');['foodSugar','foodCarbs','foodFat','foodFruit','foodRefined'].forEach(k=>$(k).value='0');$('foodFiber').checked=false;persist();
+(db.foods[day]??=[]).push({meal:$('mealType').value,name,qty:$('foodQty').value,protein:num('foodProtein'),carbsTotal:num('foodCarbs'),sugar:num('foodSugar'),fat:num('foodFat'),fruitGrams:num('foodFruit'),refined:num('foodRefined'),fiber:$('foodFiber').checked,baselineEvidence:{protein:!!$('foodProtein').dataset.userEntered||num('foodProtein')>0,sugar:!!$('foodSugar').dataset.userEntered||num('foodSugar')>0,refined:!!$('foodRefined').dataset.userEntered||num('foodRefined')>0}});
+['foodName','foodQty','foodProtein'].forEach(k=>$(k).value='');['foodSugar','foodCarbs','foodFat','foodFruit','foodRefined'].forEach(k=>$(k).value='0');['foodProtein','foodSugar','foodRefined'].forEach(k=>$(k).dataset.userEntered='');$('foodFiber').checked=false;persist();
 }
 function sumFoodsWithEngine(){
 const a=db.foods[day]||[];
@@ -2180,6 +2180,7 @@ renderNutritionOptions();
 $('nutritionSearch').addEventListener('input',renderNutritionOptions);
 $('nutritionFoodSelect').addEventListener('change',renderNutritionPreview);
 $('nutritionGrams').addEventListener('input',renderNutritionPreview);
+['foodProtein','foodSugar','foodRefined'].forEach(id=>$(id).addEventListener('input',()=>{$(id).dataset.userEntered='true'}));
 loadMealPlanSettings();
 renderMealPlanUI();renderDailyMenuTab();
 try{
