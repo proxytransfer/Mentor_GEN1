@@ -26,7 +26,7 @@ assert.equal(decide([a[0],{...a[1],date:'2026-12-04'}],'fat_loss',.5).status,'in
 assert.equal(decide([a[0],{...a[1],weightKg:94}],'fat_loss',.5).adjustmentPct,5);
 assert.equal(decide([a[0],{...a[1],weightKg:96.05}],'muscle_gain',.5).adjustmentPct,3);
 assert.equal(decide([a[0],{...a[1],weightKg:96.4}],'maintenance',0).adjustmentPct,-3);
-const loads={'2026-11-10':[{exercise:'Leg press',load:100},{exercise:'Supino',load:60}],'2026-11-11':[{exercise:'Remada',load:50}],'2026-12-02':[{exercise:'Leg press',load:85},{exercise:'Supino',load:51}],'2026-12-03':[{exercise:'Remada',load:42}]};
-assert.equal(loadTrend(loads,'2026-12-08').changePct,-14);
+const loads={'2026-11-12':[{exercise:'Leg press',load:100},{exercise:'Supino',load:60}],'2026-11-13':[{exercise:'Remada',load:50}],'2026-12-02':[{exercise:'Leg press',load:85},{exercise:'Supino',load:51}],'2026-12-03':[{exercise:'Remada',load:42}]};
+assert.equal(loadTrend(loads,'2026-12-08').changePct,-15.3);
 assert.equal(decide(a,'fat_loss',.5,loads).adjustmentPct,0);
 console.log('PASS: REV 0.6 weekly trend, circumference, adherence, performance, recovery and training-load regression.');
