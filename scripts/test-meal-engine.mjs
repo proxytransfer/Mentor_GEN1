@@ -131,6 +131,9 @@ const days = Array.from({ length: 7 }, (_, i) => {
 });
 assert.equal(days.length, 7);
 assert.ok(days.every(d => d.meals.length === 3));
+assert.ok(days.every(d => d.meals.every(m => m.targets && Number.isFinite(m.targets.kcalTarget) && Number.isFinite(m.targets.proteinTargetG) && Number.isFinite(m.targets.carbsTargetG) && Number.isFinite(m.targets.fatTargetG))), 'Every meal must have energy and macro targets');
+assert.ok(days.every(d => d.meals.reduce((sum,m)=>sum+m.targets.kcalTarget,0)===d.energyTargetKcal), 'Per-meal energy targets must reconcile exactly to the daily target');
+assert.ok(days.every(d => Math.abs(d.meals.reduce((sum,m)=>sum+m.targets.proteinTargetG,0)-progressiveTarget)<0.2), 'Per-meal protein targets must reconcile to daily protein');
 assert.ok(days.every(d => d.optimization && d.optimization.status === 'within_5_percent'), 'Daily energy optimizer must reach ±5% when catalog capacity permits');
 assert.equal(days.filter(d => d.training.isTrainingDay).length, 4);
 assert.ok(days.every(d => d.totals.proteinG >= progressiveTarget * 0.9 && d.totals.proteinG <= progressiveTarget * 1.15 + 1));
