@@ -56,4 +56,6 @@ O motor deixa de otimizar apenas o total diário e passa a distribuir energia e 
 
 ## Estado de integração
 - Branch: `feat/per-meal-nutrition-planner-rev-0-7`
-- PR, merge e deploy: pendentes.
+- PR #44: merged — https://github.com/proxytransfer/Mentor_GEN1/pull/44
+- Commit de integração: `a38c5b79d7ff62fd413a5c33b03a679fb914a8f6`
+- Render deploy `dep-dcgus9lbedkc73c54p50`: `live`.
