@@ -56,4 +56,5 @@ Evoluir a substituição simples existente para um motor de alternativas ranquea
 - Branch: feat/food-substitution-engine-rev-0-8
 - PR #45: merged — https://github.com/proxytransfer/Mentor_GEN1/pull/45
 - Commit de integração: e69a49dc0ff8e89e3a1abfbe9ed2b219b95a4c98
-- Deploy Render: dep-dcgve3tbedkc73c5pmu0 (em andamento no checkpoint documental).
+- Deploy Render do código REV 0.8: dep-dcgve3tbedkc73c5pmu0 — live.
+- Deploy do checkpoint documental: dep-dcgve649v7es73efcu70 — live.
