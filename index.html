@@ -1542,8 +1542,10 @@ function resolveMealTimes(settings,assessmentTimes){
  return defaults[count];
 }
 function mealAppetiteSignals(mealNames,checkins){
- const counts=mealNames.map(()=>0);
- for(const check of Object.values(checkins||{})){
+ const counts=mealNames.map(()=>0),todayDate=new Date((day||today())+'T12:00:00');
+ for(const [date,check] of Object.entries(checkins||{})){
+  const recordDate=new Date(date+'T12:00:00'),age=Math.floor((todayDate-recordDate)/86400000);
+  if(!Number.isFinite(recordDate.getTime())||age<0||age>6)continue;
   const hunger=Number(String(check.hungerBefore||'').match(/\d+(?:[.,]\d+)?/)?.[0]?.replace(',','.'));
   const satiety=Number(String(check.satietyAfter||'').match(/\d+(?:[.,]\d+)?/)?.[0]?.replace(',','.'));
   if(!((Number.isFinite(hunger)&&hunger>=7)||(Number.isFinite(satiety)&&satiety<=4)))continue;
