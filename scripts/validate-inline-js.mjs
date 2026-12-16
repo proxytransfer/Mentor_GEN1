@@ -17,7 +17,12 @@ assert.match(source, /function\s+wireTabs\s*\(/, 'Tab wiring function is missing
 assert.match(source, /function\s+activateAppTab\s*\(/, 'Tab activation function is missing');
 assert.match(source, /function\s+buildMenuDay\s*\(/, 'Seven-day menu builder is missing');
 assert.match(source, /function\s+weeklyFoodEvolutionSnapshot\s*\(/, 'Weekly food evolution snapshot is missing');
-assert.match(source, /function\s+assessmentFoodConstraints\s*\(/, 'Assessment constraints are missing');
+assert.match(source, /function\\s+assessmentFoodConstraints\\s*\\(/, 'Assessment constraints are missing');
+assert.match(source, /function\\s+pendingFoodAssessmentQuestions\\s*\\(/, 'Context-aware assessment filtering is missing');
+assert.match(source, /function\\s+toggleFoodAssessmentReview\\s*\\(/, 'Saved assessment review control is missing');
+assert.match(source, /function\\s+questionnaireHasAnswer\\s*\\(/, 'Answered-context detection is missing');
+assert.match(source, /Nenhuma pergunta respondida será solicitada novamente/, 'No-repeat assessment notice is missing');
+assert.match(source, /Preencha açúcar adicionado, carboidratos refinados e proteína habitual/, 'Baseline validation is missing');
 assert.match(source, /refinedG:refinedBase\*factor/, 'Refined-carbohydrate taper is missing');
 assert.doesNotMatch(source, /phase\.carbsG|targets\.carbsG/, 'Total carbohydrates must not receive an automatic taper');
 assert.match(source, /function\s+adjustMealPortion\s*\(/, 'Interactive portion adjustment is missing');
