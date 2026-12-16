@@ -24,3 +24,12 @@ Conectar o cardápio planejado aos registros reais de alimentação e às avalia
 - `index.html`: snapshot de execução, geração de análise e painel REV 1.0.
 - `scripts/validate-inline-js.mjs`: asserts de presença das funções e do gate de aprovação.
 - `docs/features/body-profile-and-assessment-menu.md`: histórico cumulativo.
+
+## Integração e publicação
+- PR #47: merged em `main`.
+- Commit de integração: `6339e111ccfa26922d88636c7c35d9f816fed5ab`.
+- Deploy Render: `dep-dch0dds0916s738vaf30` — `live`.
+- Validação adicional executada após o merge: compilação do script inline completo e execução isolada da função real `executionFeedbackSnapshot` com fixture de registros completos e incompletos; resultados conferidos.
+
+## Limitações de validação
+O script `scripts/validate-inline-js.mjs` não foi executado em Node.js neste ambiente. Não foram realizados testes visuais em navegador/Android nem verificação de gravação/leitura em sessão Supabase real. A publicação Render está confirmada como `live`; isso não equivale a validar esses fluxos de ponta a ponta.
