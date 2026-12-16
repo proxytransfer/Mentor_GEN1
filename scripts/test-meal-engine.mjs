@@ -88,10 +88,26 @@ const optimized = weeklyApi.optimizeWeeklyMenu(weeklyPlan, weeklyApi.assessmentF
 assert.equal(optimized.status, 'optimized');
 assert.equal(weeklyPlan.days.length, 7);
 assert.ok(optimized.objectiveAfter <= optimized.objectiveBefore, 'Weekly objective must not deteriorate');
-assert.ok(optimized.after.uniqueFoods >= optimized.before.uniqueFoods, 'Weekly optimizer must not reduce ingredient variety');
+assert.ok(optimized.after.uniqueFoods > optimized.before.uniqueFoods, 'Weekly optimizer must improve ingredient variety in a repeated-food fixture');
 assert.ok(optimized.after.proteinFamilies >= optimized.before.proteinFamilies, 'Protein-family diversity must not deteriorate');
 assert.equal(weeklyPlan.weeklyTotals.kcal, weeklyPlan.days.reduce((sum, d) => sum + d.totals.kcal, 0), 'Weekly totals must reconcile');
 assert.equal(optimized.version, 'REV-0.9');
+const previousAvailability = repeatedProtein.available;
+repeatedProtein.available = false;
+const unavailablePlan = {
+  settings: { energyTargetKcal: 1800 },
+  progressiveProteinTargetG: 40,
+  days: Array.from({ length: 7 }, (_, index) => {
+    const component = weeklyApi.mealComponent(repeatedProtein, 100);
+    const totals = { kcal: component.kcal, proteinG: component.proteinG, carbsG: component.carbsG, fatG: component.fatG, fiberG: component.fiberG };
+    return { day: 'Indisponível ' + index, energyTargetKcal: 1800, meals: [{ name: 'Almoço', targets: { kcalTarget: 1800 }, proteinTargetG: 40, components: [component], totals }], totals };
+  })
+};
+weeklyApi.optimizeWeeklyMenu(unavailablePlan, weeklyApi.assessmentFoodConstraints());
+assert.ok(unavailablePlan.days.every(d => d.meals.every(m => m.components.every(c => c.foodId !== repeatedProtein.id))), 'Unavailable foods already in a menu must be replaced when eligible alternatives exist');
+if (previousAvailability === undefined) delete repeatedProtein.available;
+else repeatedProtein.available = previousAvailability;
+
 
 assert.ok(catalog.some(food => food.id === 'taco-260' && food.group === 'added_fat'), 'Olive oil entry missing');
 
