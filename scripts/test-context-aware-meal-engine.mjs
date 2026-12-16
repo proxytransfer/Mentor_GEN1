@@ -53,6 +53,14 @@ assert.equal(hydrated.settings.mealSchedule, '07:00,12:00,16:00,19:00', 'Resolve
 assert.equal(db.baseline.sugar, 15, 'Use explicit grams from the saved assessment');
 assert.equal(db.baseline.refined, 27.7, 'Derive refined baseline only from complete measured logs');
 assert.equal(db.baseline.protein, 75, 'Derive protein baseline only from complete measured logs');
+const zeroEvidenceDb = { foods: {
+  '2026-12-13': [{ protein: 0, sugar: 0, refined: 0, baselineEvidence: { protein: true, sugar: true, refined: true } }],
+  '2026-12-14': [{ protein: 0, sugar: 0, refined: 0, baselineEvidence: { protein: true, sugar: true, refined: true } }],
+  '2026-12-15': [{ protein: 0, sugar: 0, refined: 0, baselineEvidence: { protein: true, sugar: true, refined: true } }]
+}};
+const zeroEvidenceApi = new Function('db', source.slice(helperStart, helperEnd) + '; return measuredBaselineFromFoodLogs;')(zeroEvidenceDb);
+assert.equal(zeroEvidenceApi().sugar, 0, 'Explicitly entered zero sugar is valid evidence');
+assert.equal(zeroEvidenceApi().refined, 0, 'Explicitly entered zero refined intake is valid evidence');
 
 const emptyDb = { baseline: { sugar: null, refined: null, protein: null } };
 const noBaseline = new Function('db',
