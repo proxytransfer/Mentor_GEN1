@@ -52,5 +52,6 @@ Passar da otimização isolada de cada dia para uma segunda etapa que avalia e m
 
 ## Estado de integração
 - Branch: feat/weekly-menu-optimizer-rev-0-9
-- PR: pendente.
-- Deploy Render: pendente de merge.
+- PR #46: merged — https://github.com/proxytransfer/Mentor_GEN1/pull/46
+- Commit de integração: 4a843ca52042af667eb2828c8a9854ab34935e00
+- Deploy Render: aguardando publicação do commit de integração.
