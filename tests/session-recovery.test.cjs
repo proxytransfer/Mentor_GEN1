@@ -283,3 +283,22 @@ test('participant menu renders immediately after remote hydration and assessment
   assert.match(load, /if\(assessmentError\)setStatus/);
   assert.doesNotMatch(load, /if\(assessmentError\)throw assessmentError/);
 });
+
+
+test('meal generation has non-blocking defaults when body metrics and clinical inputs are absent', () => {
+  const hydrate = extractFunction('hydrateMealEngineContext');
+  const generate = extractFunction('generateMealPlan');
+  assert.match(hydrate, /generic_non_individualized_fallback/);
+  assert.match(hydrate, /:1800/);
+  assert.match(hydrate, /:90/);
+  assert.doesNotMatch(generate, /if\(!settings\.weightKg\|\|!settings\.energyTargetKcal\|\|!settings\.proteinTargetG\)return alert/);
+  assert.doesNotMatch(generate, /if\(!proteins\.length\)return alert/);
+});
+
+test('daily and weekly menu renderers tolerate legacy meals without component arrays', () => {
+  const weekly = extractFunction('renderMealPlanUI');
+  const daily = extractFunction('renderDailyMenuTab');
+  assert.match(weekly, /if\(!Array\.isArray\(m\.components\)\)m\.components=\[\]/);
+  assert.match(daily, /if\(!Array\.isArray\(m\.components\)\)m\.components=\[\]/);
+  assert.doesNotMatch(daily, /d\.meals\.every\(m=>Array\.isArray\(m\.components\)\)/);
+});
