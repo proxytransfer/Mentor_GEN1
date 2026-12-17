@@ -338,3 +338,33 @@ test('fresh mentee connection rerenders menu after role is stored', () => {
   assert.equal(connect.includes("localStorage.setItem(KEY+'_connection'"), true);
   assert.equal(connect.includes("renderDailyMenuTab()"), true);
 });
+
+
+test('weekly menu collapses duplicated day cycles to seven named days', () => {
+  const canonicalSource = extractFunction('canonicalMealPlanDays');
+  const canonical = new Function(canonicalSource + '; return canonicalMealPlanDays;')();
+  const names = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+  const cycle = names.map((day, index) => ({ day, meals: [], training: { isTrainingDay: index > 0 && index < 6 } }));
+  const normalized = canonical([...cycle, ...cycle, ...cycle]);
+  assert.equal(normalized.length, 7);
+  assert.deepEqual(normalized.map(day => day.day), names);
+});
+
+test('menu display preserves duplicated source days in an archive and exposes only seven buttons', () => {
+  const normalize = extractFunction('normalizeMealPlanForDisplay');
+  const daily = extractFunction('renderDailyMenuTab');
+  assert.match(normalize, /duplicateDaysArchive/);
+  assert.match(normalize, /originalDays\.slice\(7\)/);
+  assert.match(daily, /plan\.days\.slice\(0,7\)/);
+  assert.match(daily, /d\.day\|\|/);
+});
+
+test('mentees can view an existing draft menu while generation remains mentor-only', () => {
+  const mealPlanUI = extractFunction('renderMealPlanUI');
+  const generator = extractFunction('generateMealPlan');
+  const daily = extractFunction('renderDailyMenuTab');
+  assert.doesNotMatch(mealPlanUI, /role==="mentee"&&\(!plan\|\|plan\.status!=="approved"\)/);
+  assert.match(mealPlanUI, /role==="mentee"&&!plan/);
+  assert.match(daily, /Cardápio disponibilizado pelo mentor/);
+  assert.match(generator, /role==="mentee".*return alert/s);
+});
