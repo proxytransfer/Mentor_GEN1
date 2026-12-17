@@ -455,6 +455,20 @@ async function hydrateParticipantAssessment(id){
   return false;
  }
 }
+function normalizeParticipantState(value){
+ const state=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+ const record=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+ const list=v=>Array.isArray(v)?v:[];
+ // Every participant must enter the UI with the same canonical root schema
+ // used during initial app startup. Preserve all valid remote/local values.
+ for(const key of ['days','foods','workouts','cardios','recovery','baseline','bodyProfile','mentorNotes','mealPlans','mealPlanSettings','foodAssessment','dailyFoodCheckins','evolutionSchedule','mobility','achievementAwards','adaptiveRecalibration','trainingProgram','currentPlanWeek','menuSelectedDayIndex']){
+  if(state[key]===undefined||state[key]===null)state[key]=['mentorNotes'].includes(key)?[]:record(state[key]);
+ }
+ for(const key of ['customNutritionFoods','weeklyCheckins','mealPlanHistory']){
+  state[key]=list(state[key]);
+ }
+ return state;
+}
 async function loadParticipantState(id,remoteValue){
  const savedConnection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
  const cache=readParticipantLocalCache(id);
@@ -474,7 +488,7 @@ async function loadParticipantState(id,remoteValue){
   const baseData=checkpoint&&checkpoint.participantId===id&&checkpoint.baseData?checkpoint.baseData:null;
   nextState=await reconcileRemoteMealState(nextState,remoteData,localSnapshot,baseData);
  }
- db=nextState;db.foodAssessment=db.foodAssessment||{};db.dailyFoodCheckins=db.dailyFoodCheckins||{};
+ db=normalizeParticipantState(nextState);
  localStorage.setItem(KEY,JSON.stringify(db));
  if(checkpoint&&checkpoint.participantId===id)localStorage.setItem(KEY+'_syncmeta',JSON.stringify(checkpoint));
  else localStorage.removeItem(KEY+'_syncmeta');
