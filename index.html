@@ -74,6 +74,7 @@ main{padding:18px}.menu-day-picker{display:grid;grid-template-columns:repeat(7,m
 .training-cardio small{display:block;color:#6f7c72;font-size:11px}
 @media(max-width:390px){.training-unit-photo{height:145px}.training-unit-body{padding:10px}.training-unit-body h4{font-size:16px}.series-grid{gap:5px}.series-item{padding:7px 2px}}
 
+.app-footer{margin:24px 0 0;padding:22px 16px;text-align:center;background:#fff8f5;border-top:1px solid #f0e2dc;color:#765b68;font-size:13px}.app-footer strong{font:700 22px Georgia,serif;color:#805b78}.app-footer details{max-width:760px;margin:12px auto 0;text-align:left;color:#6f6870}.app-footer summary{cursor:pointer;font-weight:700;text-align:center}.app-footer p{font-size:12px;line-height:1.55}.app-footer a{color:#765b9a;text-decoration:underline}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body><div class="app">
 <header><small>Programa pessoal de evolução</small><h1 id="profileName">PãoFit</h1><p id="profileSubtitle">Performance</p></header>
@@ -147,7 +148,7 @@ main{padding:18px}.menu-day-picker{display:grid;grid-template-columns:repeat(7,m
 <div class="card"><h2>Histórico diário</h2><div id="dayHistory"></div></div>
 </section>
 <section class="panel" id="mentor"><div class="date">Painel do mentor</div><p class="muted">Visão resumida para acompanhamento e conversa semanal.</p><div class="card"><h2>Resumo do período</h2><div id="mentorSummary"></div></div><div class="card" id="menteeActivityCard"><h2>Respostas do protocolo e registros diários</h2><p class="muted">Respostas do check-in alimentar diário, refeições, treino, cardio e recuperação. A avaliação alimentar inicial aparece separadamente, quando existir.</p><div class="actions"><button class="btn secondary" onclick="refreshMenteeActivity()">Atualizar registros</button></div><div id="menteeActivity"></div></div><div class="card" id="menteeManager"><h2>Meus mentorados</h2><p class="muted">Crie acompanhamentos individuais. Cada pessoa recebe um código próprio.</p><div class="field"><label>Nome do novo mentorado</label><input id="newMenteeName" placeholder="Nome completo"></div><button class="btn" onclick="createMentee()">Criar mentorado</button><div id="newMenteeCode" class="hint hidden" style="margin-top:10px"></div><div id="menteeList" style="margin-top:12px"></div></div><div class="card"><h2>Observações do mentor</h2><div class="field"><label>Comentário / orientação</label><textarea id="mentorNote" placeholder="Registre uma orientação para a próxima semana..."></textarea></div><button class="btn" onclick="saveMentorNote()">Salvar comentário</button><div id="mentorNotes"></div></div><div class="card"><h2>Transferir acompanhamento</h2><p class="muted">Exporte uma cópia de segurança. Com a sincronização ativa, mentor e participante compartilham os mesmos registros.</p><div class="actions"><button class="btn secondary" onclick="exportData()">Exportar dados</button><label class="btn secondary" for="importFile">Importar dados</label><input class="hidden" id="importFile" type="file" accept="application/json" onchange="importData(event)"></div></div></section>
-</main><footer>GESSICA MARQUES · NÍVEL 2 · A próxima etapa da sua evolução</footer></div>
+</main><footer class="app-footer"><strong>PãoFit</strong> <span>· Performance</span><details><summary>Referências técnicas</summary><p>Composição nutricional: Tabela Brasileira de Composição de Alimentos (TACO), NEPA/UNICAMP — <a href="https://www.nepa.unicamp.br/taco/" target="_blank" rel="noopener noreferrer">consultar TACO</a>.</p><p>Consulta complementar: Tabela Brasileira de Composição de Alimentos (TBCA), USP — <a href="https://www.tbca.net.br/" target="_blank" rel="noopener noreferrer">consultar TBCA</a>.</p><p>Estimativas energéticas são identificadas no cardápio e não substituem avaliação profissional individual.</p></details></footer></div>
 <script>
 /* ===== CORREÇÃO 1: liga a barra de abas imediatamente, antes de qualquer
    outro código que possa lançar erro. Mesmo que algo mais abaixo falhe,
@@ -2039,13 +2040,13 @@ function generateMealPlan(){
  const connection=JSON.parse(localStorage.getItem(KEY+"_connection")||"null");
  if(connection&&connection.role==="mentee")return alert("O planejamento e a aprovação são realizados pelo mentor.");
  const hydrated=hydrateMealEngineContext(),settings={...readPlanSettings(),...hydrated.settings},targets=phaseTargets(settings.week),baseline=db.baseline||{};
- if(!db.foodAssessment||!db.foodAssessmentSavedAt)return alert("A avaliação alimentar ainda não está sincronizada. Atualize o perfil para carregar as respostas salvas.");
+ 
  if(!settings.weightKg||!settings.energyTargetKcal||!settings.proteinTargetG)return alert("O perfil não contém peso suficiente para estimar as metas. Nenhum dado será solicitado novamente: complete o perfil corporal uma única vez e o motor reutilizará esses dados.");
  if(settings.clinicalCalculation&&!settings.clinicalCalculationReviewed)settings.contextEstimate={...(settings.contextEstimate||{}),clinicalCalculationPendingReview:true};
  if(!settings.proteinTargetG)return alert("Não foi possível calcular uma meta proteica a partir dos dados existentes.");
  settings.fatRatioMode=settings.fatRatioMode||'protein_ratio';
  const rules=assessmentFoodConstraints();
- // Restrições da avaliação são aplicadas como filtros eliminatórios. A revisão do mentor permanece registrada no rascunho e é exigida na aprovação.
+ // Avaliação opcional: sem respostas, utiliza preferências neutras e a base nutricional padrão.
  const proteins=allNutritionFoods().filter(x=>x.group==="animal_protein"&&!foodIsExcluded(x,rules)&&Number(x.protein)>0);
  if(!proteins.length)return alert("Não há proteínas compatíveis com as preferências e exclusões. Revise a avaliação e a base nutricional.");
  if(settings.energyTargetKcal&&(!Number.isFinite(settings.energyTargetKcal)||settings.energyTargetKcal<500||settings.energyTargetKcal>8000))return alert("Confira a meta energética informada (500 a 8.000 kcal/dia).");
@@ -2065,8 +2066,8 @@ const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
 if(connection&&connection.role==='mentee')return alert('Somente o mentor pode aprovar o planejamento.');
 const week=Number($('planWeek').value)||1,plan=db.mealPlans&&db.mealPlans[week];
 if(!plan)return alert('Gere o rascunho da semana antes de aprovar.');
-if(plan.approvalChecks?.allergiesDeclared&&!plan.approvalChecks?.allergiesReviewed)return alert('O rascunho foi gerado com as exclusões da avaliação aplicadas. O mentor deve confirmar as restrições antes da aprovação.');
-if(plan.contextEstimate?.requiresMentorReview||plan.contextEstimate?.clinicalCalculationPendingReview)return alert('O motor reutilizou dados existentes e estimou metas automaticamente. O mentor deve revisar as metas e medidas antes da aprovação.');
+
+
 if(!Array.isArray(plan.days)||!plan.days.every(d=>Array.isArray(d.meals)&&d.meals.every(m=>Array.isArray(m.components))))return alert("Este rascunho é de uma versão anterior. Gere novamente antes de aprovar.");
 plan.status='approved';plan.approvedAt=new Date().toISOString();plan.approvedBy='mentor';persist();renderMealPlanUI();
 }
