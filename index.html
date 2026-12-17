@@ -512,21 +512,38 @@ async function syncToCloud(){
  finally{syncing=false}
 }
 async function refreshRemoteParticipantState(activeParticipant=participantId){
- if(!sb||!activeParticipant||activeParticipant!==participantId)return false;
+ const isStillActive=()=>!!activeParticipant&&activeParticipant===participantId;
+ if(!sb||!isStillActive())return false;
  try{
   const localPending=hasUnsyncedLocalState(activeParticipant,db);
-  if(localPending){const synced=await syncToCloud();if(!synced)return false}
+  if(localPending){
+   const synced=await syncToCloud();
+   if(!synced||!isStillActive())return false;
+  }
+  // A leitura pode terminar depois de o mentor selecionar outro perfil.
+  // Nunca aplicar uma resposta remota pertencente a um perfil que deixou de estar ativo.
+  if(!isStillActive())return false;
   const {data,error}=await sb.from('program_state').select('data,updated_at').eq('participant_id',activeParticipant).maybeSingle();
-  if(error)throw error;if(!data||!data.data)return false;
+  if(error)throw error;
+  if(!isStillActive())return false;
+  if(!data||!data.data)return false;
   const remoteData=data.data;
-  db=localPending?mergeParticipantState(remoteData,db):remoteData;
-  localStorage.setItem(KEY,JSON.stringify(db));markStateSynced(activeParticipant,remoteData);
-  const {data:assessmentRow,error:assessmentError}=await sb.from('program_assessments').select('assessment,saved_at').eq('participant_id',activeParticipant).maybeSingle();
-  if(assessmentError)throw assessmentError;
-  if(assessmentRow&&assessmentRow.assessment){db.foodAssessment=assessmentRow.assessment;db.foodAssessmentSavedAt=assessmentRow.saved_at||db.foodAssessmentSavedAt;localStorage.setItem(KEY,JSON.stringify(db))}
-  if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();render();
+  const nextDb=localPending?mergeParticipantState(remoteData,db):remoteData;
+  if(!isStillActive())return false;
+  db=nextDb;
+  localStorage.setItem(KEY,JSON.stringify(db));
+  markStateSynced(activeParticipant,remoteData);
+  // A avaliação é complementar e não participa da atualização crítica do perfil.
+  void hydrateParticipantAssessment(activeParticipant);
+  if(!isStillActive())return false;
+  if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();
+  render();
   return true;
- }catch(e){setStatus('Falha ao atualizar sincronização: '+(e.message||'erro'));return false}
+ }catch(e){
+  if(isStillActive())setStatus('Falha ao atualizar sincronização: '+(e.message||'erro'));
+  console.error('Falha ao atualizar perfil remoto:',{participantId:activeParticipant,stillActive:isStillActive(),message:e?.message||String(e),code:e?.code||null});
+  return false;
+ }
 }
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));if(participantId)saveParticipantLocalCache(participantId,db);render();if(participantId){clearTimeout(syncTimer);syncTimer=setTimeout(syncToCloud,500)}}
 function setStatus(t){$('syncStatus').textContent=t}
@@ -570,27 +587,36 @@ async function resumeConnection(){
  }catch(e){participantId=null;setStatus('Sessão salva, mas a sincronização falhou: '+(e.message||'erro'))}
 }
 async function refreshMentees(){
-if(!sb)return;
-const box=$('menteeManager');
-if(!box)return;
-const list=$('menteeList');
-const {data,error}=await sb.rpc('list_mentees');
-if(error){box.classList.add('hidden');return}
-box.classList.remove('hidden');
-list.replaceChildren();
-const items=Array.isArray(data)?data:[];
-if(!items.length){list.textContent='Nenhum mentorado cadastrado.';return}
-for(const p of items){
-const row=document.createElement('div');row.className='entry';
-const title=document.createElement('b');title.textContent=p.name||'Sem nome';
-const status=document.createElement('span');status.className='tag';status.textContent=p.status||'active';
-const actions=document.createElement('div');actions.className='actions';
-const open=document.createElement('button');open.className='btn secondary';open.textContent='Acompanhar perfil';
-open.addEventListener('click',()=>selectMentee(p.id,p.name||'Mentorado'));
-const remove=document.createElement('button');remove.className='btn danger';remove.textContent='Excluir';
-remove.addEventListener('click',()=>removeMentee(p.id,p.name||'este mentorado'));
-actions.append(open,remove);row.append(title,status,actions);list.append(row);
-}
+ const box=$('menteeManager');
+ if(!box)return;
+ const list=$('menteeList');
+ if(!sb){box.classList.remove('hidden');list.textContent='Conexão do mentor indisponível. Reconecte para carregar os acompanhamentos.';return;}
+ box.classList.remove('hidden');
+ list.textContent='Carregando acompanhamentos…';
+ try{
+  const {data,error}=await sb.rpc('list_mentees');
+  if(error)throw error;
+  list.replaceChildren();
+  const items=Array.isArray(data)?data:[];
+  if(!items.length){list.textContent='Nenhum mentorado cadastrado.';return}
+  for(const p of items){
+   if(!p||!p.id)continue;
+   const row=document.createElement('div');row.className='entry';
+   const title=document.createElement('b');title.textContent=p.name||'Sem nome';
+   const status=document.createElement('span');status.className='tag';status.textContent=p.status||'active';
+   const actions=document.createElement('div');actions.className='actions';
+   const open=document.createElement('button');open.type='button';open.className='btn secondary';open.textContent='Acompanhar perfil';
+   open.addEventListener('click',()=>selectMentee(p.id,p.name||'Mentorado'));
+   const remove=document.createElement('button');remove.type='button';remove.className='btn danger';remove.textContent='Excluir';
+   remove.addEventListener('click',()=>removeMentee(p.id,p.name||'este mentorado'));
+   actions.append(open,remove);row.append(title,status,actions);list.append(row);
+  }
+  if(!list.children.length)list.textContent='Nenhum acompanhamento válido foi retornado pelo banco.';
+ }catch(error){
+  console.error('Falha ao listar mentorados:',{message:error?.message||String(error),code:error?.code||null,details:error?.details||null,hint:error?.hint||null});
+  list.textContent='Não foi possível carregar os mentorados: '+(error?.message||'erro desconhecido')+'. O painel foi mantido; toque em Atualizar ou reconecte.';
+  setStatus('Falha ao listar acompanhamentos: '+(error?.message||'erro'));
+ }
 }async function createMentee(){if(!sb)return alert('Conecte-se como mentor antes de criar um perfil.');const name=$('newMenteeName').value.trim();if(name.length<2)return alert('Informe o nome do mentorado.');const {data,error}=await sb.rpc('create_mentee',{p_name:name});if(error)return alert('Erro ao criar: '+error.message);if(!data||!data.participant_id)return alert('O banco não retornou o identificador do novo mentorado.');$('newMenteeName').value='';$('newMenteeCode').classList.remove('hidden');$('newMenteeCode').innerHTML='<b>Entregue este código ao mentorado agora. Ele não será exibido novamente:</b><div style="word-break:break-all;margin-top:6px">'+esc(data.invite_code)+'</div><button class="btn secondary" style="margin-top:8px" onclick="copyMenteeCode()">Copiar código</button>';window.__lastMenteeCode=data.invite_code;await refreshMentees();await selectMentee(data.participant_id,name);alert('Novo acompanhamento aberto: '+name+'. Guarde o código de acesso.')}
 function copyMenteeCode(){if(window.__lastMenteeCode)navigator.clipboard.writeText(window.__lastMenteeCode)}
 async function selectMentee(id,displayName){
