@@ -459,14 +459,16 @@ function normalizeParticipantState(value){
  const state=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
  const record=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
  const list=v=>Array.isArray(v)?v:[];
- // Every participant must enter the UI with the same canonical root schema
- // used during initial app startup. Preserve all valid remote/local values.
- for(const key of ['days','foods','workouts','cardios','recovery','baseline','bodyProfile','mentorNotes','mealPlans','mealPlanSettings','foodAssessment','dailyFoodCheckins','evolutionSchedule','mobility','achievementAwards','adaptiveRecalibration','trainingProgram','currentPlanWeek','menuSelectedDayIndex']){
-  if(state[key]===undefined||state[key]===null)state[key]=['mentorNotes'].includes(key)?[]:record(state[key]);
+ // Match the initial app schema for every newly activated participant.
+ // Preserve legacy values (including achievementAwards arrays and scalar
+ // menu selectors) while ensuring date-indexed collections always exist.
+ for(const key of ['days','foods','workouts','cardios','recovery','baseline','bodyProfile','mealPlans','mealPlanSettings','foodAssessment','dailyFoodCheckins','evolutionSchedule','mobility','trainingProgram']){
+  state[key]=record(state[key]);
  }
- for(const key of ['customNutritionFoods','weeklyCheckins','mealPlanHistory']){
-  state[key]=list(state[key]);
- }
+ state.mentorNotes=list(state.mentorNotes);
+ state.customNutritionFoods=list(state.customNutritionFoods);
+ state.weeklyCheckins=list(state.weeklyCheckins);
+ state.mealPlanHistory=list(state.mealPlanHistory);
  return state;
 }
 async function loadParticipantState(id,remoteValue){
