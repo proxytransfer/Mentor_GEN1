@@ -324,3 +324,17 @@ test('Cardápios tab exposes direct generation action for mentors', () => {
   assert.match(extractFunction('renderDailyMenuTab'), /menuGenerateAction/);
   assert.match(extractFunction('renderDailyMenuTab'), /onclick='generateMealPlan\(\)'/);
 });
+
+
+test('mentee can view generated draft menus while mentor-only controls remain read-only', () => {
+  const daily = extractFunction('renderDailyMenuTab');
+  assert.equal(daily.includes("connection&&connection.role==='mentee'&&(!plan||plan.status!=='approved')"), false);
+  assert.equal(daily.includes("canEdit=!(connection&&connection.role==='mentee')"), true);
+  assert.equal(daily.includes("canEdit?\"<button class='btn'\""), true);
+});
+
+test('fresh mentee connection rerenders menu after role is stored', () => {
+  const connect = extractFunction('connectApp');
+  assert.equal(connect.includes("localStorage.setItem(KEY+'_connection'"), true);
+  assert.equal(connect.includes("renderDailyMenuTab()"), true);
+});
