@@ -2183,8 +2183,27 @@ function applyFoodSubstitution(week,dayIndex,mealIndex,componentIndex,foodId){
 function substituteMealComponent(week,dayIndex,mealIndex,componentIndex){
  showFoodSubstitutions(week,dayIndex,mealIndex,componentIndex);
 }
+function canonicalMealPlanDays(days){
+ if(!Array.isArray(days))return [];
+ if(days.length<=7)return days;
+ const result=[],seen=new Set();
+ for(const day of days){
+  const key=String(day?.day||'').trim().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+  if(key&&!seen.has(key)){seen.add(key);result.push(day);}
+  if(result.length===7)break;
+ }
+ return result.length===7?result:days.slice(0,7);
+}
 function normalizeMealPlanForDisplay(plan){
  if(!plan||!Array.isArray(plan.days)||!plan.days.every(d=>d&&Array.isArray(d.meals)))return false;
+ // Planos antigos podem conter ciclos semanais concatenados. Arquiva o excedente
+ // e mantém sete dias únicos para exibição, sem descartar os dados originais.
+ if(plan.days.length>7){
+  const originalDays=plan.days;
+  const canonicalDays=canonicalMealPlanDays(originalDays);
+  if(!plan.duplicateDaysArchive)plan.duplicateDaysArchive={archivedAt:new Date().toISOString(),reason:'duplicate_week_cycles_preserved_for_recovery',originalDays:originalDays.slice(7)};
+  plan.days=canonicalDays;
+ }
  plan.settings=plan.settings||{};
  plan.targets=plan.targets||{factor:1,fruitMaxG:200};
  if(!Number.isFinite(Number(plan.targets.factor)))plan.targets.factor=1;
@@ -2241,17 +2260,17 @@ function renderDailyMenuTab(){
  const root=$('dailyMenuOutput'),picker=$('menuDayPicker');if(!root||!picker)return;
  const week=Number($('planWeek')?.value||db.currentPlanWeek||$('menuWeekSelect')?.value||1),plan=db.mealPlans?.[week];
  if($('menuWeekSelect'))$('menuWeekSelect').value=String(week);
- const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null'),canEdit=!(connection&&connection.role==='mentee');
- const action=$('menuGenerateAction');if(action)action.innerHTML=canEdit?"<button class='btn' type='button' onclick='generateMealPlan()'>Gerar cardápio desta semana</button><span class='muted'>A versão anterior é preservada no histórico.</span>":"";
+ const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null'),isMentee=connection?.role==='mentee',canEdit=!isMentee;
+ const action=$('menuGenerateAction');if(action)action.innerHTML=canEdit?"<button class='btn' type='button' onclick='generateMealPlan()'>Gerar cardápio desta semana</button><span class='muted'>A versão anterior é preservada no histórico.</span>":(plan?"<span class='muted'>Cardápio disponibilizado pelo mentor · visualização da participante.</span>":"<span class='muted'>Aguardando o cardápio do mentor.</span>");
  if(!normalizeMealPlanForDisplay(plan)){picker.innerHTML='';root.innerHTML="<p class='muted'>Nenhum cardápio disponível para esta semana.</p>";return;}
  const labels=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],selected=Math.max(0,Math.min(6,Number(db.menuSelectedDayIndex)||0)),goalLabels={fat_loss:'Redução de gordura',maintenance:'Manutenção / recomposição',muscle_gain:'Ganho de massa muscular'},trainingLabels={resistance:'Musculação',mixed:'Treino misto',cardio:'Cardio/endurance',none:'Sem treino estruturado'};
  $('menuGoalSummary').textContent=(goalLabels[plan.settings?.goalMode]||'Objetivo não informado')+' · '+(trainingLabels[plan.settings?.trainingType]||'Treino não informado')+' · '+(plan.settings?.meals||0)+' refeições/dia · '+(plan.status==='approved'?'Aprovado':'Rascunho do mentor');
- picker.innerHTML=plan.days.map((d,i)=>"<button type='button' class='menu-day-button "+(i===selected?'active':'')+"' aria-pressed='"+(i===selected?'true':'false')+"' onclick='selectMenuDay("+i+")'><strong>"+labels[i]+"</strong><span>"+(d.training?.isTrainingDay?'Treino':'Livre')+"</span></button>").join('');
+ picker.innerHTML=plan.days.slice(0,7).map((d,i)=>"<button type='button' class='menu-day-button "+(i===selected?'active':'')+"' aria-pressed='"+(i===selected?'true':'false')+"' onclick='selectMenuDay("+i+")'><strong>"+(labels[i]||String(d.day||'Dia '+(i+1)))+"</strong><span>"+(d.training?.isTrainingDay?'Treino':'Livre')+"</span></button>").join('');
  const d=plan.days[selected];if(!d){root.innerHTML="<p class='muted'>Dia não encontrado.</p>";return;}
  const fmt=x=>Number(x||0).toFixed(1),energy=Number(d.energyTargetKcal||plan.settings?.energyTargetKcal||0),diff=energy?d.totals.kcal-energy:0;
  const meals=d.meals.map((m,mi)=>"<div class='card'><h3>"+esc(m.name)+"</h3><div class='muted'>Meta: "+fmt(m.targets?.kcalTarget)+" kcal · P "+fmt(m.proteinTargetG)+" g · C "+fmt(m.targets?.carbsTargetG)+" g · G "+fmt(m.targets?.fatTargetG)+" g · realizado "+fmt(m.totals.kcal)+" kcal / "+fmt(m.totals.proteinG)+" g P</div>"+m.components.map((x,ci)=>"<div class='entry'><b>"+esc(x.name)+" · "+x.portionGrams+" g</b><div class='muted'>"+fmt(x.kcal)+" kcal · P "+fmt(x.proteinG)+" g · C "+fmt(x.carbsG)+" g · G "+fmt(x.fatG)+" g · fibras "+fmt(x.fiberG)+" g</div>"+(canEdit?"<div class='actions'><button class='btn secondary' onclick='adjustMealPortion("+week+","+selected+","+mi+","+ci+",-5)'>− 5 g</button><button class='btn secondary' onclick='adjustMealPortion("+week+","+selected+","+mi+","+ci+",5)'>+ 5 g</button><button class='btn secondary' onclick='showFoodSubstitutions("+week+","+selected+","+mi+","+ci+",\"daily\")' >Ver substituições</button></div><div id='substitutionOptions-daily-"+week+"-"+selected+"-"+mi+"-"+ci+"'></div>":"")+"</div>").join('')+"<div class='hint'>Total da refeição: "+fmt(m.totals.kcal)+" kcal · proteína "+fmt(m.totals.proteinG)+" g · carboidratos "+fmt(m.totals.carbsG)+" g · gorduras "+fmt(m.totals.fatG)+" g · fibras "+fmt(m.totals.fiberG)+" g</div></div>").join('');
  const opt=d.optimization||{},optText=opt.status==='within_5_percent'?'Meta energética atingida dentro de ±5%.':'Diferença em relação à meta: '+fmt(opt.energyGapKcal)+' kcal. A base atual pode não ter variedade suficiente para fechar a meta; revisar alimentos e porções.';
- root.innerHTML=executionFeedbackPanel(plan,week,canEdit)+weeklyOptimizationPanel(plan,week,canEdit)+"<div class='hint'><b>"+esc(d.day)+" · "+(plan.status==='approved'?'Plano aprovado':'Rascunho aguardando aprovação')+"</b><br>"+(d.training?.isTrainingDay?'Dia de treino':'Dia sem treino programado')+" · Meta energética: "+fmt(energy)+" kcal · Resultado: "+fmt(d.totals.kcal)+" kcal ("+(diff>0?'+':'')+fmt(diff)+" kcal)<br>Proteína: "+fmt(d.totals.proteinG)+" g · Carboidratos: "+fmt(d.totals.carbsG)+" g · Gorduras: "+fmt(d.totals.fatG)+" g · Fibras: "+fmt(d.totals.fiberG)+" g<br>"+esc(optText)+"</div>"+meals+"<p class='muted'>Porções calculadas pela base "+NUTRITION_DB_VERSION+". Alterações do mentor recalculam os totais e reabrem o plano para aprovação.</p>";
+ root.innerHTML=executionFeedbackPanel(plan,week,canEdit)+weeklyOptimizationPanel(plan,week,canEdit)+"<div class='hint'><b>"+esc(d.day||labels[di]||('Dia '+(di+1)))+" · "+(plan.status==='approved'?'Plano aprovado':'Rascunho aguardando aprovação')+"</b><br>"+(d.training?.isTrainingDay?'Dia de treino':'Dia sem treino programado')+" · Meta energética: "+fmt(energy)+" kcal · Resultado: "+fmt(d.totals.kcal)+" kcal ("+(diff>0?'+':'')+fmt(diff)+" kcal)<br>Proteína: "+fmt(d.totals.proteinG)+" g · Carboidratos: "+fmt(d.totals.carbsG)+" g · Gorduras: "+fmt(d.totals.fatG)+" g · Fibras: "+fmt(d.totals.fiberG)+" g<br>"+esc(optText)+"</div>"+meals+"<p class='muted'>Porções calculadas pela base "+NUTRITION_DB_VERSION+". Alterações do mentor recalculam os totais e reabrem o plano para aprovação.</p>";
 }
 
 function saveBaselineWithEngine(){
