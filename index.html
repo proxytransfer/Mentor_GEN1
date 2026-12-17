@@ -453,7 +453,7 @@ async function loadParticipantState(id,remoteValue){
   nextState=localSnapshot;
   nextState=mergeParticipantState(remoteData,nextState);
   const baseData=checkpoint&&checkpoint.participantId===id&&checkpoint.baseData?checkpoint.baseData:null;
-  nextState=reconcileRemoteMealState(nextState,remoteData,localSnapshot,baseData);
+  nextState=await reconcileRemoteMealState(nextState,remoteData,localSnapshot,baseData);
  }
  db=nextState;db.foodAssessment=db.foodAssessment||{};db.dailyFoodCheckins=db.dailyFoodCheckins||{};
  localStorage.setItem(KEY,JSON.stringify(db));
