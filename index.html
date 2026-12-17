@@ -495,6 +495,7 @@ async function syncToCloud(){
   const remoteData=verified.data,latestLocal=JSON.parse(JSON.stringify(db)),localChangedDuringRequest=sentFingerprint!==stableJsonStringify(latestLocal),merged=mergeParticipantDelta(remoteData,sentSnapshot,latestLocal);
   markStateSynced(id,remoteData);
   if(stateFingerprint(merged)!==stateFingerprint(remoteData)||localChangedDuringRequest){db=merged;localStorage.setItem(KEY,JSON.stringify(db));clearTimeout(syncTimer);syncTimer=setTimeout(syncToCloud,0)}
+  saveParticipantLocalCache(id,db,JSON.parse(localStorage.getItem(KEY+'_syncmeta')||'null'));
   setStatus('Sincronizado e verificado · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));return true;
  }catch(e){setStatus('Falha na sincronização: '+(e.message||'erro'));return false}
  finally{syncing=false}
@@ -584,7 +585,7 @@ function copyMenteeCode(){if(window.__lastMenteeCode)navigator.clipboard.writeTe
 async function selectMentee(id,displayName){
  if(!sb){setStatus('Conexão indisponível. Reconecte como mentor.');return alert('A conexão com o Supabase não está ativa. Reconecte usando o código do mentor.')}
  if(!id)return alert('Identificador do mentorado inválido.');
- const previousId=participantId,previousConnection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ const previousId=participantId,previousConnection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null'),previousDb=JSON.parse(JSON.stringify(db)),previousSyncMeta=localStorage.getItem(KEY+'_syncmeta');
  if(previousId===id){
   setStatus('Este acompanhamento já está ativo: '+(displayName||previousConnection?.displayName||'Mentorado'));
   activateAppTab('hoje',{render:false,scroll:false});return;
@@ -617,7 +618,10 @@ async function selectMentee(id,displayName){
   setStatus('Acompanhamento ativo: '+saved.displayName);
   activateAppTab('hoje',{render:false,scroll:false});
  }catch(e){
-  participantId=previousId;
+  clearTimeout(syncTimer);
+  participantId=previousId;db=previousDb;localStorage.setItem(KEY,JSON.stringify(previousDb));
+  if(previousSyncMeta)localStorage.setItem(KEY+'_syncmeta',previousSyncMeta);else localStorage.removeItem(KEY+'_syncmeta');
+  if(previousId)saveParticipantLocalCache(previousId,previousDb,previousSyncMeta?JSON.parse(previousSyncMeta):null);
   if(previousConnection)localStorage.setItem(KEY+'_connection',JSON.stringify(previousConnection));else localStorage.removeItem(KEY+'_connection');
   if(previousConnection)updateActiveProfileHeader(previousConnection.role,previousConnection.displayName,previousConnection.participantId);
   setProfileName(previousConnection?.displayName||'');
