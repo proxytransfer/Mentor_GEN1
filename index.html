@@ -173,7 +173,11 @@ function activateAppTab(tabId,options={}){
     panel.setAttribute('aria-hidden',selected?'false':'true');
   });
   target.scrollTop=0;
-  if(tabId==='cardapios'&&typeof renderDailyMenuTab==='function'){try{renderDailyMenuTab()}catch(e){console.error('Erro ao renderizar cardápios:',e)}}
+  if(tabId==='cardapios'&&typeof renderDailyMenuTab==='function'){
+    try{renderDailyMenuTab()}catch(e){console.error('Erro ao renderizar cardápios:',e)}
+    const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+    if(connection?.role==='mentee'&&typeof refreshMenteeMealPlans==='function')refreshMenteeMealPlans();
+  }
   if(options.render===true&&typeof render==='function'){
     try{render()}catch(e){console.error('Erro ao renderizar aba:',e)}
   }
@@ -2228,10 +2232,48 @@ function normalizeMealPlanForDisplay(plan){
  return true;
 }
 
+function resolveVisibleMealPlanWeek(preferred,role){
+ const requested=Math.max(1,Math.min(6,Number(preferred)||1));
+ if(db.mealPlans&&db.mealPlans[requested])return requested;
+ if(role!=='mentee')return requested;
+ const available=Object.keys(db.mealPlans||{}).map(Number).filter(w=>w>=1&&w<=6&&db.mealPlans[w]&&Array.isArray(db.mealPlans[w].days)&&db.mealPlans[w].days.length>0).sort((a,b)=>a-b);
+ return available[0]||requested;
+}
+async function refreshMenteeMealPlans(){
+ const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ if(!connection||connection.role!=='mentee'||!sb||!participantId)return false;
+ try{
+  const {data,error}=await sb.from('program_state').select('data,updated_at').eq('participant_id',participantId).maybeSingle();
+  if(error)throw error;
+  const remote=data&&data.data;
+  if(remote&&remote.mealPlans&&typeof remote.mealPlans==='object'){
+   db.mealPlans=remote.mealPlans;
+   if(remote.mealPlanSettings)db.mealPlanSettings=remote.mealPlanSettings;
+   if(remote.currentPlanWeek!=null)db.currentPlanWeek=remote.currentPlanWeek;
+   localStorage.setItem(KEY,JSON.stringify(db));
+   const preferred=Number(db.currentPlanWeek)||1;
+   const week=resolveVisibleMealPlanWeek(preferred,'mentee');
+   if($('planWeek'))$('planWeek').value=String(week);
+   if($('menuWeekSelect'))$('menuWeekSelect').value=String(week);
+   renderMealPlanUI();renderDailyMenuTab();
+   return true;
+  }
+  return false;
+ }catch(error){
+  console.error('Falha ao atualizar cardápios da nuvem:',error);
+  setStatus('Cardápios mantidos no aparelho; atualização da nuvem falhou: '+(error.message||'erro'));
+  return false;
+ }
+}
 function renderMealPlanUI(){
  const root=$("mealPlanOutput");if(!root)return;
- const week=Number($("planWeek").value)||1,plan=db.mealPlans&&db.mealPlans[week],connection=JSON.parse(localStorage.getItem(KEY+"_connection")||"null");
- if(connection&&connection.role==="mentee"&&!plan){root.innerHTML="<p class='muted'>O mentor ainda não disponibilizou o planejamento desta semana.</p>";return;}
+ const connection=JSON.parse(localStorage.getItem(KEY+"_connection")||"null");
+ let week=Number($("planWeek")?.value||db.currentPlanWeek||1);
+ week=resolveVisibleMealPlanWeek(week,connection?.role);
+ const plan=db.mealPlans&&db.mealPlans[week];
+ if($("planWeek"))$("planWeek").value=String(week);
+ if($("menuWeekSelect"))$("menuWeekSelect").value=String(week);
+ if(connection&&connection.role==="mentee"&&!plan){root.innerHTML="<p class='muted'>O mentor ainda não disponibilizou nenhum cardápio.</p>";return;}
  if(!plan){root.innerHTML="<p class='muted'>Nenhum rascunho gerado para esta semana.</p>";return;}
  if(!normalizeMealPlanForDisplay(plan)){root.innerHTML="<div class='hint'>Este cardápio não possui dias e refeições válidos. Os dados originais foram preservados.</div>";return;}
  const canEdit=!(connection&&connection.role==="mentee");
@@ -2247,7 +2289,9 @@ function renderMealPlanUI(){
  renderDailyMenuTab();
 }
 function selectMenuWeek(value){
- const week=Math.max(1,Math.min(6,Number(value)||1));
+ const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ let week=Math.max(1,Math.min(6,Number(value)||1));
+ week=resolveVisibleMealPlanWeek(week,connection?.role);
  $('planWeek').value=String(week);db.currentPlanWeek=week;db.menuSelectedDayIndex=0;
  if($('menuWeekSelect'))$('menuWeekSelect').value=String(week);
  persist();renderMealPlanUI();renderDailyMenuTab();
@@ -2258,9 +2302,12 @@ function selectMenuDay(index){
 }
 function renderDailyMenuTab(){
  const root=$('dailyMenuOutput'),picker=$('menuDayPicker');if(!root||!picker)return;
- const week=Number($('planWeek')?.value||db.currentPlanWeek||$('menuWeekSelect')?.value||1),plan=db.mealPlans?.[week];
- if($('menuWeekSelect'))$('menuWeekSelect').value=String(week);
  const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null'),isMentee=connection?.role==='mentee',canEdit=!isMentee;
+ let week=Number($('planWeek')?.value||db.currentPlanWeek||$('menuWeekSelect')?.value||1);
+ week=resolveVisibleMealPlanWeek(week,connection?.role);
+ const plan=db.mealPlans?.[week];
+ if($('planWeek'))$('planWeek').value=String(week);
+ if($('menuWeekSelect'))$('menuWeekSelect').value=String(week);
  const action=$('menuGenerateAction');if(action)action.innerHTML=canEdit?"<button class='btn' type='button' onclick='generateMealPlan()'>Gerar cardápio desta semana</button><span class='muted'>A versão anterior é preservada no histórico.</span>":(plan?"<span class='muted'>Cardápio disponibilizado pelo mentor · visualização da participante.</span>":"<span class='muted'>Aguardando o cardápio do mentor.</span>");
  if(!normalizeMealPlanForDisplay(plan)){picker.innerHTML='';root.innerHTML="<p class='muted'>Nenhum cardápio disponível para esta semana.</p>";return;}
  const labels=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],selected=Math.max(0,Math.min(6,Number(db.menuSelectedDayIndex)||0)),goalLabels={fat_loss:'Redução de gordura',maintenance:'Manutenção / recomposição',muscle_gain:'Ganho de massa muscular'},trainingLabels={resistance:'Musculação',mixed:'Treino misto',cardio:'Cardio/endurance',none:'Sem treino estruturado'};
