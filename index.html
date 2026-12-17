@@ -436,6 +436,25 @@ async function reconcileRemoteMealState(mergedState,remoteData,localSnapshot,bas
  }
  return next;
 }
+async function hydrateParticipantAssessment(id){
+ try{
+  const {data,error}=await sb.from('program_assessments').select('assessment,saved_at').eq('participant_id',id).maybeSingle();
+  if(error)throw error;
+  if(participantId!==id)return false;
+  if(data&&data.assessment){
+   db.foodAssessment=data.assessment;
+   db.foodAssessmentSavedAt=data.saved_at||db.foodAssessmentSavedAt;
+   localStorage.setItem(KEY,JSON.stringify(db));
+   saveParticipantLocalCache(id,db);
+   renderFoodQuestionnaires(true);render();
+   return true;
+  }
+  return false;
+ }catch(error){
+  console.warn('Avaliação opcional não carregada; acompanhamento permanece ativo.',{participantId:id,code:error?.code||null,message:error?.message||String(error),details:error?.details||null,hint:error?.hint||null});
+  return false;
+ }
+}
 async function loadParticipantState(id,remoteValue){
  const savedConnection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
  const cache=readParticipantLocalCache(id);
@@ -465,16 +484,8 @@ async function loadParticipantState(id,remoteValue){
  if(typeof renderMealPlanUI==='function')renderMealPlanUI();
  if(typeof renderDailyMenuTab==='function')renderDailyMenuTab();
  if(localPending){clearTimeout(syncTimer);syncTimer=setTimeout(syncToCloud,0)}
- const {data:assessmentRow,error:assessmentError}=await sb.from('program_assessments').select('assessment,saved_at').eq('participant_id',id).maybeSingle();
- if(assessmentError)setStatus('Perfil e cardápios carregados. Avaliação opcional indisponível nesta sincronização.');
- if(assessmentRow&&assessmentRow.assessment){
-  db.foodAssessment=assessmentRow.assessment;db.foodAssessmentSavedAt=assessmentRow.saved_at||db.foodAssessmentSavedAt;
-  localStorage.setItem(KEY,JSON.stringify(db));saveParticipantLocalCache(id,db);
-  render();
- }else if(Object.keys(db.foodAssessment).length){
-  if(!db.foodAssessmentSavedAt)db.foodAssessmentSavedAt=new Date().toISOString();
-  await syncFoodAssessmentToCloud();
- }
+ // A avaliação é opcional: sua leitura nunca pode bloquear a troca de acompanhamento.
+ void hydrateParticipantAssessment(id);
  if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();
  renderFoodQuestionnaires(true);
  if(typeof renderMealPlanUI==='function')renderMealPlanUI();
@@ -591,10 +602,12 @@ async function selectMentee(id,displayName){
   activateAppTab('hoje',{render:false,scroll:false});return;
  }
  const saved={...(previousConnection||{}),participantId:id,role:'mentor',displayName:(displayName||'Mentorado')};
+ let switchStage='preparação da troca';
  const buttons=[...$('menteeList').querySelectorAll('button')];
  buttons.forEach(b=>{if(b.textContent==='Acompanhar perfil'){b.disabled=true;b.textContent='Trocando…'}});
  setStatus('Salvando o estado local do acompanhamento atual…');
  try{
+  switchStage='aguardando gravação anterior';
   clearTimeout(syncTimer);
   const waitStarted=Date.now();
   while(syncing){
@@ -602,16 +615,21 @@ async function selectMentee(id,displayName){
    await new Promise(resolve=>setTimeout(resolve,50));
   }
   // Preserve pending edits under the old participant ID. Switching must not depend on a network write.
+  switchStage='preservando cache do acompanhamento anterior';
   if(previousId)saveParticipantLocalCache(previousId,db);
+  switchStage='ativando identificador do novo acompanhamento';
   participantId=id;
   localStorage.setItem(KEY+'_connection',JSON.stringify(saved));
   setProfileName(saved.displayName);
   setStatus('Carregando '+saved.displayName+'…');
+  switchStage='lendo program_state no Supabase';
   const {data,error}=await sb.from('program_state').select('data,updated_at').eq('participant_id',id).maybeSingle();
   if(error)throw error;
   if(participantId!==id)throw new Error('O perfil ativo mudou durante a leitura do banco.');
+  switchStage='reconciliando estado local e remoto';
   await loadParticipantState(id,data&&data.data&&typeof data.data==='object'?data.data:null);
   if(participantId!==id)throw new Error('O perfil ativo mudou durante a carga dos dados.');
+  switchStage='atualizando cardápio remoto';
   await refreshActiveMealPlan(id);
   if(participantId!==id)throw new Error('O perfil ativo mudou durante a atualização do cardápio.');
   render();setProfileName(saved.displayName);
@@ -621,14 +639,19 @@ async function selectMentee(id,displayName){
   clearTimeout(syncTimer);
   participantId=previousId;db=previousDb;localStorage.setItem(KEY,JSON.stringify(previousDb));
   if(previousSyncMeta)localStorage.setItem(KEY+'_syncmeta',previousSyncMeta);else localStorage.removeItem(KEY+'_syncmeta');
-  if(previousId)saveParticipantLocalCache(previousId,previousDb,previousSyncMeta?JSON.parse(previousSyncMeta):null);
+  let rollbackMeta=null;try{rollbackMeta=previousSyncMeta?JSON.parse(previousSyncMeta):null}catch(_){}
+  if(previousId)saveParticipantLocalCache(previousId,previousDb,rollbackMeta);
   if(previousConnection)localStorage.setItem(KEY+'_connection',JSON.stringify(previousConnection));else localStorage.removeItem(KEY+'_connection');
   if(previousConnection)updateActiveProfileHeader(previousConnection.role,previousConnection.displayName,previousConnection.participantId);
   setProfileName(previousConnection?.displayName||'');
-  const detail=[e.message,e.code,e.details,e.hint].filter(Boolean).join(' · ');
-  console.error('Falha ao trocar acompanhamento',e);
-  setStatus('Falha ao trocar acompanhamento: '+(detail||'erro não identificado'));
-  alert('Não foi possível trocar o acompanhamento. '+(detail||'O perfil anterior foi preservado.'));
+  const err=e&&typeof e==='object'?e:{message:String(e)};
+  const detail=[err.message||'erro sem mensagem',err.code?'código '+err.code:'',err.details||'',err.hint?'dica: '+err.hint:''].filter(Boolean).join(' · ');
+  const diagnostic={at:new Date().toISOString(),stage:switchStage,target:id?String(id).slice(0,8):null,name:err.name||'Error',code:err.code||null,status:err.status||null,message:err.message||String(e),details:err.details||null,hint:err.hint||null};
+  try{localStorage.setItem(KEY+'_last_switch_error',JSON.stringify(diagnostic))}catch(_){}
+  console.error('Falha ao trocar acompanhamento — diagnóstico completo:',diagnostic,e);
+  const visible='Etapa: '+switchStage+'. '+detail+'. O acompanhamento anterior foi restaurado; diagnóstico salvo neste aparelho.';
+  setStatus('Falha ao trocar acompanhamento: '+visible);
+  alert('Não foi possível trocar o acompanhamento.\n\n'+visible);
  }finally{
   buttons.forEach(b=>{if(b.textContent==='Trocando…'||b.textContent==='Preparando…'||b.textContent==='Abrindo…'){b.disabled=false;b.textContent='Acompanhar perfil'}});
  }
