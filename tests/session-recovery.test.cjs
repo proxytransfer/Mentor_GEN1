@@ -275,3 +275,11 @@ test('participant hydration invokes three-way remote menu reconciliation after s
   assert.match(load, /reconcileRemoteMealState\(nextState,remoteData,localSnapshot,baseData\)/);
   assert.match(html, /array-union[\\s\\S]*merging mealPlans/i);
 });
+
+
+test('participant menu renders immediately after remote hydration and assessment lookup is non-blocking', () => {
+  const load = extractFunction('loadParticipantState');
+  assert.match(load, /renderMealPlanUI\(\);\s*if\(typeof renderDailyMenuTab==='function'\)renderDailyMenuTab\(\)/);
+  assert.match(load, /if\(assessmentError\)setStatus/);
+  assert.doesNotMatch(load, /if\(assessmentError\)throw assessmentError/);
+});
