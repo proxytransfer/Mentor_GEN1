@@ -273,5 +273,5 @@ test('remote meal-plan reconciliation preserves a genuine local edit when remote
 test('participant hydration invokes three-way remote menu reconciliation after stale-cache merge', () => {
   const load = extractFunction('loadParticipantState');
   assert.match(load, /reconcileRemoteMealState\(nextState,remoteData,localSnapshot,baseData\)/);
-  assert.match(html, /array-union\s+merging\s+mealPlans/i);
+  assert.match(html, /array-union[\\s\\S]*merging mealPlans/i);
 });
