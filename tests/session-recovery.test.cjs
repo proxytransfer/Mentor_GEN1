@@ -317,3 +317,10 @@ test('shared menu normalizer repairs incomplete legacy plan fields without disca
   assert.deepEqual(plan.personalization.mealTimes, []);
   assert.equal(plan.targets.fruitMaxG, 200);
 });
+
+
+test('Cardápios tab exposes direct generation action for mentors', () => {
+  assert.match(html, /id="menuGenerateAction"/);
+  assert.match(extractFunction('renderDailyMenuTab'), /menuGenerateAction/);
+  assert.match(extractFunction('renderDailyMenuTab'), /onclick='generateMealPlan\(\)'/);
+});
