@@ -393,6 +393,25 @@ function mergeParticipantDelta(remote,base,local){
 function getSyncBase(id){const checkpoint=JSON.parse(localStorage.getItem(KEY+'_syncmeta')||'null');return checkpoint&&checkpoint.participantId===id&&checkpoint.baseData?checkpoint.baseData:{}}
 function hasUnsyncedLocalState(id,value){const checkpoint=JSON.parse(localStorage.getItem(KEY+'_syncmeta')||'null');if(!checkpoint||checkpoint.participantId!==id)return false;return checkpoint.fingerprint!==stateFingerprint(value)}
 function markStateSynced(id,value){localStorage.setItem(KEY+'_syncmeta',JSON.stringify({participantId:id,baseData:value,fingerprint:stateFingerprint(value),syncedAt:new Date().toISOString()}))}
+async function reconcileRemoteMealState(mergedState,remoteData,localSnapshot,baseData){
+ const next={...mergedState};
+ const keys=['mealPlans','mealPlanSettings','currentPlanWeek','customNutritionFoods'];
+ for(const key of keys){
+  const localMatchesBase=baseData
+   ?stableJsonStringify(localSnapshot?.[key])===stableJsonStringify(baseData[key])
+   :true;
+  const remoteChanged=baseData
+   ?stableJsonStringify(remoteData?.[key])!==stableJsonStringify(baseData[key])
+   :remoteData?.[key]!==undefined;
+  // A remote-only update must replace stale cached menu data; array-union
+  // merging mealPlans can mix incompatible day schemas and hide valid menus.
+  if(localMatchesBase&&remoteChanged){
+   if(Object.prototype.hasOwnProperty.call(remoteData,key))next[key]=remoteData[key];
+   else delete next[key];
+  }
+ }
+ return next;
+}
 async function loadParticipantState(id,remoteValue){
  const localSnapshot=JSON.parse(localStorage.getItem(KEY)||'{}'),checkpoint=JSON.parse(localStorage.getItem(KEY+'_syncmeta')||'null'),savedConnection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
  const localPending=checkpoint?!!(checkpoint.participantId===id&&hasUnsyncedLocalState(id,localSnapshot)):!!(savedConnection&&savedConnection.participantId===id&&Object.keys(localSnapshot).length>0);
@@ -401,6 +420,8 @@ async function loadParticipantState(id,remoteValue){
  if(localPending){
   nextState=localSnapshot;
   nextState=mergeParticipantState(remoteData,nextState);
+  const baseData=checkpoint&&checkpoint.participantId===id&&checkpoint.baseData?checkpoint.baseData:null;
+  nextState=reconcileRemoteMealState(nextState,remoteData,localSnapshot,baseData);
  }
  db=nextState;db.foodAssessment=db.foodAssessment||{};db.dailyFoodCheckins=db.dailyFoodCheckins||{};
  localStorage.setItem(KEY,JSON.stringify(db));if(localPending)markStateSynced(id,remoteData);else markStateSynced(id,db);
