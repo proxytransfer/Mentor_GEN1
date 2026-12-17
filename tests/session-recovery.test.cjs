@@ -237,10 +237,8 @@ test('evolution summary includes cumulative stars, weekly progress and award tot
 });
 
 test('remote meal-plan refresh replaces stale cached menu when local menu is unchanged from checkpoint', () => {
-  const helper = new Function(
-    extractFunction('stableJsonStringify'),
-    extractFunction('reconcileRemoteMealState') + '; return reconcileRemoteMealState;'
-  )();
+  const stable = new Function(extractFunction('stableJsonStringify') + '; return stableJsonStringify;')();
+  const helper = new Function('stableJsonStringify', extractFunction('reconcileRemoteMealState') + '; return reconcileRemoteMealState;')(stable);
   const base = {
     mealPlans: { 1: { days: [{ meals: [{ name: 'legacy', components: [] }] }] } },
     mealPlanSettings: { meals: 4 },
@@ -253,7 +251,7 @@ test('remote meal-plan refresh replaces stale cached menu when local menu is unc
     currentPlanWeek: 1,
     customNutritionFoods: [{ id: 'remote-food' }]
   };
-  const local = structuredClone(base);
+  const local = JSON.parse(JSON.stringify(base));
   const merged = helper(mergeParticipantState(remote, local), remote, local, base);
   assert.deepEqual(merged.mealPlans, remote.mealPlans);
   assert.deepEqual(merged.mealPlanSettings, remote.mealPlanSettings);
@@ -262,12 +260,10 @@ test('remote meal-plan refresh replaces stale cached menu when local menu is unc
 });
 
 test('remote meal-plan reconciliation preserves a genuine local edit when remote has not changed', () => {
-  const helper = new Function(
-    extractFunction('stableJsonStringify'),
-    extractFunction('reconcileRemoteMealState') + '; return reconcileRemoteMealState;'
-  )();
+  const stable = new Function(extractFunction('stableJsonStringify') + '; return stableJsonStringify;')();
+  const helper = new Function('stableJsonStringify', extractFunction('reconcileRemoteMealState') + '; return reconcileRemoteMealState;')(stable);
   const base = { mealPlans: { 1: { status: 'draft' } }, currentPlanWeek: 1 };
-  const remote = structuredClone(base);
+  const remote = JSON.parse(JSON.stringify(base));
   const local = { mealPlans: { 1: { status: 'approved' } }, currentPlanWeek: 2 };
   const merged = helper(mergeParticipantState(remote, local), remote, local, base);
   assert.deepEqual(merged.mealPlans, local.mealPlans);
