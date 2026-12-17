@@ -302,3 +302,18 @@ test('daily and weekly menu renderers tolerate legacy meals without component ar
   assert.match(daily, /if\(!Array\.isArray\(m\.components\)\)m\.components=\[\]/);
   assert.doesNotMatch(daily, /d\.meals\.every\(m=>Array\.isArray\(m\.components\)\)/);
 });
+
+
+test('shared menu normalizer repairs incomplete legacy plan fields without discarding meals', () => {
+  const source = extractFunction('normalizeMealPlanForDisplay');
+  const normalize = new Function('sumMealComponents', source + '; return normalizeMealPlanForDisplay;')(
+    new Function(extractFunction('sumMealComponents') + '; return sumMealComponents;')()
+  );
+  const plan = { days: [{ meals: [{ name: 'Refeição antiga', components: [{ name: 'Ovo', proteinG: 6, kcal: 70 }] }] }] };
+  assert.equal(normalize(plan), true);
+  assert.equal(plan.days[0].meals[0].components[0].portionGrams, 0);
+  assert.equal(plan.days[0].totals.proteinG, 6);
+  assert.equal(plan.weeklyTotals.kcal, 70);
+  assert.deepEqual(plan.personalization.mealTimes, []);
+  assert.equal(plan.targets.fruitMaxG, 200);
+});
