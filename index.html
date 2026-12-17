@@ -75,9 +75,9 @@ main{padding:18px}.menu-day-picker{display:grid;grid-template-columns:repeat(7,m
 @media(max-width:390px){.training-unit-photo{height:145px}.training-unit-body{padding:10px}.training-unit-body h4{font-size:16px}.series-grid{gap:5px}.series-item{padding:7px 2px}}
 
 .app-footer{margin:24px 0 0;padding:22px 16px;text-align:center;background:#fff8f5;border-top:1px solid #f0e2dc;color:#765b68;font-size:13px}.app-footer strong{font:700 22px Georgia,serif;color:#805b78}.app-footer details{max-width:760px;margin:12px auto 0;text-align:left;color:#6f6870}.app-footer summary{cursor:pointer;font-weight:700;text-align:center}.app-footer p{font-size:12px;line-height:1.55}.app-footer a{color:#765b9a;text-decoration:underline}
-</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+.active-profile-context{display:inline-flex;align-items:center;gap:7px;margin:8px auto 0;padding:8px 13px;max-width:100%;border:1px solid #c8a8bc;border-radius:999px;background:linear-gradient(110deg,#f8eaf1,#f0f4e9);color:#68485f;font-size:12px;font-weight:800;letter-spacing:.35px;box-shadow:0 3px 10px rgba(104,72,95,.08);overflow-wrap:anywhere}.active-profile-context::before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#5b9b72;box-shadow:0 0 0 3px #dcefe0}.active-profile-context[hidden]{display:none!important}header{padding-bottom:14px}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body><div class="app">
-<header><small>Programa pessoal de evolução</small><h1 id="profileName">PãoFit</h1><p id="profileSubtitle">Performance</p></header>
+<header><small>Programa pessoal de evolução</small><h1 id="profileName">PãoFit</h1><p id="profileSubtitle">Performance</p><div id="activeProfileContext" class="active-profile-context" hidden aria-live="polite"></div></header>
 <div id="connectBox" style="padding:14px 18px;background:#e2e8dd;border-bottom:1px solid #ccd5c7">
 <div style="font-weight:700;font-size:13px">Conectar acompanhamento</div>
 <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input id="inviteCode" type="password" autocomplete="off" placeholder="Código de acesso" style="flex:1;min-width:180px;border:1px solid #cbd2c5;border-radius:9px;padding:11px;font:inherit"><button class="btn" id="connectBtn" onclick="connectApp()">Conectar</button></div>
@@ -175,8 +175,7 @@ function activateAppTab(tabId,options={}){
   target.scrollTop=0;
   if(tabId==='cardapios'&&typeof renderDailyMenuTab==='function'){
     try{renderDailyMenuTab()}catch(e){console.error('Erro ao renderizar cardápios:',e)}
-    const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
-    if(connection?.role==='mentee'&&typeof refreshMenteeMealPlans==='function')refreshMenteeMealPlans();
+    if(typeof refreshActiveMealPlan==='function')refreshActiveMealPlan(participantId);
   }
   if(options.render===true&&typeof render==='function'){
     try{render()}catch(e){console.error('Erro ao renderizar aba:',e)}
@@ -483,8 +482,45 @@ async function refreshRemoteParticipantState(activeParticipant=participantId){
 }
 function persist(){localStorage.setItem(KEY,JSON.stringify(db));render();if(participantId){clearTimeout(syncTimer);syncTimer=setTimeout(syncToCloud,500)}}
 function setStatus(t){$('syncStatus').textContent=t}
-function setProfileName(name){const n=(name||'').trim()||'Acompanhamento';const context=document.querySelector('header small');if(context)context.textContent='Acompanhamento · '+n;document.title='PãoFit | Performance';$('profileName').textContent='PãoFit';$('profileSubtitle').textContent='Performance';}
-async function resumeConnection(){try{const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');if(!saved||!window.supabase)return;sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data,error}=await sb.auth.getSession();if(error)throw error;if(!data.session){setStatus('Sessão expirada; dados locais preservados. Reconecte com seu código de acesso.');return;}if(saved.role==='mentor'){participantId=saved.participantId||null;if(participantId){const remote=await sb.from('program_state').select('data').eq('participant_id',participantId).maybeSingle();if(remote.error)throw remote.error;await loadParticipantState(participantId,remote.data&&remote.data.data);if(saved.displayName)setProfileName(saved.displayName)}else{setProfileName('Selecione um mentorado')} $('connectBtn').textContent='Conectado';setStatus(participantId?'Acompanhamento de '+(saved.displayName||'mentorado')+' · conectado':'Conectado como mentor · selecione um mentorado');await refreshMentees();return}if(!saved.participantId)return;participantId=saved.participantId;const remote=await sb.from('program_state').select('data').eq('participant_id',participantId).maybeSingle();if(remote.error)throw remote.error;await loadParticipantState(participantId,remote.data&&remote.data.data);$('connectBtn').textContent='Conectado';setStatus('Conectado como participante · sincronização ativa')}catch(e){participantId=null;setStatus('Sessão salva, mas a sincronização falhou: '+(e.message||'erro'))}}
+function updateActiveProfileHeader(role,name,id){
+ const context=$('activeProfileContext');if(!context)return;
+ const label=(name||'').trim();
+ if(role==='mentor'&&id){context.textContent='ACOMPANHAMENTO ATIVO · '+(label||'MENTORADO');context.hidden=false;context.dataset.participantId=id;context.dataset.role='mentor';}
+ else if(role==='mentee'&&id){context.textContent='SEU ACOMPANHAMENTO · '+(label||'PERFIL');context.hidden=false;context.dataset.participantId=id;context.dataset.role='mentee';}
+ else if(role==='mentor'){context.textContent='MENTOR · SELECIONE UM MENTORADO';context.hidden=false;context.dataset.participantId='';context.dataset.role='mentor';}
+ else{context.textContent='';context.hidden=true;delete context.dataset.participantId;delete context.dataset.role;}
+}
+function setProfileName(name){
+ const n=(name||'').trim()||'Acompanhamento',connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ document.title='PãoFit | Performance';$('profileName').textContent='PãoFit';$('profileSubtitle').textContent='Performance';
+ updateActiveProfileHeader(connection?.role,n,connection?.participantId);
+}
+async function resumeConnection(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');if(!saved||!window.supabase)return;
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  const {data,error}=await sb.auth.getSession();if(error)throw error;
+  if(!data.session){setStatus('Sessão expirada; dados locais preservados. Reconecte com seu código de acesso.');return;}
+  participantId=saved.participantId||null;
+  updateActiveProfileHeader(saved.role,saved.displayName||'Participante',saved.participantId);
+  if(saved.role==='mentor'){
+   if(participantId){
+    const remote=await sb.from('program_state').select('data').eq('participant_id',participantId).maybeSingle();if(remote.error)throw remote.error;
+    await loadParticipantState(participantId,remote.data&&remote.data.data);
+    await refreshActiveMealPlan(participantId);setProfileName(saved.displayName||'Mentorado');
+   }else{setProfileName('Selecione um mentorado')}
+   $('connectBtn').textContent='Conectado';
+   setStatus(participantId?'Acompanhamento ativo: '+(saved.displayName||'mentorado')+' · conectado':'Conectado como mentor · selecione um mentorado');
+   await refreshMentees();return;
+  }
+  if(saved.role==='mentee'&&participantId){
+   const remote=await sb.from('program_state').select('data').eq('participant_id',participantId).maybeSingle();if(remote.error)throw remote.error;
+   await loadParticipantState(participantId,remote.data&&remote.data.data);
+   await refreshActiveMealPlan(participantId);setProfileName(saved.displayName||'Participante');
+   $('connectBtn').textContent='Conectado';setStatus('Conectado como participante · cardápio sincronizado');
+  }
+ }catch(e){participantId=null;setStatus('Sessão salva, mas a sincronização falhou: '+(e.message||'erro'))}
+}
 async function refreshMentees(){
 if(!sb)return;
 const box=$('menteeManager');
@@ -510,30 +546,33 @@ actions.append(open,remove);row.append(title,status,actions);list.append(row);
 }async function createMentee(){if(!sb)return alert('Conecte-se como mentor antes de criar um perfil.');const name=$('newMenteeName').value.trim();if(name.length<2)return alert('Informe o nome do mentorado.');const {data,error}=await sb.rpc('create_mentee',{p_name:name});if(error)return alert('Erro ao criar: '+error.message);if(!data||!data.participant_id)return alert('O banco não retornou o identificador do novo mentorado.');$('newMenteeName').value='';$('newMenteeCode').classList.remove('hidden');$('newMenteeCode').innerHTML='<b>Entregue este código ao mentorado agora. Ele não será exibido novamente:</b><div style="word-break:break-all;margin-top:6px">'+esc(data.invite_code)+'</div><button class="btn secondary" style="margin-top:8px" onclick="copyMenteeCode()">Copiar código</button>';window.__lastMenteeCode=data.invite_code;await refreshMentees();await selectMentee(data.participant_id,name);alert('Novo acompanhamento aberto: '+name+'. Guarde o código de acesso.')}
 function copyMenteeCode(){if(window.__lastMenteeCode)navigator.clipboard.writeText(window.__lastMenteeCode)}
 async function selectMentee(id,displayName){
-if(!sb){setStatus('Conexão indisponível. Reconecte como mentor.');return alert('A conexão com o Supabase não está ativa. Reconecte usando o código do mentor.')}
-if(!id){return alert('Identificador do mentorado inválido.')}
-const buttons=[...$('menteeList').querySelectorAll('button')];
-buttons.forEach(b=>{if(b.textContent==='Acompanhar perfil'){b.disabled=true;b.textContent='Abrindo…'}});
-setStatus('Carregando acompanhamento…');
-try{
-const {data,error}=await sb.from('program_state').select('data').eq('participant_id',id).maybeSingle();
-if(error)throw error;
-participantId=id;
-await loadParticipantState(id,data&&data.data&&typeof data.data==='object'?data.data:null);
-const saved=JSON.parse(localStorage.getItem(KEY+'_connection')||'{}');
-saved.participantId=id;saved.role='mentor';saved.displayName=displayName||saved.displayName||'Mentorado';
-localStorage.setItem(KEY+'_connection',JSON.stringify(saved));
-if(!data){markStateSynced(id,{});await syncToCloud()}
-setProfileName(saved.displayName);
-render();
-setStatus('Acompanhamento de '+saved.displayName+' aberto · sincronização ativa');
-activateAppTab('hoje',{render:false,scroll:false});
-}catch(e){
-setStatus('Falha ao abrir acompanhamento: '+(e.message||'erro'));
-alert('Não foi possível abrir o acompanhamento. '+(e.message||'Verifique a conexão e as permissões no Supabase.'));
-}finally{
-buttons.forEach(b=>{if(b.textContent==='Abrindo…'){b.disabled=false;b.textContent='Acompanhar perfil'}});
-}
+ if(!sb){setStatus('Conexão indisponível. Reconecte como mentor.');return alert('A conexão com o Supabase não está ativa. Reconecte usando o código do mentor.')}
+ if(!id)return alert('Identificador do mentorado inválido.');
+ const previousId=participantId,previousConnection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ const saved={...(previousConnection||{}),participantId:id,role:'mentor',displayName:(displayName||previousConnection?.displayName||'Mentorado')};
+ const buttons=[...$('menteeList').querySelectorAll('button')];
+ buttons.forEach(b=>{if(b.textContent==='Acompanhar perfil'){b.disabled=true;b.textContent='Abrindo…'}});
+ setStatus('Carregando acompanhamento de '+saved.displayName+'…');
+ try{
+  // Troca o contexto antes de hidratar: renderizações intermediárias já pertencem ao perfil escolhido.
+  participantId=id;localStorage.setItem(KEY+'_connection',JSON.stringify(saved));setProfileName(saved.displayName);
+  const {data,error}=await sb.from('program_state').select('data,updated_at').eq('participant_id',id).maybeSingle();
+  if(error)throw error;
+  await loadParticipantState(id,data&&data.data&&typeof data.data==='object'?data.data:null);
+  if(participantId!==id)throw new Error('O perfil ativo mudou durante a abertura do acompanhamento.');
+  await refreshActiveMealPlan(id);
+  render();setProfileName(saved.displayName);
+  setStatus('Acompanhamento ativo: '+saved.displayName+' · dados sincronizados');
+  activateAppTab('hoje',{render:false,scroll:false});
+ }catch(e){
+  participantId=previousId;
+  if(previousConnection)localStorage.setItem(KEY+'_connection',JSON.stringify(previousConnection));else localStorage.removeItem(KEY+'_connection');
+  setProfileName(previousConnection?.displayName||'');
+  setStatus('Falha ao abrir acompanhamento: '+(e.message||'erro'));
+  alert('Não foi possível abrir o acompanhamento. '+(e.message||'Verifique a conexão e as permissões no Supabase.'));
+ }finally{
+  buttons.forEach(b=>{if(b.textContent==='Abrindo…'){b.disabled=false;b.textContent='Acompanhar perfil'}});
+ }
 }
 async function removeMentee(id,name){
  if(!confirm('Excluir '+name+' e TODOS os registros associados? Esta ação não pode ser desfeita.'))return;
@@ -550,7 +589,40 @@ async function ensureInviteSession(){
  const created=await sb.auth.signInAnonymously();if(created.error)throw created.error;
  return created.data.session;
 }
-async function connectApp(){const code=$('inviteCode').value.trim();if(!code)return alert('Informe o código de acesso.');$('connectBtn').disabled=true;setStatus('Conectando…');try{if(!window.supabase)throw new Error('Biblioteca Supabase não carregou. Verifique a conexão.');sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);await ensureInviteSession();const joined=await sb.rpc('join_program',{p_code:code});if(joined.error)throw joined.error;const result=joined.data;if(!result||!result.role)throw new Error('Código não reconhecido ou retorno inválido.');participantId=result.role==='mentor'?null:result.participant_id;if(result.role==='mentee'&&!participantId)throw new Error('Código de participante sem vínculo válido.');if(participantId){const remote=await sb.from('program_state').select('data').eq('participant_id',participantId).maybeSingle();if(remote.error)throw remote.error;await loadParticipantState(participantId,remote.data&&remote.data.data);if(!remote.data){markStateSynced(participantId,{});await syncToCloud()}}localStorage.setItem(KEY+'_connection',JSON.stringify({participantId,role:result.role,displayName:result.role==='mentee'?'Gessica Marques':null}));if(result.role==='mentee')setProfileName('Gessica Marques');else setProfileName('Selecione um mentorado');if(typeof renderMealPlanUI==='function')renderMealPlanUI();if(typeof renderDailyMenuTab==='function')renderDailyMenuTab();$('inviteCode').value='';$('connectBox').style.background='#e2e8dd';setStatus(result.role==='mentor'?'Conectado como mentor · selecione um mentorado':'Conectado como participante · sincronização ativa');$('connectBtn').textContent='Conectado';await refreshMentees();}catch(e){participantId=null;setStatus('Não foi possível conectar: '+(e.message||'erro'));alert('Falha ao conectar. '+(e.message||''))}finally{$('connectBtn').disabled=false}}
+async function connectApp(){
+ const code=$('inviteCode').value.trim();if(!code)return alert('Informe o código de acesso.');
+ $('connectBtn').disabled=true;setStatus('Conectando…');
+ const previousConnection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
+ try{
+  if(!window.supabase)throw new Error('Biblioteca Supabase não carregou. Verifique a conexão.');
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);await ensureInviteSession();
+  const joined=await sb.rpc('join_program',{p_code:code});if(joined.error)throw joined.error;
+  const result=joined.data;if(!result||!result.role)throw new Error('Código não reconhecido ou retorno inválido.');
+  const id=result.role==='mentor'?null:result.participant_id;
+  if(result.role==='mentee'&&!id)throw new Error('Código de participante sem vínculo válido.');
+  participantId=id;
+  const connection={participantId:id,role:result.role,displayName:result.display_name||result.name||(result.role==='mentee'?'Participante':null)};
+  localStorage.setItem(KEY+'_connection',JSON.stringify(connection));
+  updateActiveProfileHeader(connection.role,connection.displayName||'Selecione um mentorado',connection.participantId);
+  if(id){
+   const remote=await sb.from('program_state').select('data,updated_at').eq('participant_id',id).maybeSingle();if(remote.error)throw remote.error;
+   await loadParticipantState(id,remote.data&&remote.data.data);
+   if(!remote.data){markStateSynced(id,{});await syncToCloud()}
+   await refreshActiveMealPlan(id);
+  }else{db={days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};}
+  if(result.role==='mentee')setProfileName(connection.displayName||'Participante');
+  else setProfileName('Selecione um mentorado');
+  render();if(typeof renderMealPlanUI==='function')renderMealPlanUI();if(typeof renderDailyMenuTab==='function')renderDailyMenuTab();
+  $('inviteCode').value='';$('connectBox').style.background='#e2e8dd';
+  setStatus(result.role==='mentor'?'Conectado como mentor · selecione um mentorado':'Conectado como participante · cardápio e dados sincronizados');
+  $('connectBtn').textContent='Conectado';await refreshMentees();
+ }catch(e){
+  participantId=previousConnection?.participantId||null;
+  if(previousConnection)localStorage.setItem(KEY+'_connection',JSON.stringify(previousConnection));else localStorage.removeItem(KEY+'_connection');
+  updateActiveProfileHeader(previousConnection?.role,previousConnection?.displayName,previousConnection?.participantId);
+  setStatus('Não foi possível conectar: '+(e.message||'erro'));alert('Falha ao conectar. '+(e.message||''));
+ }finally{$('connectBtn').disabled=false}
+}
 const baselineQuestions=[
 ["meals","1. Quantas refeições você faz por dia e em quais horários?"],
 ["intervals","2. Quanto tempo costuma passar entre uma refeição e outra?"],
@@ -2239,32 +2311,41 @@ function resolveVisibleMealPlanWeek(preferred,role){
  const available=Object.keys(db.mealPlans||{}).map(Number).filter(w=>w>=1&&w<=6&&db.mealPlans[w]&&Array.isArray(db.mealPlans[w].days)&&db.mealPlans[w].days.length>0).sort((a,b)=>a-b);
  return available[0]||requested;
 }
-async function refreshMenteeMealPlans(){
+async function refreshActiveMealPlan(activeParticipant=participantId){
  const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
- if(!connection||connection.role!=='mentee'||!sb||!participantId)return false;
+ if(!connection||!['mentor','mentee'].includes(connection.role)||!sb||!activeParticipant||activeParticipant!==participantId)return false;
+ if(connection.participantId&&connection.participantId!==activeParticipant)return false;
  try{
-  const {data,error}=await sb.from('program_state').select('data,updated_at').eq('participant_id',participantId).maybeSingle();
+  const {data,error}=await sb.from('program_state').select('data,updated_at').eq('participant_id',activeParticipant).maybeSingle();
   if(error)throw error;
+  if(activeParticipant!==participantId)return false;
   const remote=data&&data.data;
-  if(remote&&remote.mealPlans&&typeof remote.mealPlans==='object'){
-   db.mealPlans=remote.mealPlans;
-   if(remote.mealPlanSettings)db.mealPlanSettings=remote.mealPlanSettings;
-   if(remote.currentPlanWeek!=null)db.currentPlanWeek=remote.currentPlanWeek;
-   localStorage.setItem(KEY,JSON.stringify(db));
-   const preferred=Number(db.currentPlanWeek)||1;
-   const week=resolveVisibleMealPlanWeek(preferred,'mentee');
-   if($('planWeek'))$('planWeek').value=String(week);
-   if($('menuWeekSelect'))$('menuWeekSelect').value=String(week);
-   renderMealPlanUI();renderDailyMenuTab();
+  const plans=remote&&remote.mealPlans&&typeof remote.mealPlans==='object'?remote.mealPlans:null;
+  if(!plans){setStatus('Perfil carregado. Ainda não há cardápio salvo para este acompanhamento.');renderMealPlanUI();renderDailyMenuTab();return false;}
+  // A nuvem é a fonte do cardápio publicado; não misturar versões antigas de outro perfil.
+  db.mealPlans=plans;
+  if(remote.mealPlanSettings)db.mealPlanSettings=remote.mealPlanSettings;
+  if(remote.currentPlanWeek!=null)db.currentPlanWeek=remote.currentPlanWeek;
+  localStorage.setItem(KEY,JSON.stringify(db));
+  const week=resolveVisibleMealPlanWeek(db.currentPlanWeek||1,connection.role);
+  if($('planWeek'))$('planWeek').value=String(week);
+  if($('menuWeekSelect'))$('menuWeekSelect').value=String(week);
+  renderMealPlanUI();renderDailyMenuTab();
+  const plan=db.mealPlans[week];
+  if(plan&&normalizeMealPlanForDisplay(plan)){
+   setStatus('Cardápio da semana '+week+' carregado · '+(connection.displayName||'acompanhamento ativo'));
    return true;
   }
+  setStatus('Acompanhamento carregado. O mentor ainda não salvou um cardápio válido nesta semana.');
   return false;
  }catch(error){
-  console.error('Falha ao atualizar cardápios da nuvem:',error);
-  setStatus('Cardápios mantidos no aparelho; atualização da nuvem falhou: '+(error.message||'erro'));
+  console.error('Falha ao atualizar cardápio do acompanhamento:',error);
+  setStatus('Não foi possível atualizar o cardápio na nuvem: '+(error.message||'erro'));
   return false;
  }
 }
+async function refreshMenteeMealPlans(){return refreshActiveMealPlan(participantId);}
+
 function renderMealPlanUI(){
  const root=$("mealPlanOutput");if(!root)return;
  const connection=JSON.parse(localStorage.getItem(KEY+"_connection")||"null");
