@@ -639,12 +639,11 @@ async function selectMentee(id,displayName){
   clearTimeout(syncTimer);
   participantId=previousId;db=previousDb;localStorage.setItem(KEY,JSON.stringify(previousDb));
   if(previousSyncMeta)localStorage.setItem(KEY+'_syncmeta',previousSyncMeta);else localStorage.removeItem(KEY+'_syncmeta');
-  if(previousId)saveParticipantLocalCache(previousId,previousDb,previousSyncMeta?JSON.parse(previousSyncMeta):null);
+  let rollbackMeta=null;try{rollbackMeta=previousSyncMeta?JSON.parse(previousSyncMeta):null}catch(_){}
+  if(previousId)saveParticipantLocalCache(previousId,previousDb,rollbackMeta);
   if(previousConnection)localStorage.setItem(KEY+'_connection',JSON.stringify(previousConnection));else localStorage.removeItem(KEY+'_connection');
   if(previousConnection)updateActiveProfileHeader(previousConnection.role,previousConnection.displayName,previousConnection.participantId);
   setProfileName(previousConnection?.displayName||'');
-  let rollbackMeta=null;try{rollbackMeta=previousSyncMeta?JSON.parse(previousSyncMeta):null}catch(_){}
-  if(previousId)saveParticipantLocalCache(previousId,previousDb,rollbackMeta);
   const err=e&&typeof e==='object'?e:{message:String(e)};
   const detail=[err.message||'erro sem mensagem',err.code?'código '+err.code:'',err.details||'',err.hint?'dica: '+err.hint:''].filter(Boolean).join(' · ');
   const diagnostic={at:new Date().toISOString(),stage:switchStage,target:id?String(id).slice(0,8):null,name:err.name||'Error',code:err.code||null,status:err.status||null,message:err.message||String(e),details:err.details||null,hint:err.hint||null};
