@@ -427,13 +427,19 @@ async function loadParticipantState(id,remoteValue){
  db=nextState;db.foodAssessment=db.foodAssessment||{};db.dailyFoodCheckins=db.dailyFoodCheckins||{};
  localStorage.setItem(KEY,JSON.stringify(db));if(localPending)markStateSynced(id,remoteData);else markStateSynced(id,db);
  if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();render();
+ // Cardápios já persistidos são independentes da avaliação e precisam ser renderizados assim que o estado principal hidratar.
+ if(typeof renderMealPlanUI==='function')renderMealPlanUI();
+ if(typeof renderDailyMenuTab==='function')renderDailyMenuTab();
  if(localPending){clearTimeout(syncTimer);syncTimer=setTimeout(syncToCloud,0)}
+ // A avaliação é complementar: falha de consulta nunca pode interromper a carga dos cardápios.
  const {data:assessmentRow,error:assessmentError}=await sb.from('program_assessments').select('assessment,saved_at').eq('participant_id',id).maybeSingle();
- if(assessmentError)throw assessmentError;
+ if(assessmentError)setStatus('Perfil e cardápios carregados. Avaliação opcional indisponível nesta sincronização.');
  if(assessmentRow&&assessmentRow.assessment){db.foodAssessment=assessmentRow.assessment;db.foodAssessmentSavedAt=assessmentRow.saved_at||db.foodAssessmentSavedAt;localStorage.setItem(KEY,JSON.stringify(db));render()}
  else if(Object.keys(db.foodAssessment).length){if(!db.foodAssessmentSavedAt)db.foodAssessmentSavedAt=new Date().toISOString();await syncFoodAssessmentToCloud()}
  if(typeof loadMealPlanSettings==='function')loadMealPlanSettings();
  renderFoodQuestionnaires(true);
+ if(typeof renderMealPlanUI==='function')renderMealPlanUI();
+ if(typeof renderDailyMenuTab==='function')renderDailyMenuTab();
 }
 async function syncToCloud(){
  if(!sb||!participantId)return false;
