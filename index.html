@@ -136,6 +136,136 @@ header p{color:#d7ff00;letter-spacing:3px}
 .app-footer details,.app-footer summary,.app-footer p{color:#a5adb0}
 :root[data-theme="dark"] .brand-header{background:#050707}
 @media(max-width:520px){.brand-header{min-height:100px;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:13px}.brand-lockup{min-height:62px;width:min(100%,340px)}.brand-logo{max-height:64px}.profile-context-label{font-size:9px!important}}
+
+/* REV 2.3 — Performance Dark complete component coverage */
+:root[data-theme="dark"]{
+ --green:#d7ff00;--olive:#d7ff00;--sand:#080a0a;--terra:#d7ff00;--soft:#202728;--ink:#f1f3ee;--muted:#a5adb0;--white:#151a1b;--line:#30383a;
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .app,
+:root[data-theme="dark"] main,
+:root[data-theme="dark"] .panel{background:var(--pf-app);color:var(--pf-text)}
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .exercise-card,
+:root[data-theme="dark"] .exercise-body,
+:root[data-theme="dark"] .superset-card,
+:root[data-theme="dark"] .training-unit,
+:root[data-theme="dark"] .training-unit-body,
+:root[data-theme="dark"] .app-footer{background:var(--pf-surface)!important;color:var(--pf-text)!important;border-color:var(--pf-border)!important}
+:root[data-theme="dark"] .card h2,
+:root[data-theme="dark"] .card h3,
+:root[data-theme="dark"] .training-unit-body h4,
+:root[data-theme="dark"] .superset-heading,
+:root[data-theme="dark"] .training-day-summary b{color:var(--pf-text)}
+:root[data-theme="dark"] .date,
+:root[data-theme="dark"] h2,
+:root[data-theme="dark"] h3,
+:root[data-theme="dark"] h4,
+:root[data-theme="dark"] strong{color:inherit}
+:root[data-theme="dark"] .muted,
+:root[data-theme="dark"] small,
+:root[data-theme="dark"] .training-unit-body p,
+:root[data-theme="dark"] .training-day-summary small{color:var(--pf-muted)}
+:root[data-theme="dark"] .field input,
+:root[data-theme="dark"] .field select,
+:root[data-theme="dark"] .field textarea,
+:root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] .training-inputs input{
+ background:#111617!important;color:#f1f3ee!important;border:1px solid #394244!important;
+}
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder{color:#7f898c}
+:root[data-theme="dark"] select option{background:#151a1b;color:#f1f3ee}
+:root[data-theme="dark"] .btn,
+:root[data-theme="dark"] button.btn{background:#d7ff00!important;color:#080a0a!important;border-color:#d7ff00!important}
+:root[data-theme="dark"] .btn.secondary{background:#252d2e!important;color:#d7ff00!important;border-color:#394244!important}
+:root[data-theme="dark"] .btn.danger{background:#873e35!important;color:#fff!important;border-color:#873e35!important}
+:root[data-theme="dark"] .training-days button,
+:root[data-theme="dark"] .menu-day-button,
+:root[data-theme="dark"] .series-item,
+:root[data-theme="dark"] .check,
+:root[data-theme="dark"] .stat,
+:root[data-theme="dark"] .tag,
+:root[data-theme="dark"] .evo-pill,
+:root[data-theme="dark"] .evo-muscles span,
+:root[data-theme="dark"] .training-unit-focus,
+:root[data-theme="dark"] .training-day-summary span{
+ background:#202728!important;color:#dbe2e2!important;border-color:#394244!important
+}
+:root[data-theme="dark"] .training-days button.active,
+:root[data-theme="dark"] .menu-day-button.active,
+:root[data-theme="dark"] nav button.active,
+:root[data-theme="dark"] #themeControl button[aria-pressed="true"]{
+ background:#d7ff00!important;color:#080a0a!important;border-color:#d7ff00!important
+}
+:root[data-theme="dark"] .series-item:has(input:checked){background:#273019!important;border-color:#829b24!important}
+:root[data-theme="dark"] .entry,
+:root[data-theme="dark"] hr,
+:root[data-theme="dark"] .training-unit,
+:root[data-theme="dark"] .superset-card{border-color:#30383a}
+:root[data-theme="dark"] .hint,
+:root[data-theme="dark"] .training-note,
+:root[data-theme="dark"] .training-placeholder,
+:root[data-theme="dark"] .training-illustration,
+:root[data-theme="dark"] .training-cardio,
+:root[data-theme="dark"] .evo-hero,
+:root[data-theme="dark"] .evo-day,
+:root[data-theme="dark"] .evo-food-detail>div,
+:root[data-theme="dark"] .evo-award{
+ background:#1a2021!important;color:#e3e9e9!important;border-color:#394244!important
+}
+:root[data-theme="dark"] .evo-hero h2,
+:root[data-theme="dark"] .evo-day b,
+:root[data-theme="dark"] .training-cardio b{color:#d7ff00!important}
+:root[data-theme="dark"] .evo-food-detail strong,
+:root[data-theme="dark"] .stat strong{color:#d7ff00}
+:root[data-theme="dark"] .evo-progress,
+:root[data-theme="dark"] .bar,
+:root[data-theme="dark"] .training-progress{background:#30383a}
+:root[data-theme="dark"] .evo-progress i,
+:root[data-theme="dark"] .bar i,
+:root[data-theme="dark"] .training-progress i{background:#d7ff00}
+:root[data-theme="dark"] .training-illustration .doodle,
+:root[data-theme="dark"] .evo-hero-art{filter:saturate(.8)}
+:root[data-theme="dark"] .app-footer strong{color:#f1f3ee}
+:root[data-theme="dark"] .app-footer a{color:#d7ff00}
+:root[data-theme="dark"] .app-footer details,
+:root[data-theme="dark"] .app-footer summary,
+:root[data-theme="dark"] .app-footer p{color:#a5adb0}
+:root[data-theme="dark"] .active-profile-context{background:#1b2222;color:#d7ff00;border-color:#46513a;box-shadow:none}
+:root[data-theme="dark"] #connectBox{background:#111617!important;color:#f1f3ee!important;border-color:#30383a!important}
+:root[data-theme="dark"] #syncStatus{color:#a5adb0!important}
+:root[data-theme="dark"] .exercise-art,
+:root[data-theme="dark"] .exercise-photo-wrap,
+:root[data-theme="dark"] .training-unit-photo,
+:root[data-theme="dark"] .evo-photo-frame{background:#151a1b;border-color:#30383a}
+:root[data-theme="dark"] .exercise-art .art-caption,
+:root[data-theme="dark"] .exercise-photo-wrap .photo-credit,
+:root[data-theme="dark"] .training-unit-photo .photo-credit,
+:root[data-theme="dark"] .evo-photo-credit{background:rgba(8,10,10,.9);color:#d7ff00;border-color:#394244}
+:root[data-theme="dark"] .evo-vector-mobility,
+:root[data-theme="dark"] .evo-vector-muscles{background:#151a1b;border-color:#30383a}
+:root[data-theme="dark"] .evo-muscle{fill:#394047;stroke:#9aa4a6}
+:root[data-theme="dark"] .evo-muscle.active{fill:#d7ff00;stroke:#a6c400}
+:root[data-theme="dark"] .evo-route{background:#151a1b}
+:root[data-theme="dark"] table,
+:root[data-theme="dark"] th,
+:root[data-theme="dark"] td{border-color:#30383a;color:#e8eded}
+:root[data-theme="dark"] th{background:#202728}
+:root[data-theme="dark"] a{color:#d7ff00}
+:root[data-theme="dark"] button:focus-visible,
+:root[data-theme="dark"] input:focus-visible,
+:root[data-theme="dark"] select:focus-visible,
+:root[data-theme="dark"] textarea:focus-visible{outline:2px solid #d7ff00;outline-offset:2px}
+:root[data-theme="dark"] ::selection{background:#d7ff00;color:#080a0a}
+:root[data-theme="dark"] .training-progress i,
+:root[data-theme="dark"] .bar i,
+:root[data-theme="dark"] .evo-progress i{box-shadow:0 0 10px rgba(215,255,0,.18)}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body><div class="app">
 <header class="brand-header"><div class="brand-lockup"><img class="brand-logo" src="/assets/pao-fit-performance-horizontal.svg" alt="PãoFit Performance" width="380" height="86"></div><small class="profile-context-label">Programa pessoal de evolução</small><h1 id="profileName" class="sr-only">PãoFit</h1><p id="profileSubtitle" class="sr-only">Performance</p><div id="activeProfileContext" class="active-profile-context" hidden aria-live="polite"></div><div id="themeControl" role="group" aria-label="Aparência do aplicativo"><button type="button" data-theme-choice="light" aria-pressed="true" onclick="setAppTheme('light')">Claro</button><button type="button" data-theme-choice="dark" aria-pressed="false" onclick="setAppTheme('dark')">Performance Dark</button></div></header>
