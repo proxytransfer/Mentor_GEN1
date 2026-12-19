@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 170" role="img" aria-labelledby="title desc">
+<title id="title">PãoFit Performance</title><desc id="desc">Logotipo horizontal PãoFit Performance em prata e verde neon.</desc>
+<defs><linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".52" stop-color="#c8ccce"/><stop offset="1" stop-color="#f4f5f3"/></linearGradient></defs>
+<g transform="translate(5 8) skewX(-13)">
+<path d="M12 120 48 28Q53 15 68 15H177L155 42H91L81 62H146Q162 62 154 80L139 101H69L60 120Z" fill="url(#silver)"/>
+<path d="M151 120 207 15H318L295 42H231L220 62H282L259 89H207L190 120Z" fill="#D7FF00"/>
+<path d="M170 119 222 15" stroke="#D7FF00" stroke-width="2" opacity=".9"/></g>
+<g font-family="Arial,Helvetica,sans-serif" font-style="italic" font-weight="900"><text x="350" y="91" font-size="76" letter-spacing="-4" fill="url(#silver)">PÃO</text><text x="520" y="91" font-size="76" letter-spacing="-4" fill="#D7FF00">FIT</text></g>
+<path d="M354 116H730" stroke="#899194" stroke-width="2" opacity=".75"/><text x="355" y="151" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="600" letter-spacing="10" fill="#D7DBDC">PERFORMANCE</text></svg>

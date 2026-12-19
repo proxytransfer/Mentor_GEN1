@@ -1,0 +1,12 @@
+{
+  "name": "PãoFit Performance",
+  "short_name": "PãoFit",
+  "description": "Nutrição, treino e evolução.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080A0A",
+  "theme_color": "#080A0A",
+  "icons": [{"src": "/assets/pf-app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}
