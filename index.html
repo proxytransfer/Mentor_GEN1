@@ -794,6 +794,7 @@ async function connectApp(){
   participantId=id;
   const connection={participantId:id,role:result.role,displayName:result.display_name||result.name||(result.role==='mentee'?'Participante':null)};
   localStorage.setItem(KEY+'_connection',JSON.stringify(connection));
+  initThemeEngine();
   updateActiveProfileHeader(connection.role,connection.displayName||'Selecione um mentorado',connection.participantId);
   if(id){
    const remote=await sb.from('program_state').select('data,updated_at').eq('participant_id',id).maybeSingle();if(remote.error)throw remote.error;
