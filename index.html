@@ -75,9 +75,57 @@ main{padding:18px}.menu-day-picker{display:grid;grid-template-columns:repeat(7,m
 @media(max-width:390px){.training-unit-photo{height:145px}.training-unit-body{padding:10px}.training-unit-body h4{font-size:16px}.series-grid{gap:5px}.series-item{padding:7px 2px}}
 
 .app-footer{margin:24px 0 0;padding:22px 16px;text-align:center;background:#fff8f5;border-top:1px solid #f0e2dc;color:#765b68;font-size:13px}.app-footer strong{font:700 22px Georgia,serif;color:#805b78}.app-footer details{max-width:760px;margin:12px auto 0;text-align:left;color:#6f6870}.app-footer summary{cursor:pointer;font-weight:700;text-align:center}.app-footer p{font-size:12px;line-height:1.55}.app-footer a{color:#765b9a;text-decoration:underline}
-.active-profile-context{display:inline-flex;align-items:center;gap:7px;margin:8px auto 0;padding:8px 13px;max-width:100%;border:1px solid #c8a8bc;border-radius:999px;background:linear-gradient(110deg,#f8eaf1,#f0f4e9);color:#68485f;font-size:12px;font-weight:800;letter-spacing:.35px;box-shadow:0 3px 10px rgba(104,72,95,.08);overflow-wrap:anywhere}.active-profile-context::before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#5b9b72;box-shadow:0 0 0 3px #dcefe0}.active-profile-context[hidden]{display:none!important}header{padding-bottom:14px}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+.active-profile-context{display:inline-flex;align-items:center;gap:7px;margin:8px auto 0;padding:8px 13px;max-width:100%;border:1px solid #c8a8bc;border-radius:999px;background:linear-gradient(110deg,#f8eaf1,#f0f4e9);color:#68485f;font-size:12px;font-weight:800;letter-spacing:.35px;box-shadow:0 3px 10px rgba(104,72,95,.08);overflow-wrap:anywhere}.active-profile-context::before{content:"";width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#5b9b72;box-shadow:0 0 0 3px #dcefe0}.active-profile-context[hidden]{display:none!important}header{padding-bottom:14px}
+/* PãoFit Theme Engine — REV 2.1 */
+:root{color-scheme:light;--pf-bg:#f1ece3;--pf-app:#faf8f4;--pf-surface:#fff;--pf-surface-2:#f7f6f1;--pf-text:#29312b;--pf-muted:#77796f;--pf-border:#e5e0d7;--pf-accent:#805b78;--pf-accent-2:#4b9b70;--pf-header:#080a0a;--pf-header-text:#f1f3ee;--pf-input:#fff;--pf-shadow:rgba(20,25,22,.06)}
+:root[data-theme="dark"]{color-scheme:dark;--pf-bg:#080a0a;--pf-app:#0d1011;--pf-surface:#151a1b;--pf-surface-2:#1c2223;--pf-text:#f1f3ee;--pf-muted:#a5adb0;--pf-border:#30383a;--pf-accent:#d7ff00;--pf-accent-2:#d7ff00;--pf-header:#050707;--pf-header-text:#f1f3ee;--pf-input:#111617;--pf-shadow:rgba(0,0,0,.28)}
+html{min-height:100%;background:var(--pf-bg);-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;background:var(--pf-bg);color:var(--pf-text);padding:0}
+.app{width:100%;max-width:none;min-height:100vh;min-height:100dvh;background:var(--pf-app);color:var(--pf-text);padding-bottom:env(safe-area-inset-bottom)}
+header{position:relative;background:var(--pf-header);color:var(--pf-header-text);padding:calc(18px + env(safe-area-inset-top)) 18px 18px;border-bottom:1px solid #252b2c}
+header small{color:#aab2b3}
+header h1{font-size:clamp(30px,7vw,42px);letter-spacing:-1.2px}
+header p{color:#d7ff00;letter-spacing:3px}
+#themeControl{display:flex;gap:5px;align-items:center;margin-top:13px}
+#themeControl button{border:1px solid #394244;border-radius:999px;padding:7px 12px;background:#151a1b;color:#c4ccce;font-size:11px;font-weight:700;min-height:34px}
+#themeControl button[aria-pressed="true"]{background:#d7ff00;color:#080a0a;border-color:#d7ff00}
+:root[data-theme="dark"] #connectBox{background:#151a1b!important;border-color:#30383a!important;color:#f1f3ee}
+:root[data-theme="dark"] #connectBox input{background:#0d1011!important;color:#f1f3ee!important;border-color:#394244!important}
+:root[data-theme="dark"] nav{background:#0b0e0f;border-color:#30383a}
+:root[data-theme="dark"] nav button{color:#b7c0c2}
+:root[data-theme="dark"] nav button.active{background:#d7ff00;color:#080a0a}
+:root[data-theme="dark"] main{background:#0d1011}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .exercise-card,:root[data-theme="dark"] .exercise-body{background:var(--pf-surface);color:var(--pf-text);border-color:var(--pf-border);box-shadow:0 8px 22px var(--pf-shadow)}
+:root[data-theme="dark"] .card h2,:root[data-theme="dark"] .exercise-card h3,:root[data-theme="dark"] .date{color:var(--pf-text)}
+:root[data-theme="dark"] .muted,:root[data-theme="dark"] .field label,:root[data-theme="dark"] .training-inputs label{color:var(--pf-muted)}
+:root[data-theme="dark"] .field input,:root[data-theme="dark"] .field select,:root[data-theme="dark"] .field textarea,:root[data-theme="dark"] .training-inputs input{background:var(--pf-input);color:var(--pf-text);border-color:var(--pf-border)}
+:root[data-theme="dark"] .btn{background:#d7ff00;color:#080a0a}
+:root[data-theme="dark"] .btn.secondary{background:#252d2e;color:#d7ff00}
+:root[data-theme="dark"] .btn.danger{background:#873e35;color:#fff}
+:root[data-theme="dark"] .stat,:root[data-theme="dark"] .series-item,:root[data-theme="dark"] .check,:root[data-theme="dark"] .menu-day-button{background:var(--pf-surface-2);color:var(--pf-text);border-color:var(--pf-border)}
+:root[data-theme="dark"] .menu-day-button.active{background:#d7ff00;color:#080a0a;border-color:#d7ff00}
+:root[data-theme="dark"] .menu-day-button.active span{color:#080a0a}
+:root[data-theme="dark"] .training-days button{background:#151a1b;color:#d7dfe0;border-color:#30383a}
+:root[data-theme="dark"] .training-days button.active{background:#d7ff00;color:#080a0a;border-color:#d7ff00}
+:root[data-theme="dark"] .exercise-meta span{background:#263018;color:#d7ff00}
+:root[data-theme="dark"] .exercise-meta span:nth-child(2),:root[data-theme="dark"] .exercise-meta span:nth-child(3){background:#252d2e;color:#e3e9e9}
+:root[data-theme="dark"] .hint,:root[data-theme="dark"] .training-note,:root[data-theme="dark"] .training-placeholder{background:#1a2021;color:#dce3e4;border-color:#3a4446}
+:root[data-theme="dark"] .training-illustration,:root[data-theme="dark"] .evo-hero,:root[data-theme="dark"] .evo-day,:root[data-theme="dark"] .evo-food-detail>div{background:#171d1e;color:#edf2f2;border-color:#303a3c}
+:root[data-theme="dark"] .training-day-panel:before{background:linear-gradient(105deg,#171d1e,#20241b,#171d1e);border-color:#30383a}
+:root[data-theme="dark"] .exercise-art,:root[data-theme="dark"] .exercise-photo-wrap{background:#151a1b}
+:root[data-theme="dark"] .exercise-art .art-caption{background:rgba(8,10,10,.84);color:#d7ff00;border-color:#394244}
+:root[data-theme="dark"] .exercise-photo-wrap .photo-credit{background:rgba(8,10,10,.9);color:#d7ff00;border-color:#394244}
+:root[data-theme="dark"] .evo-pill,:root[data-theme="dark"] .evo-muscles span{background:#20271a;color:#d7ff00;border-color:#39452a}
+:root[data-theme="dark"] .evo-award{background:#292417;color:#f3d78a;border-color:#554629}
+:root[data-theme="dark"] .entry{border-color:#30383a}
+:root[data-theme="dark"] .bar,:root[data-theme="dark"] .training-progress,:root[data-theme="dark"] .evo-progress{background:#30383a}
+:root[data-theme="dark"] footer{background:#080a0a;color:#a5adb0}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{accent-color:#d7ff00}
+@media(min-width:900px){.app>main{max-width:1440px;margin:0 auto;padding:22px 28px}#nav{padding-inline:max(18px,calc((100vw - 1440px)/2))}}
+@media(max-width:520px){header{padding-left:15px;padding-right:15px}main{padding:13px}#themeControl{margin-top:10px}}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body><div class="app">
-<header><small>Programa pessoal de evolução</small><h1 id="profileName">PãoFit</h1><p id="profileSubtitle">Performance</p><div id="activeProfileContext" class="active-profile-context" hidden aria-live="polite"></div></header>
+<header><small>Programa pessoal de evolução</small><h1 id="profileName">PãoFit</h1><p id="profileSubtitle">Performance</p><div id="activeProfileContext" class="active-profile-context" hidden aria-live="polite"></div><div id="themeControl" role="group" aria-label="Aparência do aplicativo"><button type="button" data-theme-choice="light" aria-pressed="true" onclick="setAppTheme('light')">Claro</button><button type="button" data-theme-choice="dark" aria-pressed="false" onclick="setAppTheme('dark')">Performance Dark</button></div></header>
 <div id="connectBox" style="padding:14px 18px;background:#e2e8dd;border-bottom:1px solid #ccd5c7">
 <div style="font-weight:700;font-size:13px">Conectar acompanhamento</div>
 <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><input id="inviteCode" type="password" autocomplete="off" placeholder="Código de acesso" style="flex:1;min-width:180px;border:1px solid #cbd2c5;border-radius:9px;padding:11px;font:inherit"><button class="btn" id="connectBtn" onclick="connectApp()">Conectar</button></div>
@@ -323,6 +371,25 @@ function wireTrainingDays(){
 }
 
 const KEY='gessica_nivel2_v1';
+const THEME_KEY=KEY+'_appearance';
+function themeOwnerKey(){
+ let connection=null;try{connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null')}catch(e){}
+ return connection&&connection.role==='mentee'&&connection.participantId
+  ?'mentee:'+connection.participantId
+  :connection&&connection.role==='mentor'?'mentor':'local';
+}
+function setAppTheme(theme){
+ const selected=theme==='dark'?'dark':'light';
+ document.documentElement.dataset.theme=selected;
+ try{const all=JSON.parse(localStorage.getItem(THEME_KEY)||'{}');all[themeOwnerKey()]=selected;localStorage.setItem(THEME_KEY,JSON.stringify(all))}catch(e){console.warn('Não foi possível salvar a preferência visual.',e)}
+ document.querySelectorAll('[data-theme-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===selected)));
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=selected==='dark'?'#080a0a':'#26312b';
+}
+function initThemeEngine(){
+ let selected='light';try{const all=JSON.parse(localStorage.getItem(THEME_KEY)||'{}');selected=all[themeOwnerKey()]||'light'}catch(e){}
+ setAppTheme(selected);
+}
+
 const SUPABASE_URL='https://veuweoomdwycpgxmarjy.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_BWry_ngntCV8NEzGwPUgFw_tfwVNNaO';
 let sb=null, participantId=null, syncTimer=null, syncing=false;
@@ -2583,7 +2650,7 @@ $('nutritionGrams').addEventListener('input',renderNutritionPreview);
 loadMealPlanSettings();
 renderMealPlanUI();renderDailyMenuTab();
 try{
-init();resumeConnection().then(()=>refreshMentees());setInterval(()=>{if(!document.hidden){refreshRemoteParticipantState(participantId)}refreshCurrentDay()},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshCurrentDay();if(participantId&&sb)refreshRemoteParticipantState(participantId)}});
+initThemeEngine();init();resumeConnection().then(()=>{initThemeEngine();refreshMentees()});setInterval(()=>{if(!document.hidden){refreshRemoteParticipantState(participantId)}refreshCurrentDay()},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshCurrentDay();if(participantId&&sb)refreshRemoteParticipantState(participantId)}});
 }catch(e){
 console.error('Erro ao iniciar o app:',e);
 wireTabs();
