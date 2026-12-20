@@ -1727,7 +1727,7 @@ function buildEvolutionMetricRecords(source){
  return [...byDate.values()].filter(item=>item.weightKg!==null||item.waistCm!==null||item.hipCm!==null).sort((a,b)=>a.date.localeCompare(b.date));
 }
 function renderEvolutionMetricChart(records,key,label,unit,color,targetValue=null){
- const points=(Array.isArray(records)?records:[]).filter(p=>p&&p.date&&p[key]!==null&&p[key]!==undefined&&p[key]!==''&&Number.isFinite(Number(p[key]))&&Number(p[key])>0).slice().sort((x,y)=>x.date.localeCompare(y.date));
+ const points=(Array.isArray(records)?records:[]).filter(p=>p&&p.date&&p[key]!==null&&p[key]!==undefined&&p[key]!==''&&Number.isFinite(Number(p[key]))&&Number(p[key])>=0).slice().sort((x,y)=>x.date.localeCompare(y.date));
  if(!points.length)return '<div class="body-metric-empty">Ainda não há registros de '+esc(label.toLocaleLowerCase('pt-BR'))+'. Os dados aparecerão após serem salvos.</div>';
  const W=720,H=270,L=58,R=20,T=20,B=52,PW=W-L-R,PH=H-T-B,ts=points.map(p=>Date.parse(p.date+'T12:00:00')).filter(Number.isFinite),t0=Math.min(...ts),t1=Math.max(...ts),vals=points.map(p=>Number(p[key]));
  if(Number.isFinite(Number(targetValue))&&Number(targetValue)>0)vals.push(Number(targetValue));
@@ -2853,7 +2853,7 @@ return {p:a.reduce((s,x)=>s+(Number(x.protein)||0),0),s:a.reduce((s,x)=>s+(Numbe
 function renderEvolutionDashboard25(){
  const root=$('evolutionDashboard25');if(!root)return;
  const records=buildEvolutionMetricRecords(db),weights=records.filter(x=>x.weightKg!==null),latest=weights.at(-1)||null,first=weights[0]||null,profile=db.bodyProfile||{},target=Number(profile.targetWeightKg)||null,waists=records.filter(x=>x.waistCm!==null),hips=records.filter(x=>x.hipCm!==null);
- const dates=new Set([...Object.keys(db.days||{}),...Object.keys(db.foods||{}),...Object.keys(db.workouts||{}),...Object.keys(db.cardios||{}),(db.weeklyCheckins||[]).map(x=>x.date).filter(Boolean)]),ordered=[...dates].filter(d=>/^\\d{4}-\\d{2}-\\d{2}$/.test(d)).sort();
+ const dates=new Set([...Object.keys(db.days||{}),...Object.keys(db.foods||{}),...Object.keys(db.workouts||{}),...Object.keys(db.cardios||{}),(db.weeklyCheckins||[]).map(x=>x.date).filter(Boolean)]),validDate=d=>{if(typeof d!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;const t=new Date(d+'T12:00:00');return Number.isFinite(t.getTime())&&t.getFullYear()===Number(d.slice(0,4))&&t.getMonth()+1===Number(d.slice(5,7))&&t.getDate()===Number(d.slice(8,10));},ordered=[...dates].filter(validDate).sort();
  const series=(key,fn)=>ordered.map(date=>{const v=fn(date);return v===null||v===undefined||!Number.isFinite(Number(v))?null:{date,[key]:Number(v)};}).filter(Boolean);
  const kcal=series('kcal',date=>{const a=db.foods?.[date];if(!Array.isArray(a)||!a.length)return null;const v=a.filter(x=>x.kcal!==null&&x.kcal!==undefined&&x.kcal!==''&&Number.isFinite(Number(x.kcal)));return v.length?v.reduce((n,x)=>n+Number(x.kcal),0):null;});
  const workouts=series('count',date=>Array.isArray(db.workouts?.[date])&&db.workouts[date].length?db.workouts[date].length:null);
