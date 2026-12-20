@@ -266,6 +266,24 @@ header p{color:#d7ff00;letter-spacing:3px}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* REV 2.4 — Histórico corporal: gráficos vetoriais responsivos, sem dependências externas. */
+.body-metric-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0}
+.body-metric-chart{border:1px solid var(--pf-border);border-radius:14px;background:var(--pf-surface);padding:12px;min-width:0}
+.body-metric-chart h3{margin:0 0 4px;font:700 16px Arial,sans-serif;color:var(--pf-text)}
+.body-metric-chart .metric-subtitle{margin:0 0 8px;color:var(--pf-muted);font-size:11px}
+.body-metric-svg{display:block;width:100%;height:auto;overflow:visible}
+.body-metric-svg text{font-family:Arial,sans-serif;fill:var(--pf-muted);font-size:11px}
+.body-metric-svg .metric-gridline{stroke:var(--pf-border);stroke-width:1;stroke-dasharray:3 5}
+.body-metric-svg .metric-line{fill:none;stroke:var(--metric-color);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.body-metric-svg .metric-point{fill:var(--metric-color);stroke:var(--pf-surface);stroke-width:2}
+.body-metric-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.body-metric-summary>div{background:var(--pf-surface-2);border:1px solid var(--pf-border);border-radius:11px;padding:10px;min-width:0}
+.body-metric-summary strong{display:block;font-size:clamp(15px,4vw,20px);color:var(--pf-text);overflow-wrap:anywhere}
+.body-metric-summary span{display:block;font-size:10px;color:var(--pf-muted);margin-top:3px}
+.body-metric-empty{padding:16px;border:1px dashed var(--pf-border);border-radius:11px;color:var(--pf-muted);font-size:12px;text-align:center}
+@media(min-width:700px){.body-metric-grid{grid-template-columns:1fr 1fr}.body-metric-chart:first-child{grid-column:1/-1}}
+
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body><div class="app">
 <header class="brand-header"><div class="brand-lockup"><img class="brand-logo" src="/assets/pao-fit-lockup-dark.webp" alt="PãoFit Performance — identidade oficial" width="380" height="86"></div><small class="profile-context-label">Programa pessoal de evolução</small><h1 id="profileName" class="sr-only">PãoFit</h1><p id="profileSubtitle" class="sr-only">Performance</p><div id="activeProfileContext" class="active-profile-context" hidden aria-live="polite"></div><div id="themeControl" role="group" aria-label="Aparência do aplicativo"><button type="button" data-theme-choice="light" aria-pressed="true" onclick="setAppTheme('light')">Claro</button><button type="button" data-theme-choice="dark" aria-pressed="false" onclick="setAppTheme('dark')">Performance Dark</button></div></header>
@@ -335,7 +353,7 @@ header p{color:#d7ff00;letter-spacing:3px}
 <div class="card"><h2>🧘 Mobilidade</h2><div id="evoMobility"></div></div>
 <div class="card"><h2>💪 Músculos trabalhados</h2><div id="evoBodyMap"></div></div>
 <div class="card"><h2>Altura e meta de peso</h2><div class="grid"><div class="field"><label>Altura (cm)</label><input id="bodyHeightCm" type="number" min="100" max="230" step="0.5" placeholder="Ex.: 165"></div><div class="field"><label>Peso inicial (kg)</label><input id="bodyStartWeight" type="number" min="30" max="300" step="0.1" placeholder="Primeira pesagem, se disponível"></div><div class="field"><label>Meta de peso (kg)</label><input id="bodyTargetWeight" type="number" min="30" max="300" step="0.1" placeholder="Ex.: 75"></div></div><button class="btn" onclick="saveBodyProfile()">Salvar medidas e meta</button><div id="bodyProfileSummary" class="hint" style="margin-top:12px">Informe altura e meta de peso para acompanhar a evolução.</div></div><div class="card"><h2>Recalibração semanal</h2><p class="muted">Registre peso, medidas, adesão e recuperação uma vez por semana. A análise usa tendências, não uma pesagem isolada. Nenhuma meta ou plano aprovado é alterado automaticamente.</p><div class="grid"><div class="field"><label>Peso atual (kg)</label><input id="weeklyWeight" type="number" min="30" max="300" step="0.1"></div><div class="field"><label>Cintura (cm) — opcional</label><input id="weeklyWaist" type="number" min="30" max="250" step="0.1"></div><div class="field"><label>Quadril (cm) — opcional</label><input id="weeklyHip" type="number" min="40" max="250" step="0.1"></div><div class="field"><label>Adesão alimentar (%)</label><input id="weeklyAdherence" type="number" min="0" max="100" step="1" value="85"></div><div class="field"><label>Desempenho percebido (1–5)</label><select id="weeklyPerformance"><option value="1">1 · Muito pior</option><option value="2">2 · Pior</option><option value="3" selected>3 · Estável</option><option value="4">4 · Melhor</option><option value="5">5 · Muito melhor</option></select></div><div class="field"><label>Recuperação (1–5)</label><select id="weeklyRecovery"><option value="1">1 · Muito ruim</option><option value="2">2 · Ruim</option><option value="3" selected>3 · Regular</option><option value="4">4 · Boa</option><option value="5">5 · Muito boa</option></select></div></div><div class="field"><label>Observações da semana</label><textarea id="weeklyNotes" placeholder="Fome, energia, dificuldades, mudanças no treino..."></textarea></div><div class="actions"><button class="btn" onclick="saveWeeklyCheckin()">Salvar avaliação semanal</button><button class="btn secondary" onclick="analyzeAdaptiveRecalibration()">Analisar evolução</button></div><div id="adaptiveHistory"></div><div id="adaptiveProposal" class="hint">São necessárias pelo menos duas avaliações semanais, com intervalo mínimo de sete dias, para estimar a tendência.</div><div class="actions"><button class="btn" id="applyAdaptiveProposal" onclick="applyAdaptiveProposal()" disabled>Gerar novo cardápio em rascunho</button></div></div><div class="card"><h2>Indicadores registrados</h2><div id="evolutionStats"></div></div>
-<div class="card"><h2>Histórico de peso</h2><div id="weightHistory"></div></div>
+<div class="card"><h2>Histórico corporal</h2><p class="muted">Séries temporais construídas exclusivamente com registros salvos. Datas sem medição permanecem ausentes.</p><div id="bodyMetricsDashboard"></div><details style="margin-top:14px"><summary>Registros diários de peso</summary><div id="weightHistory"></div></details></div>
 <div class="card"><h2>Histórico diário</h2><div id="dayHistory"></div></div>
 </section>
 <section class="panel" id="mentor"><div class="date">Painel do mentor</div><p class="muted">Visão resumida para acompanhamento e conversa semanal.</p><div class="card"><h2>Resumo do período</h2><div id="mentorSummary"></div></div><div class="card" id="menteeActivityCard"><h2>Respostas do protocolo e registros diários</h2><p class="muted">Respostas do check-in alimentar diário, refeições, treino, cardio e recuperação. A avaliação alimentar inicial aparece separadamente, quando existir.</p><div class="actions"><button class="btn secondary" onclick="refreshMenteeActivity()">Atualizar registros</button></div><div id="menteeActivity"></div></div><div class="card" id="menteeManager"><h2>Meus mentorados</h2><p class="muted">Crie acompanhamentos individuais. Cada pessoa recebe um código próprio.</p><div class="field"><label>Nome do novo mentorado</label><input id="newMenteeName" placeholder="Nome completo"></div><button class="btn" onclick="createMentee()">Criar mentorado</button><div id="newMenteeCode" class="hint hidden" style="margin-top:10px"></div><div id="menteeList" style="margin-top:12px"></div></div><div class="card"><h2>Observações do mentor</h2><div class="field"><label>Comentário / orientação</label><textarea id="mentorNote" placeholder="Registre uma orientação para a próxima semana..."></textarea></div><button class="btn" onclick="saveMentorNote()">Salvar comentário</button><div id="mentorNotes"></div></div><div class="card"><h2>Transferir acompanhamento</h2><p class="muted">Exporte uma cópia de segurança. Com a sincronização ativa, mentor e participante compartilham os mesmos registros.</p><div class="actions"><button class="btn secondary" onclick="exportData()">Exportar dados</button><label class="btn secondary" for="importFile">Importar dados</label><input class="hidden" id="importFile" type="file" accept="application/json" onchange="importData(event)"></div></div></section>
@@ -1653,6 +1671,47 @@ function saveRecovery(){db.recovery[day]={sleepHours:$('sleepHours').value,sleep
 function saveMentorNote(){let t=$('mentorNote').value.trim();if(!t)return;(db.mentorNotes??=[]).unshift({date:day,text:t});$('mentorNote').value='';persist()}
 function fmt(d){return new Date(d+'T12:00:00').toLocaleDateString('pt-BR')}
 function sumFoods(){let a=db.foods[day]||[];return {p:a.reduce((s,x)=>s+Number(x.protein||0),0),s:a.reduce((s,x)=>s+Number(x.sugar||0),0),c:a.reduce((s,x)=>s+Number(x.carbsTotal||0),0),fat:a.reduce((s,x)=>s+Number(x.fat||0),0),fiber:a.reduce((s,x)=>s+Number(x.fiber||0),0),kcal:a.reduce((s,x)=>s+Number(x.kcal||0),0),fruit:a.reduce((s,x)=>s+Number(x.fruitGrams||0),0),legacy:a.filter(x=>x.carbsTotal==null).length}}
+
+function buildEvolutionMetricRecords(source){
+ const state=source&&typeof source==='object'?source:{},byDate=new Map();
+ const validDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value);
+ const validMetric=value=>value!==''&&value!==null&&value!==undefined&&Number.isFinite(Number(value))&&Number(value)>0;
+ for(const [date,entry] of Object.entries(state.days||{})){
+  if(!validDate(date)||!entry||typeof entry!=='object')continue;
+  const weight=validMetric(entry.weight)?Number(entry.weight):null;
+  if(weight!==null)byDate.set(date,{date,weightKg:weight,waistCm:null,hipCm:null,source:'daily'});
+ }
+ for(const entry of Array.isArray(state.weeklyCheckins)?state.weeklyCheckins:[]){
+  if(!entry||!validDate(entry.date))continue;
+  const previous=byDate.get(entry.date)||{date:entry.date,weightKg:null,waistCm:null,hipCm:null,source:'weekly'};
+  const weeklyWeight=validMetric(entry.weightKg)?Number(entry.weightKg):null;
+  const waist=validMetric(entry.waistCm)?Number(entry.waistCm):null;
+  const hip=validMetric(entry.hipCm)?Number(entry.hipCm):null;
+  byDate.set(entry.date,{date:entry.date,weightKg:weeklyWeight!==null?weeklyWeight:previous.weightKg,waistCm:waist!==null?waist:previous.waistCm,hipCm:hip!==null?hip:previous.hipCm,source:previous.source==='daily'?'daily+weekly':'weekly'});
+ }
+ return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
+}
+function renderEvolutionMetricChart(records,key,label,unit,color){
+ const points=(Array.isArray(records)?records:[]).filter(item=>Number.isFinite(Number(item[key]))&&Number(item[key])>0);
+ if(!points.length)return '<div class="body-metric-empty">Ainda não há registros de '+label.toLocaleLowerCase('pt-BR')+'. Os dados aparecerão após serem salvos.</div>';
+ const width=720,height=248,left=48,right=18,top=18,bottom=48,plotW=width-left-right,plotH=height-top-bottom;
+ const values=points.map(item=>Number(item[key])),rawMin=Math.min(...values),rawMax=Math.max(...values),range=rawMax-rawMin;
+ const pad=range===0?Math.max(rawMax*.04,.5):range*.18,min=Math.max(0,rawMin-pad),max=rawMax+pad;
+ const x=i=>points.length===1?left+plotW/2:left+(i/(points.length-1))*plotW;
+ const y=v=>top+((max-v)/(max-min||1))*plotH;
+ const path=points.map((item,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(Number(item[key])).toFixed(1)).join(' ');
+ const grid=[0,1,2,3].map(i=>{const val=max-(max-min)*i/3,yy=top+plotH*i/3;return '<line class="metric-gridline" x1="'+left+'" y1="'+yy.toFixed(1)+'" x2="'+(width-right)+'" y2="'+yy.toFixed(1)+'"/><text x="'+(left-8)+'" y="'+(yy+4).toFixed(1)+'" text-anchor="end">'+val.toFixed(1)+'</text>';}).join('');
+ const marks=points.map((item,i)=>'<circle class="metric-point" cx="'+x(i).toFixed(1)+'" cy="'+y(Number(item[key])).toFixed(1)+'" r="5"><title>'+item.date+': '+Number(item[key]).toFixed(1)+' '+unit+'</title></circle>').join('');
+ const labels=points.map((item,i)=>{if(points.length>7&&i!==0&&i!==points.length-1&&i%Math.ceil(points.length/5)!==0)return '';return '<text x="'+x(i).toFixed(1)+'" y="'+(height-18)+'" text-anchor="middle">'+item.date.slice(5).split('-').reverse().join('/')+'</text>';}).join('');
+ return '<svg class="body-metric-svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Gráfico de '+label+' com '+points.length+' registros"><g>'+grid+'</g><path class="metric-line" style="--metric-color:'+color+'" d="'+path+'"/><g style="--metric-color:'+color+'">'+marks+'</g>'+labels+'</svg>';
+}
+function renderBodyMetricsDashboard(){
+ const root=$('bodyMetricsDashboard');if(!root)return;
+ const records=buildEvolutionMetricRecords(db),weights=records.filter(x=>x.weightKg!==null);
+ const summary=weights.length?(()=>{const first=Number(weights[0].weightKg),last=Number(weights[weights.length-1].weightKg),delta=last-first;return '<div><strong>'+last.toFixed(1)+' kg</strong><span>Último · '+fmt(weights[weights.length-1].date)+'</span></div><div><strong>'+(delta>0?'+':'')+delta.toFixed(1)+' kg</strong><span>Variação desde o primeiro</span></div><div><strong>'+weights.length+'</strong><span>Pesagens válidas</span></div>';})():'<div><strong>—</strong><span>Sem pesagens</span></div><div><strong>—</strong><span>Sem variação</span></div><div><strong>0</strong><span>Registros válidos</span></div>';
+ root.innerHTML='<div class="body-metric-summary">'+summary+'</div><div class="body-metric-grid"><section class="body-metric-chart"><h3>Peso corporal</h3><p class="metric-subtitle">Pesagens diárias e avaliações semanais · kg</p>'+renderEvolutionMetricChart(records,'weightKg','peso corporal','kg','#D7A0B8')+'</section><section class="body-metric-chart"><h3>Circunferência da cintura</h3><p class="metric-subtitle">Somente medidas informadas · cm</p>'+renderEvolutionMetricChart(records,'waistCm','cintura','cm','#78A98A')+'</section><section class="body-metric-chart"><h3>Circunferência do quadril</h3><p class="metric-subtitle">Somente medidas informadas · cm</p>'+renderEvolutionMetricChart(records,'hipCm','quadril','cm','#8B9BCB')+'</section></div><p class="muted">Histórico consolidado: '+records.length+' datas. Medidas ausentes não são estimadas nem convertidas em zero.</p>';
+}
+
 function render(){let f=db.foods[day]||[],s=sumFoods(),w=db.workouts[day]||[],c=db.cardios[day]||[],r=db.recovery[day]||{};$('stMeals').textContent=f.length;$('stTrain').textContent=w.length?'Sim':'—';$('stSleep').textContent=r.sleepHours?r.sleepHours+' h':'—';$('sumProtein').textContent=s.p.toFixed(1);$('sumSugar').textContent=s.s.toFixed(1);$('sumRefined').textContent=s.c.toFixed(1);
 $('foodList').innerHTML=f.map(x=>`<div class="entry"><b>${esc(x.name)}</b> <span class="tag">${esc(x.meal)}</span><div class="muted">${esc(x.qty||'')} · proteína ${Number(x.protein||0).toFixed(1)} g · carboidratos ${x.carbsTotal==null?'não informados':Number(x.carbsTotal).toFixed(1)+' g'} · gorduras ${Number(x.fat||0).toFixed(1)} g · kcal ${x.kcal==null?'—':Number(x.kcal).toFixed(0)} · açúcar adicionado ${x.sugar==null?'não informado':Number(x.sugar).toFixed(1)+' g'} · fibras ${x.fiberGrams!=null?Number(x.fiberGrams).toFixed(1)+' g':(x.fiber===true?'quantidade não informada':'—')}</div></div>`).join('')||'<p class="muted">Nenhum alimento registrado hoje.</p>';
 $('workoutList').innerHTML=w.map(x=>`<div class="entry"><b>${esc(x.exercise)}</b> · ${esc(x.sets)} · ${x.load} kg <div class="muted">${esc(x.group)} ${esc(x.note)}</div></div>`).join('');
@@ -1662,7 +1721,7 @@ let dates=Object.keys(db.days).sort().reverse();$('dayHistory').innerHTML=dates.
 let weights=dates.filter(d=>db.days[d].weight).map(d=>({d,v:Number(db.days[d].weight)}));$('weightHistory').innerHTML=weights.map(x=>`<div class="entry">${fmt(x.d)} <b>${x.v.toFixed(1)} kg</b></div>`).join('')||'<p class="muted">Sem pesagens registradas.</p>';
 let totalW=Object.values(db.workouts).reduce((n,a)=>n+a.length,0),totalC=Object.values(db.cardios).reduce((n,a)=>n+a.reduce((s,x)=>s+x.min,0),0);$('evolutionStats').innerHTML=`<div class="statgrid"><div class="stat"><strong>${dates.length}</strong><span>dias registrados</span></div><div class="stat"><strong>${totalW}</strong><span>exercícios registrados</span></div><div class="stat"><strong>${totalC}</strong><span>minutos de cardio</span></div></div>`;
 $('mentorSummary').innerHTML=`<div class="statgrid"><div class="stat"><strong>${dates.length}</strong><span>dias com registro</span></div><div class="stat"><strong>${totalW}</strong><span>exercícios</span></div><div class="stat"><strong>${totalC}</strong><span>min cardio</span></div></div><p class="muted">Açúcar adicionado hoje: ${s.s.toFixed(1)} g · carboidratos refinados hoje: ${(s.r||0).toFixed(1)} g · proteína registrada: ${s.p.toFixed(1)} g.</p>`;
-$('mentorNotes').innerHTML=(db.mentorNotes||[]).map(n=>`<div class="entry"><b>${fmt(n.date)}</b><div>${esc(n.text)}</div></div>`).join('');renderFoodQuestionnaires();renderMenteeActivity();renderAdaptiveHistory()}
+$('mentorNotes').innerHTML=(db.mentorNotes||[]).map(n=>`<div class="entry"><b>${fmt(n.date)}</b><div>${esc(n.text)}</div></div>`).join('');renderFoodQuestionnaires();renderMenteeActivity();renderAdaptiveHistory();renderBodyMetricsDashboard()}
 async function refreshMenteeActivity(){
 if(!sb||!participantId){setStatus('Abra um acompanhamento antes de atualizar os registros.');return}
 const button=$('menteeActivityCard')?.querySelector('button');
