@@ -13,8 +13,8 @@ function extract(name){
  let i=source.indexOf('{',start),depth=0,quote=null,escape=false;
  for(;i<source.length;i++){
   const c=source[i];
-  if(quote){if(escape)escape=false;else if(c==='\\\\')escape=true;else if(c===quote)quote=null;continue;}
-  if(c==='"'||c==="'"||c==='\x60'){quote=c;continue;}
+  if(quote){if(escape)escape=false;else if(c.charCodeAt(0)===92)escape=true;else if(c===quote)quote=null;continue;}
+  if(c==='"'||c==="'"||c.charCodeAt(0)===96){quote=c;continue;}
   if(c==='{')depth++;
   else if(c==='}'&&--depth===0)return source.slice(start,i+1);
  }
@@ -31,13 +31,13 @@ assert.equal(body[2].hipCm,110);
 assert.equal(build({days:{'2026-02-30':{weight:70}},weeklyCheckins:[]}).length,0);
 
 const uneven=chart([{date:'2026-12-01',v:70},{date:'2026-12-02',v:69},{date:'2026-12-11',v:68}],'v','Peso','kg','#aaa');
-const xs=[...uneven.matchAll(/cx="([\\d.]+)"/g)].map(x=>Number(x[1]));
+const xs=[...uneven.matchAll(/cx="([\d.]+)"/g)].map(x=>Number(x[1]));
 assert.equal(xs.length,3);
 assert.ok(xs[2]-xs[1]>(xs[1]-xs[0])*5,'x-axis spacing reflects elapsed calendar time');
 const zero=chart([{date:'2026-12-01',v:0}],'v','Adesão','%','#aaa');
-assert.match(zero,/: 0\\.0 %/,'zero adherence is a valid measurement');
+assert.ok(zero.includes(': 0.0 %'),'zero adherence is a valid measurement');
 const empty=chart([],'v','Peso','kg','#aaa');
-assert.match(empty,/Ainda não há registros/);
+assert.ok(empty.includes('Ainda não há registros'));
 
 const root={innerHTML:''};
 const db={
@@ -54,19 +54,16 @@ const db={
  achievementAwards:{dailyStars:{'2026-12-08':3},weeklyMedals:[{}],monthlyTrophies:[]}
 };
 dashboard(id=>id==='evolutionDashboard25'?root:null,db,'2026-12-08',d=>d,build,chart)();
-assert.match(root.innerHTML,/Composição corporal/);
-assert.match(root.innerHTML,/Proteína registrada/);
-assert.match(root.innerHTML,/Carboidratos totais/);
-assert.match(root.innerHTML,/Gorduras registradas/);
-assert.match(root.innerHTML,/Meta 80\.0 kg/);
-assert.match(root.innerHTML,/: 0\.0 %/);
-assert.doesNotMatch(root.innerHTML,/: 80\.0 %/,'duplicate weekly adherence date consolidated to latest saved record');
+for(const label of ['Composição corporal','Proteína registrada','Carboidratos totais','Gorduras registradas','Treino','Cardio','Adesão alimentar','Meta 80.0 kg',': 0.0 %']){
+ assert.ok(root.innerHTML.includes(label),'dashboard contains '+label);
+}
+assert.ok(!root.innerHTML.includes(': 80.0 %'),'duplicate adherence date uses latest saved value');
 
 for(const id of ['evoSchedule','evoAwards','weeklyWeight','weeklyWaist','weeklyHip','bodyHeightCm','bodyTargetWeight','adaptiveHistory','weightHistory','dayHistory']){
  assert.ok(html.includes('id="'+id+'"'),'preserved legacy control '+id);
 }
-const ids=[...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(x=>x[1]);
+const ids=[...html.matchAll(/\bid=["']([^"']+)["']/g)].map(x=>x[1]);
 assert.equal(ids.length,new Set(ids).size,'DOM ids remain unique');
-assert.match(html,/id="evolutionDashboard25"/);
-assert.match(html,/<details class="evolution-records">/);
+assert.ok(html.includes('id="evolutionDashboard25"'));
+assert.ok(html.includes('<details class="evolution-records">'));
 console.log('PASS REV 2.5: inline JS; real-time-scaled date axis; zero adherence; duplicate check-in consolidation; invalid dates; body metrics; macro, workout and cardio series; target reference; legacy controls and unique DOM ids.');
