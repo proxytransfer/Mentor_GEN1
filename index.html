@@ -1674,7 +1674,7 @@ function sumFoods(){let a=db.foods[day]||[];return {p:a.reduce((s,x)=>s+Number(x
 
 function buildEvolutionMetricRecords(source){
  const state=source&&typeof source==='object'?source:{},byDate=new Map();
- const validDate=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value);
+ const validDate=value=>{if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const parsed=new Date(value+'T12:00:00');return Number.isFinite(parsed.getTime())&&parsed.getFullYear()===Number(value.slice(0,4))&&parsed.getMonth()+1===Number(value.slice(5,7))&&parsed.getDate()===Number(value.slice(8,10));};
  const validMetric=value=>value!==''&&value!==null&&value!==undefined&&Number.isFinite(Number(value))&&Number(value)>0;
  for(const [date,entry] of Object.entries(state.days||{})){
   if(!validDate(date)||!entry||typeof entry!=='object')continue;
@@ -1689,7 +1689,7 @@ function buildEvolutionMetricRecords(source){
   const hip=validMetric(entry.hipCm)?Number(entry.hipCm):null;
   byDate.set(entry.date,{date:entry.date,weightKg:weeklyWeight!==null?weeklyWeight:previous.weightKg,waistCm:waist!==null?waist:previous.waistCm,hipCm:hip!==null?hip:previous.hipCm,source:previous.source==='daily'?'daily+weekly':'weekly'});
  }
- return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
+ return [...byDate.values()].filter(item=>item.weightKg!==null||item.waistCm!==null||item.hipCm!==null).sort((a,b)=>a.date.localeCompare(b.date));
 }
 function renderEvolutionMetricChart(records,key,label,unit,color){
  const points=(Array.isArray(records)?records:[]).filter(item=>Number.isFinite(Number(item[key]))&&Number(item[key])>0);

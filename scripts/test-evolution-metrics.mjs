@@ -22,7 +22,7 @@ assert.equal(mixed[0].waistCm,101);
 assert.equal(mixed[1].hipCm,110);
 const missing=build({days:{'2026-12-01':{weight:''}},weeklyCheckins:[{date:'2026-12-02',weightKg:0,waistCm:null,hipCm:''}]});
 assert.equal(missing.length,0);
-const bad=build({days:{'bad-date':{weight:70}},weeklyCheckins:[{date:'2026-01-01',weightKg:'bad',waistCm:0,hipCm:105}]});
+const bad=build({days:{'bad-date':{weight:70},'2026-02-30':{weight:71}},weeklyCheckins:[{date:'2026-01-01',weightKg:'bad',waistCm:0,hipCm:105}]});
 assert.equal(bad.length,1);
 assert.equal(bad[0].hipCm,105);
 assert.match(html,/id="bodyMetricsDashboard"/);
