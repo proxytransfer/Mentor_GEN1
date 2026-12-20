@@ -38,3 +38,13 @@
 ## Asset status
 
 The uploaded reference has been inspected in this task. Its bytes have **not yet been committed** to this repository because the available GitHub file-creation action for binary assets requires a base64 blob payload; the current file handoff did not expose a reliable byte-for-byte transfer to that action. Do not mark the original image as archived until the binary file exists in the repository and has been fetched back for verification.
+
+## Reference file integrity record
+
+- Original attachment name: `1000166921.jpg`
+- Detected actual format: WebP (RIFF/WEBP signature; Pillow identifies WEBP)
+- Dimensions: 1536 × 864 px
+- Byte length: 36,524
+- SHA-256: `d1fc41984365eb44abae036c31e7b7b7ed24a8915fdfa645c7925df1fdaef9fe`
+- Integrity status: hash calculated from the original attachment available in the current processing workspace.
+- GitHub binary archive status: **NOT UPLOADED**. The current GitHub connector exposes blob creation with a base64 text argument but does not expose a direct binary-file transfer from the attachment workspace. No repository path is claimed for this image until the binary upload and read-back verification succeed.
