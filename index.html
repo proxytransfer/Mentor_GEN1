@@ -2531,10 +2531,12 @@ function hydrateMealEngineContext(){
  if(db.baseline.refined==null){const parsed=explicitGramsPerDay(assessment.refinedProducts);if(parsed!=null)db.baseline.refined=parsed;else if(measured.refined!=null)db.baseline.refined=measured.refined;}
  if(db.baseline.protein==null&&measured.protein!=null)db.baseline.protein=measured.protein;
  const saved=db.mealPlanSettings||{},latest=latestRecordedWeight(),profile=db.bodyProfile||{};
+ const resolvedGoalMode=defaultMealGoalMode(saved),legacyFatLossDefault=saved.goalModeExplicit!==true&&saved.goalMode==='fat_loss'&&resolvedGoalMode!=='fat_loss';
+ const storedEnergyTarget=legacyFatLossDefault?0:Number(saved.energyTargetKcal)||0,storedProteinTarget=legacyFatLossDefault?0:Number(saved.proteinTargetG)||0;
  const weight=Number(latest?.kg||saved.weightKg||profile.startingWeightKg)||0;
  const target=Number(profile.targetWeightKg)||weight;
  const clinical={...(saved.clinicalProfile||{})};
- const settings={...saved,weightKg:weight||Number(saved.weightKg)||0,meals:saved.meals||assessmentMealCount(),goalMode:defaultMealGoalMode(saved),trainingType:saved.trainingType||'resistance',trainingDaysPerWeek:Number(saved.trainingDaysPerWeek??3),mealSchedule:saved.mealSchedule||'' ,fatRatioMode:saved.fatRatioMode||'protein_ratio',fastingProfile:saved.fastingSafetyReviewed?(saved.fastingProfile||'none'):'none'};
+ const settings={...saved,weightKg:weight||Number(saved.weightKg)||0,meals:saved.meals||assessmentMealCount(),goalMode:resolvedGoalMode,trainingType:saved.trainingType||'resistance',trainingDaysPerWeek:Number(saved.trainingDaysPerWeek??3),mealSchedule:saved.mealSchedule||'' ,fatRatioMode:saved.fatRatioMode||'protein_ratio',fastingProfile:saved.fastingSafetyReviewed?(saved.fastingProfile||'none'):'none'};
  settings.mealSchedule=resolveMealTimes(settings,assessmentMealTimes()).join(',');
  let calculation=saved.clinicalCalculation||null;
  if(!calculation&&weight&&profile.heightCm&&profile.targetWeightKg&&clinical.age&&clinical.sex&&clinical.activity){
@@ -2542,8 +2544,8 @@ function hydrateMealEngineContext(){
   if(!candidate.error)calculation=candidate;
  }
  if(calculation){
-  settings.energyTargetKcal=Number(saved.energyTargetKcal)||calculation.energyTargetKcal;
-  settings.proteinTargetG=Number(saved.proteinTargetG)||calculation.proteinTargetG;
+  settings.energyTargetKcal=storedEnergyTarget||calculation.energyTargetKcal;
+  settings.proteinTargetG=storedProteinTarget||calculation.proteinTargetG;
   settings.clinicalCalculation=calculation;
   settings.clinicalCalculationReviewed=!!saved.clinicalCalculationReviewed;
  }else{
@@ -2552,8 +2554,8 @@ function hydrateMealEngineContext(){
   const referenceEnergy=reference?Math.round(reference*25/25)*25:1800;
   const fallbackEnergy=settings.goalMode==='muscle_gain'?Math.round((referenceEnergy+Math.min(250,referenceEnergy*.05))/25)*25:referenceEnergy;
   const fallbackProteinFactor=settings.goalMode==='muscle_gain'?1.8:(settings.goalMode==='maintenance'&&(settings.trainingType==='resistance'||settings.trainingType==='mixed')?1.7:1.4);
-  settings.energyTargetKcal=Number(saved.energyTargetKcal)||fallbackEnergy;
-  settings.proteinTargetG=Number(saved.proteinTargetG)||(reference?Math.round(reference*fallbackProteinFactor):90);
+  settings.energyTargetKcal=storedEnergyTarget||fallbackEnergy;
+  settings.proteinTargetG=storedProteinTarget||(reference?Math.round(reference*fallbackProteinFactor):90);
   settings.contextEstimate=reference
    ?{method:'stored_weight_reference_fallback',referenceWeightKg:reference,energyKcal:settings.energyTargetKcal,proteinG:settings.proteinTargetG,requiresMentorReview:true}
    :{method:'generic_non_individualized_fallback',energyKcal:settings.energyTargetKcal,proteinG:settings.proteinTargetG,requiresMentorReview:true};
