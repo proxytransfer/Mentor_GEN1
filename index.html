@@ -2655,7 +2655,8 @@ if(connection&&connection.role==='mentee')return alert('Somente o mentor pode ap
 const week=Number($('planWeek').value)||1,plan=db.mealPlans&&db.mealPlans[week];
 if(!plan)return alert('Gere o rascunho da semana antes de aprovar.');
 const targetKcal=Number(plan.settings?.energyTargetKcal)||0;
-if((targetKcal<=1200||targetKcal>5000)&&!$('energyTargetProfessionalReviewed')?.checked)return alert('Esta meta energética exige revisão documentada por nutricionista ou médico responsável antes da aprovação. Marque a confirmação na configuração do plano após a revisão.');
+const sex=plan.settings?.clinicalProfile?.sex,tdee=Number(plan.settings?.clinicalCalculation?.tdeeKcal)||0,requiresProfessionalReview=targetKcal<=1200||(sex==='male'&&targetKcal<1500)||targetKcal>=5000||(tdee>0&&targetKcal>tdee*1.3);
+if(requiresProfessionalReview&&!$('energyTargetProfessionalReviewed')?.checked)return alert('Esta meta energética exige revisão documentada por nutricionista ou médico responsável antes da aprovação. Marque a confirmação na configuração do plano após a revisão.');
 plan.settings=plan.settings||{};plan.settings.energyTargetProfessionalReviewed=$('energyTargetProfessionalReviewed')?.checked===true;
 
 
@@ -2998,10 +2999,11 @@ $('allergySafetyReviewed').checked=!!db.mealPlanSettings.allergySafetyReviewed;
  if(id==='planMeals')db.mealPlanSettings={...(db.mealPlanSettings||{}),mealsExplicit:true};
  if(id==='planTrainingType')db.mealPlanSettings={...(db.mealPlanSettings||{}),trainingTypeExplicit:true};
  if(id==='planTrainingDays')db.mealPlanSettings={...(db.mealPlanSettings||{}),trainingDaysExplicit:true};
+ if(id==='planEnergy'){db.mealPlanSettings=db.mealPlanSettings||{};db.mealPlanSettings.energyTargetProfessionalReviewed=false;$('energyTargetProfessionalReviewed').checked=false;}
  if(id==='planGoalMode'){renderEnergyPresetOptions();
   db.mealPlanSettings=db.mealPlanSettings||{};db.mealPlanSettings.goalModeExplicit=true;
   db.mealPlanSettings.clinicalCalculation=null;db.mealPlanSettings.clinicalCalculationReviewed=false;
-  $('planEnergy').value='';$('planProtein').value='';$('clinicalCalculationReviewed').checked=false;
+  $('planEnergy').value='';$('planProtein').value='';$('clinicalCalculationReviewed').checked=false;$('energyTargetProfessionalReviewed').checked=false;renderEnergyPresetOptions();
   if($('clinicalGoalsPreview'))$('clinicalGoalsPreview').textContent='Objetivo alterado. Recalcule as metas clínicas ou gere uma estimativa-base específica para o objetivo selecionado.';
  }
  db.mealPlanSettings={...db.mealPlanSettings,...readPlanSettings()};db.currentPlanWeek=Number($('planWeek').value);localStorage.setItem(KEY,JSON.stringify(db));
