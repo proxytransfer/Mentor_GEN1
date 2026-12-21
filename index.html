@@ -72,6 +72,14 @@ main{padding:18px}.menu-day-picker{display:grid;grid-template-columns:repeat(7,m
 .evolution-chart-card header h3{margin:0;font-size:14px;color:var(--pf-text)}
 .evolution-chart-card header p{margin:4px 0 8px;color:var(--pf-muted);font-size:10px;letter-spacing:0;text-transform:none;font-weight:400}
 .metric-chart-note{margin:7px 0 0;color:var(--pf-muted);font-size:10px;line-height:1.45}
+.metric-empty-label{fill:var(--pf-text);font-size:17px;font-weight:800}
+.metric-empty-sub{fill:var(--pf-muted);font-size:11px}
+#evolutionDashboard25:empty{min-height:160px}
+#evolucao .evolution-chart-card{display:block;visibility:visible;min-height:180px}
+#evolucao .body-metric-svg{display:block;width:100%;height:auto;min-height:160px;overflow:visible}
+#evolucao .body-metric-svg text{font-size:11px;fill:var(--pf-muted)}
+#evolucao .body-metric-svg .metric-empty-label{font-size:17px;fill:var(--pf-text)}
+#evolucao .body-metric-svg .metric-empty-sub{font-size:11px;fill:var(--pf-muted)}
 .metric-target{stroke:var(--pf-accent);stroke-width:1.8;stroke-dasharray:7 5;opacity:.9}
 .metric-target-label{fill:var(--pf-accent)!important;font-weight:700}
 .evolution-today-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
@@ -417,6 +425,10 @@ function activateAppTab(tabId,options={}){
     panel.setAttribute('aria-hidden',selected?'false':'true');
   });
   target.scrollTop=0;
+  if(tabId==='evolucao'&&typeof renderEvolutionDashboard25==='function'){
+    try{renderEvolutionDashboard25()}
+    catch(error){console.error('Falha ao renderizar painel Evolução:',error);const root=document.getElementById('evolutionDashboard25');if(root)root.innerHTML='<div class="body-metric-empty" role="alert">Não foi possível atualizar os indicadores. Reabra a aba após atualizar o perfil.</div>'}
+  }
   if(tabId==='cardapios'&&typeof renderDailyMenuTab==='function'){
     try{renderDailyMenuTab()}catch(e){console.error('Erro ao renderizar cardápios:',e)}
     if(typeof refreshActiveMealPlan==='function')refreshActiveMealPlan(participantId);
@@ -1728,7 +1740,7 @@ function buildEvolutionMetricRecords(source){
 }
 function renderEvolutionMetricChart(records,key,label,unit,color,targetValue=null){
  const points=(Array.isArray(records)?records:[]).filter(p=>p&&p.date&&p[key]!==null&&p[key]!==undefined&&p[key]!==''&&Number.isFinite(Number(p[key]))&&Number(p[key])>=0).slice().sort((x,y)=>x.date.localeCompare(y.date));
- if(!points.length)return '<div class="body-metric-empty">Ainda não há registros de '+esc(label.toLocaleLowerCase('pt-BR'))+'. Os dados aparecerão após serem salvos.</div>';
+ if(!points.length)return '<svg class="body-metric-svg" viewBox="0 0 720 270" role="img" aria-label="Gráfico de '+esc(label)+' aguardando os primeiros registros"><g class="metric-grid"><line class="metric-gridline" x1="58" y1="20" x2="700" y2="218"/><line class="metric-gridline" x1="58" y1="86" x2="700" y2="86"/><line class="metric-gridline" x1="58" y1="152" x2="700" y2="152"/><line class="metric-gridline" x1="58" y1="218" x2="700" y2="218"/></g><text x="379" y="116" text-anchor="middle" class="metric-empty-label">Aguardando registros</text><text x="379" y="139" text-anchor="middle" class="metric-empty-sub">Nenhum dado histórico disponível para '+esc(label.toLocaleLowerCase('pt-BR'))+'</text><text x="379" y="252" text-anchor="middle" class="metric-empty-sub">O gráfico será preenchido automaticamente após salvar medições.</text></svg>';
  const W=720,H=270,L=58,R=20,T=20,B=52,PW=W-L-R,PH=H-T-B,ts=points.map(p=>Date.parse(p.date+'T12:00:00')).filter(Number.isFinite),t0=Math.min(...ts),t1=Math.max(...ts),vals=points.map(p=>Number(p[key]));
  if(Number.isFinite(Number(targetValue))&&Number(targetValue)>0)vals.push(Number(targetValue));
  const lo=Math.min(...vals),hi=Math.max(...vals),span=hi-lo,pad=span===0?Math.max(hi*.04,.5):span*.16,min=Math.max(0,lo-pad),max=hi+pad;
