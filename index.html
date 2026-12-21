@@ -331,6 +331,15 @@ header p{color:#d7ff00;letter-spacing:3px}
 .body-metric-empty{padding:16px;border:1px dashed var(--pf-border);border-radius:11px;color:var(--pf-muted);font-size:12px;text-align:center}
 @media(min-width:700px){.body-metric-grid{grid-template-columns:1fr 1fr}.body-metric-chart:first-child{grid-column:1/-1}}
 
+
+/* REV 0.9 — respostas rápidas estruturadas */
+.quick-choice{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:7px}
+.quick-choice-option{position:relative;display:block;cursor:pointer;min-width:0}
+.quick-choice-option input{position:absolute;opacity:0;inset:0;pointer-events:none}
+.quick-choice-option span{display:flex;align-items:center;justify-content:center;min-height:42px;padding:8px 5px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:12px;font-weight:700;text-align:center}
+.quick-choice-option input:checked+span{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 2px 8px rgba(38,49,43,.15)}
+.quick-choice-option input:focus-visible+span{outline:3px solid #d5a4c4;outline-offset:2px}
+@media(max-width:420px){.quick-choice{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.quick-choice-option span{font-size:11px;padding:7px 2px}}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body><div class="app">
 <header class="brand-header"><div class="brand-lockup"><img class="brand-logo" src="/assets/pao-fit-lockup-dark.webp" alt="PãoFit Performance — identidade oficial" width="380" height="86"></div><small class="profile-context-label">Programa pessoal de evolução</small><h1 id="profileName" class="sr-only">PãoFit</h1><p id="profileSubtitle" class="sr-only">Performance</p><div id="activeProfileContext" class="active-profile-context" hidden aria-live="polite"></div><div id="themeControl" role="group" aria-label="Aparência do aplicativo"><button type="button" data-theme-choice="light" aria-pressed="true" onclick="setAppTheme('light')">Claro</button><button type="button" data-theme-choice="dark" aria-pressed="false" onclick="setAppTheme('dark')">Performance Dark</button></div></header>
@@ -358,7 +367,7 @@ header p{color:#d7ff00;letter-spacing:3px}
 <div class="card" id="mealEngineCard"><h2>Planejamento alimentar · 6 semanas</h2><p class="muted">Gera um rascunho semanal a partir da avaliação, dos alimentos registrados e das metas configuradas pelo mentor. O mentor revisa e aprova antes de disponibilizar ao participante.</p><div class="grid"><div class="field"><label>Semana atual</label><select id="planWeek"><option value="1">Semana 1</option><option value="2">Semana 2</option><option value="3">Semana 3</option><option value="4">Semana 4</option><option value="5">Semana 5</option><option value="6">Semana 6</option></select></div><div class="field"><label>Refeições por dia</label><input id="planMeals" type="number" min="1" max="8" value="3"></div>
 <div class="field"><label>Horários das refeições (HH:MM, separados por vírgula)</label><input id="planMealSchedule" type="text" placeholder="07:30, 12:30, 19:00"></div>
 <div class="field"><label>Horário do treino</label><input id="planTrainingTime" type="time"></div>
-<div class="field"><label>Distribuição de energia</label><select id="planMealDistribution"><option value="balanced">Equilibrada</option><option value="earlier">Maior distribuição pela manhã</option><option value="later">Maior distribuição à tarde/noite</option></select></div><div class="field"><label>Objetivo</label><select id="planGoalMode"><option value="fat_loss">Reduzir gordura</option><option value="maintenance">Manter peso / recomposição</option><option value="muscle_gain">Ganhar massa muscular</option></select></div><div class="field"><label>Tipo principal de treino</label><select id="planTrainingType"><option value="resistance">Musculação / resistência</option><option value="mixed">Misto · musculação + cardio</option><option value="cardio">Cardio / endurance</option><option value="none">Sem treino estruturado</option></select></div><div class="field"><label>Sessões por semana</label><input id="planTrainingDays" type="number" min="0" max="7" step="1" value="3"></div><div class="field"><label>Peso atual (kg)</label><input id="planWeight" type="number" min="30" max="300" step=".1"></div><div class="field"><label>Meta de proteína definida pelo profissional (g/dia)</label><input id="planProtein" type="number" min="1" max="500" step="1" placeholder="Obrigatória para gerar"></div><div class="field"><label>Meta energética calculada ou definida (kcal/dia)</label><input id="planEnergy" type="number" min="500" max="8000" step="25" placeholder="Calcular ou informar"></div></div><div class="card" style="background:#f7faf6;border-color:#dce9dc"><h3 style="margin:0 0 8px">Metas clínicas individualizadas</h3><p class="muted">Estimativa inicial por Mifflin–St Jeor, fator de atividade e ritmo de evolução. Os cálculos ficam visíveis para revisão do mentor antes da geração.</p><div class="grid"><div class="field"><label>Idade (anos)</label><input id="clinicalAge" type="number" min="19" max="78" step="1" placeholder="19–78"></div><div class="field"><label>Sexo usado na equação</label><select id="clinicalSex"><option value="">Selecionar</option><option value="female">Feminino</option><option value="male">Masculino</option></select></div><div class="field"><label>Nível de atividade</label><select id="clinicalActivity"><option value="sedentary">Sedentário · 1,20</option><option value="low">Leve · 1,40</option><option value="active">Ativo · 1,60</option><option value="very_active">Muito ativo · 1,90</option></select></div><div class="field"><label>Ritmo de redução pretendido</label><select id="clinicalPace"><option value="0">Automático pelo objetivo</option><option value="0.25">Gradual · 0,25 kg/semana</option><option value="0.5" selected>Moderado · 0,5 kg/semana</option></select></div></div><label class="check"><input id="clinicalSpecialCase" type="checkbox"> Existe condição clínica especial ou situação que exige prescrição individual (gestação/lactação, doença renal, transtorno alimentar, diabetes com medicação, cirurgia bariátrica ou doença ativa)</label><div class="actions"><button class="btn secondary" type="button" onclick="calculateClinicalGoals()">Calcular metas clínicas</button></div><div id="clinicalGoalsPreview" class="hint">Informe idade, sexo, atividade e peso/altura para calcular gasto energético estimado e faixa proteica.</div><label class="check"><input id="clinicalCalculationReviewed" type="checkbox"> Mentor revisou os cálculos, dados e adequação clínica para este perfil</label></div><div class="grid"><div class="field"><label>Preferência de jejum</label><select id="fastingProfile"><option value="none">Não deseja fazer jejum</option><option value="new">Não pratica, mas deseja iniciar</option><option value="experienced">Já pratica jejum</option></select></div><div class="field"><label>Interpretação do limite de gordura (semana 3+)</label><select id="fatRatioMode"><option value="">Definir antes de gerar</option><option value="protein_ratio">35 g de gordura para cada 100 g de proteína nutricional</option><option value="combined_weight">Gordura = 35% do peso combinado proteína + gordura</option></select></div></div><label class="check"><input type="checkbox" id="fastingSafetyReviewed"> Mentor revisou contraindicações e autorizou avaliar jejum individualmente</label><label class="check"><input type="checkbox" id="allergySafetyReviewed"> Mentor conferiu alergias, intolerâncias e exclusões da avaliação</label><p class="muted">A geração é bloqueada se houver alergias/intolerâncias declaradas sem esta conferência. A confirmação não substitui a leitura das respostas e dos rótulos.</p><div class="hint">Jejum é opcional. Não gerar recomendação de jejum quando houver contraindicação ou avaliação pendente. Interromper diante de sintomas relevantes e encaminhar para avaliação profissional.</div><div class="actions"><button class="btn" onclick="generateMealPlan()">Gerar rascunho semanal</button><button class="btn secondary" onclick="approveMealPlan()">Aprovar plano</button></div><div id="mealPlanOutput"></div></div>
+<div class="field"><label>Distribuição de energia</label><select id="planMealDistribution"><option value="balanced">Equilibrada</option><option value="earlier">Maior distribuição pela manhã</option><option value="later">Maior distribuição à tarde/noite</option></select></div><div class="field"><label>Objetivo</label><select id="planGoalMode"><option value="fat_loss">Reduzir gordura</option><option value="maintenance">Manter peso / recomposição</option><option value="muscle_gain">Ganhar massa muscular</option></select></div><div class="field"><label>Tipo principal de treino</label><select id="planTrainingType"><option value="resistance">Musculação / resistência</option><option value="mixed">Misto · musculação + cardio</option><option value="cardio">Cardio / endurance</option><option value="none">Sem treino estruturado</option></select></div><div class="field"><label>Sessões por semana</label><input id="planTrainingDays" type="number" min="0" max="7" step="1" value="3"></div><div class="field"><label>Peso atual (kg)</label><input id="planWeight" type="number" min="30" max="300" step=".1"></div><div class="field"><label>Meta de proteína definida pelo profissional (g/dia)</label><input id="planProtein" type="number" min="1" max="500" step="1" placeholder="Obrigatória para gerar"></div><div class="field"><label>Meta energética calculada ou definida (kcal/dia)</label><input id="planEnergy" type="number" min="500" max="10000" step="25" placeholder="Calcular ou informar"></div><div class="field"><label>Atalho de meta energética</label><select id="energyPreset"><option value="">Usar cálculo individualizado / informar manualmente</option></select><small class="muted">As opções são referências de entrada, não prescrições automáticas.</small></div></div><div class="card" style="background:#f7faf6;border-color:#dce9dc"><h3 style="margin:0 0 8px">Metas clínicas individualizadas</h3><p class="muted">Estimativa inicial por Mifflin–St Jeor, fator de atividade e ritmo de evolução. Os cálculos ficam visíveis para revisão do mentor antes da geração.</p><div class="grid"><div class="field"><label>Idade (anos)</label><input id="clinicalAge" type="number" min="19" max="78" step="1" placeholder="19–78"></div><div class="field"><label>Sexo usado na equação</label><select id="clinicalSex"><option value="">Selecionar</option><option value="female">Feminino</option><option value="male">Masculino</option></select></div><div class="field"><label>Nível de atividade</label><select id="clinicalActivity"><option value="sedentary">Sedentário · 1,20</option><option value="low">Leve · 1,40</option><option value="active">Ativo · 1,60</option><option value="very_active">Muito ativo · 1,90</option></select></div><div class="field"><label>Ritmo de redução pretendido</label><select id="clinicalPace"><option value="0">Automático pelo objetivo</option><option value="0.25">Gradual · 0,25 kg/semana</option><option value="0.5" selected>Moderado · 0,5 kg/semana</option></select></div></div><label class="check"><input id="clinicalSpecialCase" type="checkbox"> Existe condição clínica especial ou situação que exige prescrição individual (gestação/lactação, doença renal, transtorno alimentar, diabetes com medicação, cirurgia bariátrica ou doença ativa)</label><div class="actions"><button class="btn secondary" type="button" onclick="calculateClinicalGoals()">Calcular metas clínicas</button></div><div id="clinicalGoalsPreview" class="hint">Informe idade, sexo, atividade e peso/altura para calcular gasto energético estimado e faixa proteica.</div><label class="check"><input id="clinicalCalculationReviewed" type="checkbox"> Mentor revisou os cálculos, dados e adequação clínica para este perfil</label><label class="check"><input id="energyTargetProfessionalReviewed" type="checkbox"> Meta energética extrema revisada por nutricionista ou médico responsável (necessário para aprovar metas ≤ 1.200 ou acima de 5.000 kcal/dia)</label></div><div class="grid"><div class="field"><label>Preferência de jejum</label><select id="fastingProfile"><option value="none">Não deseja fazer jejum</option><option value="new">Não pratica, mas deseja iniciar</option><option value="experienced">Já pratica jejum</option></select></div><div class="field"><label>Interpretação do limite de gordura (semana 3+)</label><select id="fatRatioMode"><option value="">Definir antes de gerar</option><option value="protein_ratio">35 g de gordura para cada 100 g de proteína nutricional</option><option value="combined_weight">Gordura = 35% do peso combinado proteína + gordura</option></select></div></div><label class="check"><input type="checkbox" id="fastingSafetyReviewed"> Mentor revisou contraindicações e autorizou avaliar jejum individualmente</label><label class="check"><input type="checkbox" id="allergySafetyReviewed"> Mentor conferiu alergias, intolerâncias e exclusões da avaliação</label><p class="muted">A geração é bloqueada se houver alergias/intolerâncias declaradas sem esta conferência. A confirmação não substitui a leitura das respostas e dos rótulos.</p><div class="hint">Jejum é opcional. Não gerar recomendação de jejum quando houver contraindicação ou avaliação pendente. Interromper diante de sintomas relevantes e encaminhar para avaliação profissional.</div><div class="actions"><button class="btn" id="generateMealPlanBtn" onclick="generateMealPlan()">Gerar rascunho semanal</button><button class="btn secondary" id="approveMealPlanBtn" onclick="approveMealPlan()">Aprovar plano</button></div><div id="mealPlanOutput"></div></div>
 <div class="card"><h2>Base nutricional e calculadora de porções</h2>
 <p class="muted">Selecione um alimento da base, informe o peso comestível em gramas e confira os nutrientes calculados. Valores de referência por 100 g; preparações e marcas podem variar.</p>
 <div class="grid"><div class="field"><label>Buscar alimento</label><input id="nutritionSearch" placeholder="Ex.: patinho, ovo, banana"></div><div class="field"><label>Alimento da base</label><select id="nutritionFoodSelect"></select></div><div class="field"><label>Porção comestível (g)</label><input id="nutritionGrams" type="number" min="1" max="3000" step="1" value="100"></div><div class="field"><label>Refeição</label><select id="nutritionMealType"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Ceia</option></select></div></div>
@@ -1028,12 +1037,12 @@ async function connectApp(){
 }
 const baselineQuestions=[
 ["goalMode","Objetivo principal atual","select",[["fat_loss","Reduzir gordura corporal"],["muscle_gain","Ganhar massa muscular"],["maintenance","Manter peso"],["maintenance","Manter peso / recomposição corporal"]]],
-["mealsPerDay","Quantas refeições deseja fazer por dia?","number",{min:1,max:8,step:1}],
+["mealsPerDay","Quantas refeições deseja fazer por dia?","choice",[[1,"1 refeição"],[2,"2 refeições"],[3,"3 refeições"],[4,"4 refeições"],[5,"5 refeições"],[6,"6 refeições"],[7,"7 refeições"],[8,"8 refeições"]]],
 ["mealSchedule","Quais horários prefere para cada refeição? Informe no formato 07:30, 12:30, 16:00, 20:00.","text"],
 ["trainingType","Qual é sua atividade/treino principal?","select",[["resistance","Musculação / treino de força"],["mixed","Musculação + cardio"],["cardio","Cardio / endurance"],["none","Sem treino estruturado"]]],
-["trainingDaysPerWeek","Quantos dias por semana treina?","number",{min:0,max:7,step:1}],
+["trainingDaysPerWeek","Quantos dias por semana treina?","choice",[[0,"0 dias"],[1,"1 dia"],[2,"2 dias"],[3,"3 dias"],[4,"4 dias"],[5,"5 dias"],[6,"6 dias"],[7,"7 dias"]]],
 ["trainingTime","Em qual horário costuma treinar?","time"],
-["meals","1. Quantas refeições você faz por dia e em quais horários?"],
+// Campo legado preservado em db.foodAssessment.meals; não solicitar novamente como texto livre.
 ["intervals","2. Quanto tempo costuma passar entre uma refeição e outra?"],
 ["firstMeal","3. Ao acordar, quantas horas até a primeira refeição? Sente fome nesse período? Nota de 0 a 10."],
 ["breadSlices","4. No café da manhã, quantas fatias de pão de forma (aprox. 25 g cada)?"],
@@ -1073,9 +1082,9 @@ const extraFoodQuestions=[
 ];
 const dailyFoodQuestions=[
 ["mealTimes","Horários e refeições realizadas hoje (café, almoço, lanches, jantar e ceia)."],
-["hungerBefore","Fome antes das refeições principais (0 a 10)."],
-["satietyAfter","Saciedade depois das refeições principais (0 a 10)."],
-["appetiteTiming","Em qual refeição a fome foi mais intensa ou a saciedade insuficiente? Informe o nome e, se possível, o horário."],
+["hungerBefore","Fome antes das refeições principais (0 a 10).","select",[...Array.from({length:11},(_,i)=>[String(i),String(i)])]],
+["satietyAfter","Saciedade depois das refeições principais (0 a 10).","select",[...Array.from({length:11},(_,i)=>[String(i),String(i)])]],
+["appetiteTiming","Em qual refeição a fome foi mais intensa ou a saciedade insuficiente?","select",[["cafe da manha","Café da manhã"],["lanche da manha","Lanche da manhã"],["almoco","Almoço"],["lanche da tarde","Lanche da tarde"],["jantar","Jantar"],["ceia","Ceia"],["varias","Várias refeições"],["nenhuma","Nenhuma"]]],
 ["cravings","Teve vontade forte de doce, pão, massa ou outro alimento? O quê e em qual horário?"],
 ["unplanned","Comeu ou bebeu algo fora do planejado? O quê, quanto e horário?"],
 ["beveragesToday","Bebidas de hoje: água, café, chá, sucos e refrigerantes; quantidades aproximadas."],
@@ -1094,12 +1103,12 @@ if(!expected.length){root.innerHTML='<p class="hint">Todas as respostas disponí
 const fields=[...root.querySelectorAll('[data-question]')];
 const current=fields.map(el=>el.dataset.question);
 if(!force&&current.length===expected.length&&current.every((key,index)=>key===expected[index])){
-questions.forEach(([key])=>{const field=fields.find(el=>el.dataset.question===key),value=String(values[key]??'');if(field&&document.activeElement!==field&&field.value!==value)field.value=value;});
+questions.forEach(([key])=>{const field=fields.find(el=>el.dataset.question===key),value=String(values[key]??'');if(!field)return;if(field.dataset.questionType==='choice'){field.querySelectorAll('input[type="radio"]').forEach(r=>r.checked=r.value===value);}else if(document.activeElement!==field&&field.value!==value)field.value=value;});
 return;
 }
 root.innerHTML=questions.map(([key,label,type='textarea',config])=>{
  const value=esc(values[key]??'');let control='';
- if(type==='select')control='<select data-question="'+key+'"><option value="">Selecione uma opção</option>'+config.map(([v,t])=>'<option value="'+esc(v)+'" '+(String(values[key]??'')===v?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>';
+ if(type==='choice')control='<div class="quick-choice" data-question="'+key+'" data-question-type="choice" role="group" aria-label="'+esc(label)+'">'+config.map(([v,t])=>'<label class="quick-choice-option"><input type="radio" name="q_'+key+'" value="'+esc(v)+'" '+(String(values[key]??'')===String(v)?'checked':'')+'><span>'+esc(t)+'</span></label>').join('')+'</div>';else if(type==='select')control='<select data-question="'+key+'"><option value="">Selecione uma opção</option>'+config.map(([v,t])=>'<option value="'+esc(v)+'" '+(String(values[key]??'')===v?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>';
  else if(type==='number')control='<input data-question="'+key+'" type="number" min="'+config.min+'" max="'+config.max+'" step="'+config.step+'" value="'+value+'">';
  else if(type==='time')control='<input data-question="'+key+'" type="time" value="'+value+'">';
  else if(type==='text')control='<input data-question="'+key+'" type="text" value="'+value+'" placeholder="'+esc(config||'')+'">';
@@ -1130,7 +1139,7 @@ if($('assessmentStatus'))$('assessmentStatus').textContent=db.foodAssessmentSave
 function collectQuestionnaire(containerId,questions){
 const previous=containerId==='baselineQuestionnaire'?(db.foodAssessment||{}):((db.dailyFoodCheckins||{})[day]||{});
 const root=$(containerId),out={...previous};
-questions.forEach(([key])=>{const el=root.querySelector('[data-question="'+key+'"]');if(el)out[key]=el.value;});
+questions.forEach(([key])=>{const el=root.querySelector('[data-question="'+key+'"]');if(!el)return;if(el.dataset.questionType==='choice'){const checked=el.querySelector('input[type="radio"]:checked');if(checked)out[key]=checked.value;}else out[key]=el.value;});
 return out;
 }
 let foodAutosaveTimer=null,foodAssessmentNeedsCloudSync=false;
@@ -2019,12 +2028,14 @@ $('planMealDistribution').value=s.mealDistribution||'balanced';
 $('planWeight').value=s.weightKg||latestRecordedWeight()?.kg||db.bodyProfile?.startingWeightKg||'';
 $('planProtein').value=s.proteinTargetG||'';
 $('planEnergy').value=s.energyTargetKcal||'';
+if($('energyTargetProfessionalReviewed'))$('energyTargetProfessionalReviewed').checked=!!s.energyTargetProfessionalReviewed;
 $('clinicalAge').value=s.clinicalProfile?.age||'';
 $('clinicalSex').value=s.clinicalProfile?.sex||'';
 $('clinicalActivity').value=s.clinicalProfile?.activity||'sedentary';
 $('clinicalPace').value=String(s.clinicalProfile?.pace??0.5);
 $('clinicalSpecialCase').checked=!!s.clinicalProfile?.specialCase;
 $('clinicalCalculationReviewed').checked=!!s.clinicalCalculationReviewed;
+if($('energyTargetProfessionalReviewed'))$('energyTargetProfessionalReviewed').checked=!!s.energyTargetProfessionalReviewed;
 if(s.clinicalCalculation)renderClinicalGoalsPreview(s.clinicalCalculation);
 $('fastingProfile').value=s.fastingProfile||'none';
 $('fatRatioMode').value=s.fatRatioMode||'';
@@ -2080,6 +2091,13 @@ function calculateClinicalGoals(){
  db.mealPlanSettings={...settings,energyTargetKcal:result.energyTargetKcal,proteinTargetG:result.proteinTargetG,clinicalCalculation:result,clinicalCalculationReviewed:false};
  localStorage.setItem(KEY,JSON.stringify(db));
 }
+function renderEnergyPresetOptions(){
+ const root=$('energyPreset');if(!root)return;
+ const mode=$('planGoalMode')?.value||'fat_loss',current=String($('planEnergy')?.value||'');
+ const options=mode==='muscle_gain'?[3000,4000,5000,8000,10000]:mode==='fat_loss'?[1000,1100,1200,1300,1400]:[];
+ root.innerHTML='<option value="">Usar cálculo individualizado / informar manualmente</option>'+(options.length?'<optgroup label="'+(mode==='muscle_gain'?'Referências para ganho de massa':'Referências para redução de gordura')+'">'+options.map(v=>'<option value="'+v+'">'+v.toLocaleString('pt-BR')+' kcal/dia'+((v<=1200||v>5000)?' · exige revisão profissional':'')+'</option>').join('')+'</optgroup>':'');
+ root.value=options.includes(Number(current))?current:'';
+}
 function readPlanSettings(){
 return {
 week:Number($('planWeek').value)||1,
@@ -2092,6 +2110,7 @@ energyTargetKcal:Number($('planEnergy').value)||0,
 clinicalProfile:{age:Number($('clinicalAge').value)||0,sex:$('clinicalSex').value,activity:$('clinicalActivity').value,pace:Number($('clinicalPace').value),specialCase:$('clinicalSpecialCase').checked},
 clinicalCalculation:db.mealPlanSettings?.clinicalCalculation||null,
 clinicalCalculationReviewed:$('clinicalCalculationReviewed').checked,
+energyTargetProfessionalReviewed:$('energyTargetProfessionalReviewed')?.checked===true,
 fastingProfile:$('fastingProfile').value,
 fastingSafetyReviewed:$('fastingSafetyReviewed').checked,
 fatRatioMode:$('fatRatioMode').value,
@@ -2618,7 +2637,7 @@ function generateMealPlan(){
  // Avaliação opcional: sem respostas, utiliza preferências neutras e a base nutricional padrão.
  const catalog=allNutritionFoods();
  if(!catalog.length)return alert("A base nutricional não foi carregada. Recarregue a aplicação para restaurar o catálogo local.");
- if(settings.energyTargetKcal&&(!Number.isFinite(settings.energyTargetKcal)||settings.energyTargetKcal<500||settings.energyTargetKcal>8000))return alert("Confira a meta energética informada (500 a 8.000 kcal/dia).");
+ if(settings.energyTargetKcal&&(!Number.isFinite(settings.energyTargetKcal)||settings.energyTargetKcal<500||settings.energyTargetKcal>10000))return alert("Confira a meta energética informada (500 a 10.000 kcal/dia).");
  const proteinTargetG=progressiveProteinTarget(settings)||Number(settings.proteinTargetG);
 
  const mealTimes=resolveMealTimes(settings,assessmentMealTimes());
@@ -2635,6 +2654,9 @@ const connection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
 if(connection&&connection.role==='mentee')return alert('Somente o mentor pode aprovar o planejamento.');
 const week=Number($('planWeek').value)||1,plan=db.mealPlans&&db.mealPlans[week];
 if(!plan)return alert('Gere o rascunho da semana antes de aprovar.');
+const targetKcal=Number(plan.settings?.energyTargetKcal)||0;
+if((targetKcal<=1200||targetKcal>5000)&&!$('energyTargetProfessionalReviewed')?.checked)return alert('Esta meta energética exige revisão documentada por nutricionista ou médico responsável antes da aprovação. Marque a confirmação na configuração do plano após a revisão.');
+plan.settings=plan.settings||{};plan.settings.energyTargetProfessionalReviewed=$('energyTargetProfessionalReviewed')?.checked===true;
 
 
 if(!Array.isArray(plan.days)||!plan.days.every(d=>Array.isArray(d.meals)&&d.meals.every(m=>Array.isArray(m.components))))return alert("Este rascunho é de uma versão anterior. Gere novamente antes de aprovar.");
@@ -2839,6 +2861,7 @@ function renderMealPlanUI(){
  if($("planWeek"))$("planWeek").value=String(week);
  if($("menuWeekSelect"))$("menuWeekSelect").value=String(week);
  if(connection&&connection.role==="mentee"&&!plan){root.innerHTML="<p class='muted'>O mentor ainda não disponibilizou nenhum cardápio.</p>";return;}
+ if(connection&&connection.role==="mentee"&&plan&&plan.status!=="approved"){root.innerHTML="<div class='hint'><b>Cardápio em revisão</b><br>O mentor ou a regra de aprovação do sistema precisa liberar este cardápio antes da visualização.</div>";return;}
  if(!plan){root.innerHTML="<p class='muted'>Nenhum rascunho gerado para esta semana.</p>";return;}
  if(!normalizeMealPlanForDisplay(plan)){root.innerHTML="<div class='hint'>Este cardápio não possui dias e refeições válidos. Os dados originais foram preservados.</div>";return;}
  const canEdit=!(connection&&connection.role==="mentee");
@@ -2871,6 +2894,7 @@ function renderDailyMenuTab(){
  let week=Number($('planWeek')?.value||db.currentPlanWeek||$('menuWeekSelect')?.value||1);
  week=resolveVisibleMealPlanWeek(week,connection?.role);
  const plan=db.mealPlans?.[week];
+ if(isMentee&&plan&&plan.status!=="approved"){picker.innerHTML="";root.innerHTML="<div class='hint'><b>Cardápio em revisão</b><br>O mentor ainda não aprovou e disponibilizou o cardápio desta semana.</div>";return;}
  if($('planWeek'))$('planWeek').value=String(week);
  if($('menuWeekSelect'))$('menuWeekSelect').value=String(week);
  const action=$('menuGenerateAction');if(action)action.innerHTML=canEdit?"<button class='btn' type='button' onclick='generateMealPlan()'>Gerar cardápio desta semana</button><span class='muted'>A versão anterior é preservada no histórico.</span>":(plan?"<span class='muted'>Cardápio disponibilizado pelo mentor · visualização da participante.</span>":"<span class='muted'>Aguardando o cardápio do mentor.</span>");
@@ -2955,6 +2979,8 @@ saveBaseline=saveBaselineWithEngine;
 addFood=addFoodWithEngine;
 sumFoods=sumFoodsWithEngine;
 $('planWeek').addEventListener('change',renderMealPlanUI);
+renderEnergyPresetOptions();
+$('energyPreset')?.addEventListener('change',()=>{const value=Number($('energyPreset').value)||0;if(value){$('planEnergy').value=String(value);db.mealPlanSettings=db.mealPlanSettings||{};db.mealPlanSettings.energyTargetKcal=value;db.mealPlanSettings.energyTargetProfessionalReviewed=false;$('energyTargetProfessionalReviewed').checked=false;db.mealPlanSettings.clinicalCalculation=null;db.mealPlanSettings.clinicalCalculationReviewed=false;persist();}else{$('planEnergy').value='';}});
 $('fastingProfile').addEventListener('change',()=>{const p=readPlanSettings();$('mealPlanOutput').dataset.fastingHours=String(fastingHours(p));});
 $('baseCarbs').value=db.baseline.carbsTotal??'';
 $('baseProtein').value=db.baseline.protein??'';
@@ -2972,7 +2998,7 @@ $('allergySafetyReviewed').checked=!!db.mealPlanSettings.allergySafetyReviewed;
  if(id==='planMeals')db.mealPlanSettings={...(db.mealPlanSettings||{}),mealsExplicit:true};
  if(id==='planTrainingType')db.mealPlanSettings={...(db.mealPlanSettings||{}),trainingTypeExplicit:true};
  if(id==='planTrainingDays')db.mealPlanSettings={...(db.mealPlanSettings||{}),trainingDaysExplicit:true};
- if(id==='planGoalMode'){
+ if(id==='planGoalMode'){renderEnergyPresetOptions();
   db.mealPlanSettings=db.mealPlanSettings||{};db.mealPlanSettings.goalModeExplicit=true;
   db.mealPlanSettings.clinicalCalculation=null;db.mealPlanSettings.clinicalCalculationReviewed=false;
   $('planEnergy').value='';$('planProtein').value='';$('clinicalCalculationReviewed').checked=false;
@@ -2982,6 +3008,7 @@ $('allergySafetyReviewed').checked=!!db.mealPlanSettings.allergySafetyReviewed;
 }));
 ['clinicalAge','clinicalSex','clinicalActivity','clinicalPace','clinicalSpecialCase','planWeight','planProtein','planEnergy','planGoalMode','planTrainingType','planTrainingDays'].forEach(id=>$(id).addEventListener('change',()=>{if(db.mealPlanSettings?.clinicalCalculation){const prior=db.mealPlanSettings.clinicalCalculation;if(id!=='planEnergy'&&Number($('planEnergy').value)===Number(prior.energyTargetKcal))$('planEnergy').value='';if(id!=='planProtein'&&Number($('planProtein').value)===Number(prior.proteinTargetG))$('planProtein').value='';db.mealPlanSettings.clinicalCalculation=null;db.mealPlanSettings.clinicalCalculationReviewed=false;}if($('clinicalCalculationReviewed'))$('clinicalCalculationReviewed').checked=false;if($('clinicalGoalsPreview'))$('clinicalGoalsPreview').textContent='Dados alterados. Recalcule e revise as metas clínicas.';db.mealPlanSettings=readPlanSettings();localStorage.setItem(KEY,JSON.stringify(db)); }));
 $('clinicalCalculationReviewed').addEventListener('change',()=>{db.mealPlanSettings=db.mealPlanSettings||{};db.mealPlanSettings.clinicalCalculationReviewed=$('clinicalCalculationReviewed').checked;localStorage.setItem(KEY,JSON.stringify(db));});
+$('energyTargetProfessionalReviewed')?.addEventListener('change',()=>{db.mealPlanSettings=db.mealPlanSettings||{};db.mealPlanSettings.energyTargetProfessionalReviewed=$('energyTargetProfessionalReviewed').checked;localStorage.setItem(KEY,JSON.stringify(db));});
 renderMealPlanUI();
 renderNutritionOptions();
 $('nutritionSearch').addEventListener('input',renderNutritionOptions);
@@ -2989,6 +3016,9 @@ $('nutritionFoodSelect').addEventListener('change',renderNutritionPreview);
 $('nutritionGrams').addEventListener('input',renderNutritionPreview);
 ['foodProtein','foodSugar','foodRefined'].forEach(id=>$(id).addEventListener('input',()=>{$(id).dataset.userEntered='true'}));
 loadMealPlanSettings();
+renderEnergyPresetOptions();
+const renderMealPlanUIBeforeRole=renderMealPlanUI;
+renderMealPlanUI=function(){renderMealPlanUIBeforeRole();const connection=JSON.parse(localStorage.getItem(KEY+"_connection")||"null"),isMentee=connection?.role==="mentee";["generateMealPlanBtn","approveMealPlanBtn"].forEach(id=>{const el=$(id);if(el)el.classList.toggle("hidden",isMentee);});};
 renderMealPlanUI();renderDailyMenuTab();
 try{
 initThemeEngine();init();resumeConnection().then(()=>{initThemeEngine();refreshMentees()});setInterval(()=>{if(!document.hidden){refreshRemoteParticipantState(participantId)}refreshCurrentDay()},45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshCurrentDay();if(participantId&&sb)refreshRemoteParticipantState(participantId)}});
