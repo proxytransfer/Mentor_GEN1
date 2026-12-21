@@ -1027,6 +1027,12 @@ async function connectApp(){
  }finally{$('connectBtn').disabled=false}
 }
 const baselineQuestions=[
+["goalMode","Objetivo principal atual","select",[["fat_loss","Reduzir gordura corporal"],["muscle_gain","Ganhar massa muscular"],["maintenance","Manter peso"],["recomposition","Recomposição corporal"]]],
+["mealsPerDay","Quantas refeições deseja fazer por dia?","number",{min:1,max:8,step:1}],
+["mealSchedule","Quais horários prefere para cada refeição? Informe no formato 07:30, 12:30, 16:00, 20:00.","text"],
+["trainingType","Qual é sua atividade/treino principal?","select",[["resistance","Musculação / treino de força"],["mixed","Musculação + cardio"],["cardio","Cardio / endurance"],["none","Sem treino estruturado"]]],
+["trainingDaysPerWeek","Quantos dias por semana treina?","number",{min:0,max:7,step:1}],
+["trainingTime","Em qual horário costuma treinar?","time"],
 ["meals","1. Quantas refeições você faz por dia e em quais horários?"],
 ["intervals","2. Quanto tempo costuma passar entre uma refeição e outra?"],
 ["firstMeal","3. Ao acordar, quantas horas até a primeira refeição? Sente fome nesse período? Nota de 0 a 10."],
@@ -1091,7 +1097,15 @@ if(!force&&current.length===expected.length&&current.every((key,index)=>key===ex
 questions.forEach(([key])=>{const field=fields.find(el=>el.dataset.question===key),value=String(values[key]??'');if(field&&document.activeElement!==field&&field.value!==value)field.value=value;});
 return;
 }
-root.innerHTML=questions.map(([key,label])=>'<div class="field"><label>'+esc(label)+'</label><textarea data-question="'+key+'" placeholder="Registre a resposta...">'+esc(values[key]||'')+'</textarea></div>').join('');
+root.innerHTML=questions.map(([key,label,type='textarea',config])=>{
+ const value=esc(values[key]??'');let control='';
+ if(type==='select')control='<select data-question="'+key+'"><option value="">Selecione uma opção</option>'+config.map(([v,t])=>'<option value="'+esc(v)+'" '+(String(values[key]??'')===v?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>';
+ else if(type==='number')control='<input data-question="'+key+'" type="number" min="'+config.min+'" max="'+config.max+'" step="'+config.step+'" value="'+value+'">';
+ else if(type==='time')control='<input data-question="'+key+'" type="time" value="'+value+'">';
+ else if(type==='text')control='<input data-question="'+key+'" type="text" value="'+value+'" placeholder="'+esc(config||'')+'">';
+ else control='<textarea data-question="'+key+'" placeholder="Registre a resposta...">'+value+'</textarea>';
+ return '<div class="field"><label>'+esc(label)+'</label>'+control+'</div>';
+}).join('');
 }
 function toggleFoodAssessmentReview(){
 foodAssessmentReviewMode=!foodAssessmentReviewMode;
@@ -1174,7 +1188,15 @@ async function syncFoodAssessmentToCloud(options={}){
 }
 async function saveFoodAssessment(){
  db.foodAssessment=collectQuestionnaire('baselineQuestionnaire',[...baselineQuestions,...extraFoodQuestions]);
- db.foodAssessmentSavedAt=new Date().toISOString();if(!db.mealPlanSettings?.meals)$('planMeals').value=assessmentMealCount();persist();clearTimeout(syncTimer);
+ db.foodAssessmentSavedAt=new Date().toISOString();
+ const assessment=db.foodAssessment,settings=db.mealPlanSettings=db.mealPlanSettings||{};
+ if(!settings.mealsExplicit)settings.meals=assessmentMealCount();
+ if(!settings.goalModeExplicit&&['fat_loss','muscle_gain','maintenance'].includes(assessment.goalMode))settings.goalMode=assessment.goalMode;
+ if(!settings.trainingTypeExplicit&&assessment.trainingType)settings.trainingType=assessment.trainingType;
+ if(!settings.trainingDaysExplicit&&assessment.trainingDaysPerWeek!=='')settings.trainingDaysPerWeek=Number(assessment.trainingDaysPerWeek);
+ if(!settings.trainingTimeExplicit&&assessment.trainingTime)settings.trainingTime=assessment.trainingTime;
+ if(!settings.mealsExplicit&&assessment.mealSchedule)settings.mealSchedule=assessment.mealSchedule;
+ hydrateMealEngineContext();persist();clearTimeout(syncTimer);
  const stateSaved=await syncToCloud(),assessmentSaved=await syncFoodAssessmentToCloud();
  foodAssessmentReviewMode=false;renderFoodQuestionnaires(true);
  alert(stateSaved&&assessmentSaved?'Avaliação alimentar salva e sincronizada com o mentor. As respostas já registradas não serão perguntadas novamente.':'Avaliação mantida neste aparelho; a sincronização precisa ser concluída antes de encerrar.');
@@ -1976,6 +1998,8 @@ function importData(e){let file=e.target.files[0];if(!file)return;let r=new File
 function defaultMealGoalMode(saved=db.mealPlanSettings||{}){
  const valid=['fat_loss','maintenance','muscle_gain'];
  if(saved.goalModeExplicit===true&&valid.includes(saved.goalMode))return saved.goalMode;
+ const assessmentGoal=db.foodAssessment?.goalMode;
+ if(valid.includes(assessmentGoal))return assessmentGoal;
  if(saved.goalMode==='muscle_gain'||saved.goalMode==='maintenance')return saved.goalMode;
  const current=Number(latestRecordedWeight()?.kg||saved.weightKg||db.bodyProfile?.startingWeightKg)||0;
  const target=Number(db.bodyProfile?.targetWeightKg)||0;
@@ -1985,12 +2009,12 @@ function defaultMealGoalMode(saved=db.mealPlanSettings||{}){
 function loadMealPlanSettings(){
 const s=db.mealPlanSettings||{};
 $('planWeek').value=String(db.currentPlanWeek||1);
-$('planMeals').value=s.meals||assessmentMealCount();
+$('planMeals').value=s.mealsExplicit?(s.meals||3):assessmentMealCount();
 $('planGoalMode').value=defaultMealGoalMode(s);
-$('planTrainingType').value=s.trainingType||'resistance';
-$('planTrainingDays').value=String(s.trainingDaysPerWeek??3);
-$('planMealSchedule').value=s.mealSchedule||'';
-$('planTrainingTime').value=s.trainingTime||'';
+$('planTrainingType').value=s.trainingTypeExplicit?(s.trainingType||'resistance'):(db.foodAssessment?.trainingType||s.trainingType||'resistance');
+$('planTrainingDays').value=String(s.trainingDaysExplicit?(s.trainingDaysPerWeek??3):(db.foodAssessment?.trainingDaysPerWeek??s.trainingDaysPerWeek??3));
+$('planMealSchedule').value=s.mealsExplicit?(s.mealSchedule||''):(db.foodAssessment?.mealSchedule||s.mealSchedule||'');
+$('planTrainingTime').value=s.trainingTimeExplicit?(s.trainingTime||''):(db.foodAssessment?.trainingTime||s.trainingTime||'');
 $('planMealDistribution').value=s.mealDistribution||'balanced';
 $('planWeight').value=s.weightKg||latestRecordedWeight()?.kg||db.bodyProfile?.startingWeightKg||'';
 $('planProtein').value=s.proteinTargetG||'';
@@ -2059,7 +2083,7 @@ function calculateClinicalGoals(){
 function readPlanSettings(){
 return {
 week:Number($('planWeek').value)||1,
-meals:Math.max(1,Math.min(8,Number($('planMeals').value)||3)),
+meals:Math.max(1,Math.min(8,Number($('planMeals').value)||3)),mealsExplicit:db.mealPlanSettings?.mealsExplicit===true,trainingTypeExplicit:db.mealPlanSettings?.trainingTypeExplicit===true,trainingDaysExplicit:db.mealPlanSettings?.trainingDaysExplicit===true,trainingTimeExplicit:db.mealPlanSettings?.trainingTimeExplicit===true,
 goalMode:$('planGoalMode').value||defaultMealGoalMode(),goalModeExplicit:db.mealPlanSettings?.goalModeExplicit===true,trainingType:$('planTrainingType').value||'resistance',trainingDaysPerWeek:Math.max(0,Math.min(7,Number($('planTrainingDays').value)||0)),
 mealSchedule:$('planMealSchedule')?.value||'',trainingTime:$('planTrainingTime')?.value||'',mealDistribution:$('planMealDistribution')?.value||'balanced',
 weightKg:Number($('planWeight').value)||0,
@@ -2127,11 +2151,13 @@ function proteinFoodFamily(food){
  return '';
 }
 function assessmentMealTimes(){
- const a=db.foodAssessment||{},source=[a.meals,a.firstMeal,a.snacks,a.dinner].filter(Boolean).join(' ');
+ const a=db.foodAssessment||{},source=[a.mealSchedule,a.meals,a.firstMeal,a.snacks,a.dinner].filter(Boolean).join(' ');
  const found=[...source.matchAll(/\b([01]?\d|2[0-3])\s*(?::|h)\s*([0-5]\d)?\b/g)].map(m=>String(Number(m[1])).padStart(2,'0')+':'+String(m[2]||'00').padStart(2,'0'));
  return [...new Set(found)].slice(0,8);
 }
 function assessmentMealCount(){
+ const explicit=Number(db.foodAssessment?.mealsPerDay);
+ if(Number.isInteger(explicit)&&explicit>=1&&explicit<=8)return explicit;
  const text=normalizePreferenceText(db.foodAssessment&&db.foodAssessment.meals||'');
  const match=text.match(/(\d+)\s*(?:refeic|vez)/);
  return match?Math.max(1,Math.min(8,Number(match[1]))):3;
@@ -2536,7 +2562,7 @@ function hydrateMealEngineContext(){
  const weight=Number(latest?.kg||saved.weightKg||profile.startingWeightKg)||0;
  const target=Number(profile.targetWeightKg)||weight;
  const clinical={...(saved.clinicalProfile||{})};
- const settings={...saved,weightKg:weight||Number(saved.weightKg)||0,meals:saved.meals||assessmentMealCount(),goalMode:resolvedGoalMode,trainingType:saved.trainingType||'resistance',trainingDaysPerWeek:Number(saved.trainingDaysPerWeek??3),mealSchedule:saved.mealSchedule||'' ,fatRatioMode:saved.fatRatioMode||'protein_ratio',fastingProfile:saved.fastingSafetyReviewed?(saved.fastingProfile||'none'):'none'};
+ const settings={...saved,weightKg:weight||Number(saved.weightKg)||0,meals:saved.mealsExplicit?saved.meals:assessmentMealCount(),goalMode:resolvedGoalMode,trainingType:saved.trainingTypeExplicit?saved.trainingType:(assessment.trainingType||saved.trainingType||'resistance'),trainingDaysPerWeek:saved.trainingDaysExplicit?Number(saved.trainingDaysPerWeek??3):Number(assessment.trainingDaysPerWeek??saved.trainingDaysPerWeek??3),trainingTime:saved.trainingTimeExplicit?saved.trainingTime:(assessment.trainingTime||saved.trainingTime||''),mealSchedule:saved.mealsExplicit?(saved.mealSchedule||''):(assessment.mealSchedule||saved.mealSchedule||''),fatRatioMode:saved.fatRatioMode||'protein_ratio',fastingProfile:saved.fastingSafetyReviewed?(saved.fastingProfile||'none'):'none'};
  settings.mealSchedule=resolveMealTimes(settings,assessmentMealTimes()).join(',');
  let calculation=saved.clinicalCalculation||null;
  if(!calculation&&weight&&profile.heightCm&&profile.targetWeightKg&&clinical.age&&clinical.sex&&clinical.activity){
@@ -2943,6 +2969,9 @@ $('fastingSafetyReviewed').checked=!!db.mealPlanSettings.fastingSafetyReviewed;
 $('allergySafetyReviewed').checked=!!db.mealPlanSettings.allergySafetyReviewed;
 }
 ['planWeek','planMeals','planWeight','planProtein','planEnergy','planGoalMode','planTrainingType','planTrainingDays','fastingProfile','fatRatioMode','fastingSafetyReviewed','allergySafetyReviewed'].forEach(id=>$(id).addEventListener('change',()=>{
+ if(id==='planMeals')db.mealPlanSettings={...(db.mealPlanSettings||{}),mealsExplicit:true};
+ if(id==='planTrainingType')db.mealPlanSettings={...(db.mealPlanSettings||{}),trainingTypeExplicit:true};
+ if(id==='planTrainingDays')db.mealPlanSettings={...(db.mealPlanSettings||{}),trainingDaysExplicit:true};
  if(id==='planGoalMode'){
   db.mealPlanSettings=db.mealPlanSettings||{};db.mealPlanSettings.goalModeExplicit=true;
   db.mealPlanSettings.clinicalCalculation=null;db.mealPlanSettings.clinicalCalculationReviewed=false;
