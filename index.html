@@ -1027,7 +1027,7 @@ async function connectApp(){
  }finally{$('connectBtn').disabled=false}
 }
 const baselineQuestions=[
-["goalMode","Objetivo principal atual","select",[["fat_loss","Reduzir gordura corporal"],["muscle_gain","Ganhar massa muscular"],["maintenance","Manter peso"],["recomposition","Recomposição corporal"]]],
+["goalMode","Objetivo principal atual","select",[["fat_loss","Reduzir gordura corporal"],["muscle_gain","Ganhar massa muscular"],["maintenance","Manter peso"],["maintenance","Manter peso / recomposição corporal"]]],
 ["mealsPerDay","Quantas refeições deseja fazer por dia?","number",{min:1,max:8,step:1}],
 ["mealSchedule","Quais horários prefere para cada refeição? Informe no formato 07:30, 12:30, 16:00, 20:00.","text"],
 ["trainingType","Qual é sua atividade/treino principal?","select",[["resistance","Musculação / treino de força"],["mixed","Musculação + cardio"],["cardio","Cardio / endurance"],["none","Sem treino estruturado"]]],
@@ -1193,7 +1193,7 @@ async function saveFoodAssessment(){
  if(!settings.mealsExplicit)settings.meals=assessmentMealCount();
  if(!settings.goalModeExplicit&&['fat_loss','muscle_gain','maintenance'].includes(assessment.goalMode))settings.goalMode=assessment.goalMode;
  if(!settings.trainingTypeExplicit&&assessment.trainingType)settings.trainingType=assessment.trainingType;
- if(!settings.trainingDaysExplicit&&assessment.trainingDaysPerWeek!=='')settings.trainingDaysPerWeek=Number(assessment.trainingDaysPerWeek);
+ if(!settings.trainingDaysExplicit&&questionnaireHasAnswer(assessment.trainingDaysPerWeek))settings.trainingDaysPerWeek=Number(assessment.trainingDaysPerWeek);
  if(!settings.trainingTimeExplicit&&assessment.trainingTime)settings.trainingTime=assessment.trainingTime;
  if(!settings.mealsExplicit&&assessment.mealSchedule)settings.mealSchedule=assessment.mealSchedule;
  hydrateMealEngineContext();persist();clearTimeout(syncTimer);
