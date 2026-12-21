@@ -1973,11 +1973,20 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gessica-nivel2-dados.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(e){let file=e.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.days||!x.foods)throw 0;db=x;persist();alert('Dados importados.')}catch{alert('Arquivo inválido.')}};r.readAsText(file)}
 /* Mentor_GEN1 · meal adaptation engine v1 */
+function defaultMealGoalMode(saved=db.mealPlanSettings||{}){
+ const valid=['fat_loss','maintenance','muscle_gain'];
+ if(saved.goalModeExplicit===true&&valid.includes(saved.goalMode))return saved.goalMode;
+ if(saved.goalMode==='muscle_gain'||saved.goalMode==='maintenance')return saved.goalMode;
+ const current=Number(latestRecordedWeight()?.kg||saved.weightKg||db.bodyProfile?.startingWeightKg)||0;
+ const target=Number(db.bodyProfile?.targetWeightKg)||0;
+ if(current>0&&target>0){if(target>current*1.005)return 'muscle_gain';if(target<current*.995)return 'fat_loss';}
+ return 'maintenance';
+}
 function loadMealPlanSettings(){
 const s=db.mealPlanSettings||{};
 $('planWeek').value=String(db.currentPlanWeek||1);
 $('planMeals').value=s.meals||assessmentMealCount();
-$('planGoalMode').value=s.goalMode||'fat_loss';
+$('planGoalMode').value=defaultMealGoalMode(s);
 $('planTrainingType').value=s.trainingType||'resistance';
 $('planTrainingDays').value=String(s.trainingDaysPerWeek??3);
 $('planMealSchedule').value=s.mealSchedule||'';
@@ -2006,10 +2015,9 @@ if(typeof hydrateMealEngineContext==='function')hydrateMealEngineContext();
 function calculateClinicalTargets(settings){
  const p=settings.clinicalProfile||{},weight=Number(settings.weightKg),height=Number(db.bodyProfile?.heightCm),age=Number(p.age);
  if(!Number.isFinite(weight)||weight<30||weight>300)return {error:"Informe o peso atual entre 30 e 300 kg."};
- const goalWeight=Number(db.bodyProfile?.targetWeightKg),goalMode=settings.goalMode||"fat_loss";
- if(!Number.isFinite(goalWeight)||goalWeight<30||goalWeight>300)return {error:"Cadastre a meta de peso no perfil corporal antes de calcular as metas."};
- if(goalMode==="fat_loss"&&goalWeight>=weight)return {error:"Para reduzir gordura, a meta de peso precisa ser menor que o peso atual."};
- if(goalMode==="muscle_gain"&&goalWeight<weight)return {error:"Para ganho de massa, a meta de peso não pode ser inferior ao peso atual; recomposição com peso estável é permitida."};
+ const goalWeight=Number(db.bodyProfile?.targetWeightKg),goalMode=settings.goalMode||defaultMealGoalMode();
+ if(goalMode==='fat_loss'&&(!Number.isFinite(goalWeight)||goalWeight<30||goalWeight>=weight))return {error:"Para reduzir gordura, cadastre uma meta de peso válida e inferior ao peso atual."};
+ if(goalWeight>0&&(!Number.isFinite(goalWeight)||goalWeight<30||goalWeight>300))return {error:"A meta de peso deve estar entre 30 e 300 kg."};
  if(!Number.isFinite(height)||height<100||height>230)return {error:"Informe a altura no perfil corporal antes do cálculo."};
  if(!Number.isInteger(age)||age<19||age>78)return {error:"A equação original foi validada em adultos de 19 a 78 anos."};
  if(!["female","male"].includes(p.sex))return {error:"Selecione o sexo utilizado pela equação Mifflin–St Jeor."};
@@ -2024,7 +2032,7 @@ function calculateClinicalTargets(settings){
  const surplus=goalMode==='muscle_gain'?requestedSurplus:0;
  const energyTarget=Math.round((tdee-deficit+surplus)/25)*25;
  if(energyTarget<800)return {error:"A estimativa ficou abaixo de 800 kcal/dia. O motor não gera automaticamente dietas de muito baixa energia; é necessária avaliação em serviço especializado."};
- const proteinReferenceWeight=goalMode==="muscle_gain"?weight:Math.min(weight,goalWeight);
+ const proteinReferenceWeight=goalMode==="muscle_gain"||goalMode==='maintenance'?weight:Math.min(weight,goalWeight);
  const trainingResistance=settings.trainingType==='resistance'||settings.trainingType==='mixed';
  const proteinFactor=goalMode==='muscle_gain'?1.8:(trainingResistance?1.7:1.4);
  const proteinRange=goalMode==='muscle_gain'?{min:proteinReferenceWeight*1.6,max:proteinReferenceWeight*2.0}:{min:proteinReferenceWeight*(trainingResistance?1.6:1.2),max:proteinReferenceWeight*(trainingResistance?2.0:1.6)};
@@ -2052,7 +2060,7 @@ function readPlanSettings(){
 return {
 week:Number($('planWeek').value)||1,
 meals:Math.max(1,Math.min(8,Number($('planMeals').value)||3)),
-goalMode:$('planGoalMode').value||'fat_loss',trainingType:$('planTrainingType').value||'resistance',trainingDaysPerWeek:Math.max(0,Math.min(7,Number($('planTrainingDays').value)||0)),
+goalMode:$('planGoalMode').value||defaultMealGoalMode(),goalModeExplicit:db.mealPlanSettings?.goalModeExplicit===true,trainingType:$('planTrainingType').value||'resistance',trainingDaysPerWeek:Math.max(0,Math.min(7,Number($('planTrainingDays').value)||0)),
 mealSchedule:$('planMealSchedule')?.value||'',trainingTime:$('planTrainingTime')?.value||'',mealDistribution:$('planMealDistribution')?.value||'balanced',
 weightKg:Number($('planWeight').value)||0,
 proteinTargetG:Number($('planProtein').value)||0,
@@ -2079,6 +2087,7 @@ if(settings.fastingProfile==='new')return settings.week===1?8:10;
 return 0;
 }
 function progressiveProteinTarget(settings){
+if(settings.goalMode==='muscle_gain')return Number(settings.proteinTargetG)||null;
 const baseline=Number(db.baseline.protein);
 if(!Number.isFinite(baseline)||baseline<=0)return Number(settings.proteinTargetG)||null;
 if(!settings.proteinTargetG)return null;
@@ -2274,7 +2283,7 @@ function trainingDayAllocation(settings,dayIndex,baseKcal){
 function optimizeMenuDayPortions(dayPlan,targetKcal,proteinTargetG,settings,dayIndex,mealTargets){
  const flexible=dayPlan.meals.flatMap((meal,mi)=>meal.components.map((component,ci)=>({meal,mi,component,ci,food:getNutritionFood(component.foodId)}))).filter(x=>x.food&&(x.food.group==='animal_protein'||x.food.group==='added_fat'||(x.food.group==='other'&&/arroz|aveia|batata|mandioca|milho|integral/i.test(normalizePreferenceText(x.food.name)))));
  const total=()=>sumMealComponents(dayPlan.meals.flatMap(m=>m.components));
- const fatTargetG=settings.week>=3?fatTarget(proteinTargetG,settings.fatRatioMode,settings.week):null;
+ const fatTargetG=settings.goalMode!=='muscle_gain'&&settings.week>=3?fatTarget(proteinTargetG,settings.fatRatioMode,settings.week):null;
  const proteinUpperG=proteinTargetG*1.15;
  const score=(t,perMeal)=>Math.abs(t.kcal-targetKcal)+Math.max(0,proteinTargetG-t.proteinG)*20+Math.max(0,t.proteinG-proteinUpperG)*20+(fatTargetG?Math.max(0,t.fatG-fatTargetG)*12:0)+perMeal.reduce((sum,m,i)=>sum+Math.abs(m.kcal-mealTargets[i].kcalTarget)*.30+Math.abs(m.proteinG-mealTargets[i].proteinTargetG)*12+Math.abs(m.carbsG-mealTargets[i].carbsTargetG)*1.2+Math.abs(m.fatG-mealTargets[i].fatTargetG)*1.0,0);
  const initialMeals=dayPlan.meals.map(m=>sumMealComponents(m.components));
@@ -2525,7 +2534,7 @@ function hydrateMealEngineContext(){
  const weight=Number(latest?.kg||saved.weightKg||profile.startingWeightKg)||0;
  const target=Number(profile.targetWeightKg)||weight;
  const clinical={...(saved.clinicalProfile||{})};
- const settings={...saved,weightKg:weight||Number(saved.weightKg)||0,meals:saved.meals||assessmentMealCount(),goalMode:saved.goalMode||'fat_loss',trainingType:saved.trainingType||'resistance',trainingDaysPerWeek:Number(saved.trainingDaysPerWeek??3),mealSchedule:saved.mealSchedule||'' ,fatRatioMode:saved.fatRatioMode||'protein_ratio',fastingProfile:saved.fastingSafetyReviewed?(saved.fastingProfile||'none'):'none'};
+ const settings={...saved,weightKg:weight||Number(saved.weightKg)||0,meals:saved.meals||assessmentMealCount(),goalMode:defaultMealGoalMode(saved),trainingType:saved.trainingType||'resistance',trainingDaysPerWeek:Number(saved.trainingDaysPerWeek??3),mealSchedule:saved.mealSchedule||'' ,fatRatioMode:saved.fatRatioMode||'protein_ratio',fastingProfile:saved.fastingSafetyReviewed?(saved.fastingProfile||'none'):'none'};
  settings.mealSchedule=resolveMealTimes(settings,assessmentMealTimes()).join(',');
  let calculation=saved.clinicalCalculation||null;
  if(!calculation&&weight&&profile.heightCm&&profile.targetWeightKg&&clinical.age&&clinical.sex&&clinical.activity){
@@ -2540,8 +2549,11 @@ function hydrateMealEngineContext(){
  }else{
   // Fallback progressivo: aproveita medidas existentes; sem medidas, gera um menu-base não individualizado.
   const reference=weight?(settings.goalMode==='muscle_gain'?weight:Math.min(weight,target||weight)):0;
-  settings.energyTargetKcal=Number(saved.energyTargetKcal)||(reference?Math.round(reference*25/25)*25:1800);
-  settings.proteinTargetG=Number(saved.proteinTargetG)||(reference?Math.round(reference*1.4):90);
+  const referenceEnergy=reference?Math.round(reference*25/25)*25:1800;
+  const fallbackEnergy=settings.goalMode==='muscle_gain'?Math.round((referenceEnergy+Math.min(250,referenceEnergy*.05))/25)*25:referenceEnergy;
+  const fallbackProteinFactor=settings.goalMode==='muscle_gain'?1.8:(settings.goalMode==='maintenance'&&(settings.trainingType==='resistance'||settings.trainingType==='mixed')?1.7:1.4);
+  settings.energyTargetKcal=Number(saved.energyTargetKcal)||fallbackEnergy;
+  settings.proteinTargetG=Number(saved.proteinTargetG)||(reference?Math.round(reference*fallbackProteinFactor):90);
   settings.contextEstimate=reference
    ?{method:'stored_weight_reference_fallback',referenceWeightKg:reference,energyKcal:settings.energyTargetKcal,proteinG:settings.proteinTargetG,requiresMentorReview:true}
    :{method:'generic_non_individualized_fallback',energyKcal:settings.energyTargetKcal,proteinG:settings.proteinTargetG,requiresMentorReview:true};
@@ -2928,7 +2940,15 @@ $('fatRatioMode').value=db.mealPlanSettings.fatRatioMode||'';
 $('fastingSafetyReviewed').checked=!!db.mealPlanSettings.fastingSafetyReviewed;
 $('allergySafetyReviewed').checked=!!db.mealPlanSettings.allergySafetyReviewed;
 }
-['planWeek','planMeals','planWeight','planProtein','planEnergy','planGoalMode','planTrainingType','planTrainingDays','fastingProfile','fatRatioMode','fastingSafetyReviewed','allergySafetyReviewed'].forEach(id=>$(id).addEventListener('change',()=>{db.mealPlanSettings=readPlanSettings();db.currentPlanWeek=Number($('planWeek').value);localStorage.setItem(KEY,JSON.stringify(db));}));
+['planWeek','planMeals','planWeight','planProtein','planEnergy','planGoalMode','planTrainingType','planTrainingDays','fastingProfile','fatRatioMode','fastingSafetyReviewed','allergySafetyReviewed'].forEach(id=>$(id).addEventListener('change',()=>{
+ if(id==='planGoalMode'){
+  db.mealPlanSettings=db.mealPlanSettings||{};db.mealPlanSettings.goalModeExplicit=true;
+  db.mealPlanSettings.clinicalCalculation=null;db.mealPlanSettings.clinicalCalculationReviewed=false;
+  $('planEnergy').value='';$('planProtein').value='';$('clinicalCalculationReviewed').checked=false;
+  if($('clinicalGoalsPreview'))$('clinicalGoalsPreview').textContent='Objetivo alterado. Recalcule as metas clínicas ou gere uma estimativa-base específica para o objetivo selecionado.';
+ }
+ db.mealPlanSettings={...db.mealPlanSettings,...readPlanSettings()};db.currentPlanWeek=Number($('planWeek').value);localStorage.setItem(KEY,JSON.stringify(db));
+}));
 ['clinicalAge','clinicalSex','clinicalActivity','clinicalPace','clinicalSpecialCase','planWeight','planProtein','planEnergy','planGoalMode','planTrainingType','planTrainingDays'].forEach(id=>$(id).addEventListener('change',()=>{if(db.mealPlanSettings?.clinicalCalculation){const prior=db.mealPlanSettings.clinicalCalculation;if(id!=='planEnergy'&&Number($('planEnergy').value)===Number(prior.energyTargetKcal))$('planEnergy').value='';if(id!=='planProtein'&&Number($('planProtein').value)===Number(prior.proteinTargetG))$('planProtein').value='';db.mealPlanSettings.clinicalCalculation=null;db.mealPlanSettings.clinicalCalculationReviewed=false;}if($('clinicalCalculationReviewed'))$('clinicalCalculationReviewed').checked=false;if($('clinicalGoalsPreview'))$('clinicalGoalsPreview').textContent='Dados alterados. Recalcule e revise as metas clínicas.';db.mealPlanSettings=readPlanSettings();localStorage.setItem(KEY,JSON.stringify(db)); }));
 $('clinicalCalculationReviewed').addEventListener('change',()=>{db.mealPlanSettings=db.mealPlanSettings||{};db.mealPlanSettings.clinicalCalculationReviewed=$('clinicalCalculationReviewed').checked;localStorage.setItem(KEY,JSON.stringify(db));});
 renderMealPlanUI();
