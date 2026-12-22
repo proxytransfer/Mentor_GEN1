@@ -1,0 +1,99 @@
+{
+  "record_type": "supabase_remote_state_snapshot",
+  "audit_date": "2026-12-09",
+  "project": "Mentor_GEN1",
+  "supabase_project_ref": "veuweoomdwycpgxmarjy",
+  "participant": {
+    "display_name": "Gessica M.",
+    "participant_id": "09cd2e67-9963-4fb3-8579-49f4d1771cc4",
+    "status": "active",
+    "membership_role": "mentee",
+    "mentor_id": "d1c7f1d0-7e0a-4e3b-9b75-5a3d9a001001"
+  },
+  "remote_updated_at": "2026-12-08T18:12:29.649Z",
+  "data": {
+    "days": {
+      "2026-12-06": {
+        "water": true,
+        "cardio": true,
+        "weight": "94.150",
+        "dayNotes": "Fiz cardio não tomei café almocei não jantei",
+        "strength": false,
+        "waterCups": "5",
+        "vegetables": false
+      },
+      "2026-12-08": {
+        "water": true,
+        "cardio": true,
+        "weight": "93.500",
+        "dayNotes": "Fiz musculação e 40 min de cardio leve me alimentei bem mesmo sem fome tomei 1,500 de agua até às 15h de hoje ",
+        "strength": true,
+        "waterCups": "6",
+        "vegetables": false
+      }
+    },
+    "foods": {},
+    "cardios": {
+      "2026-12-08": [
+        {
+          "km": 2,
+          "min": 45,
+          "type": "Caminhada",
+          "intensity": "Leve"
+        }
+      ]
+    },
+    "baseline": {},
+    "recovery": {
+      "2026-12-08": {
+        "energy": "3 — Média",
+        "recovery": "Boa",
+        "sleepHours": "8",
+        "sleepQuality": "3 — Regular"
+      }
+    },
+    "workouts": {
+      "2026-12-08": [
+        {"load":20,"note":"","sets":"3x 15","group":"Inferior ","exercise":"Leg press"},
+        {"load":6,"note":"","sets":"3x15","group":"Inferior ","exercise":"Supino inclinado"},
+        {"load":25,"note":"","sets":"3x15","group":"Inferior ","exercise":"Extensora"},
+        {"load":30,"note":"","sets":"3x15","group":"Inferior ","exercise":"Mesa flexora"},
+        {"load":0,"note":"","sets":"3x15","group":"Superior ","exercise":"Tricipes na polia"},
+        {"load":10,"note":"","sets":"3x15","group":"Inferior ","exercise":"Elevação pélvica"},
+        {"load":25,"note":"","sets":"3x15","group":"Inferior ","exercise":"Puxada aberta"},
+        {"load":0,"note":"","sets":"3x15","group":"Inferior ","exercise":"Abdução mini band"},
+        {"load":0,"note":"","sets":"3x15","group":"Inferior ","exercise":"Crucifixo invertido"}
+      ]
+    },
+    "mentorNotes": [],
+    "currentPlanWeek": 1,
+    "mealPlanSettings": {
+      "week": 1,
+      "meals": 3,
+      "weightKg": 0,
+      "fatRatioMode": "",
+      "fastingProfile": "none",
+      "proteinTargetG": 0,
+      "fastingSafetyReviewed": false
+    },
+    "dailyFoodCheckins": {
+      "2026-12-08": {
+        "notes": "Dia tranquilo até às 15h",
+        "context": "Não",
+        "cravings": "Sim tenho vontade de doce o tempo todo no café da manhã depôs do almoço no meio da tarde 3 depois da janta",
+        "mealTimes": "Café : 1  ovo mexido e 1 xicara de café com 1 sachê de adoçante e 1 fatia de pão integral \nAlmoço : 2 conhas de arros 2 de feijão 100 g de carne suína salada",
+        "unplanned": "Tomei 1 copo de coca zero",
+        "hungerBefore": "Café  0\nAlmoço 10\n Lanche da tarde 8\nJanta 8",
+        "satietyAfter": "Café 10\nAlmoço 10\nLanche da tarde 8\n\nJanta 7",
+        "beveragesToday": "Água 1500 ml\n1 copo de coca 0"
+      }
+    }
+  },
+  "baseline_questionnaire_status": {
+    "foodAssessment": "not_found_in_remote_state",
+    "foodAssessmentSavedAt": "not_found_in_remote_state",
+    "baseline": "empty",
+    "interpretation": "The 20-question initial assessment was not present in the remote JSONB record at audit time. This does not prove it was never completed; it may remain in local browser storage on the device used to answer it."
+  },
+  "preservation": "Snapshot copied from the Supabase program_state row. No participant data was modified. Do not clear local browser/app storage on the participant device before recovering the missing initial assessment."
+}

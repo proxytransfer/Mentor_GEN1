@@ -1,0 +1,37 @@
+{
+  "record_type": "supabase_remote_state_audit",
+  "audit_date": "2026-12-09",
+  "project": "Mentor_GEN1",
+  "supabase_project_ref": "veuweoomdwycpgxmarjy",
+  "participant": {
+    "display_name": "Gessica Marques",
+    "participant_id": "a3b4b4a2-8e7f-4e18-9e6d-2c7d4b920261",
+    "status": "active"
+  },
+  "remote_updated_at": "2026-12-08T08:37:11.119Z",
+  "verified_remote_data": {
+    "days": {
+      "2026-12-06": {
+        "water": true,
+        "cardio": true,
+        "weight": "93.150",
+        "dayNotes": "Fiz 1h de cardio \nNão tomei café almocei ",
+        "strength": false,
+        "waterCups": "5",
+        "vegetables": false
+      }
+    },
+    "foods": {},
+    "cardios": {},
+    "baseline": {},
+    "recovery": {},
+    "workouts": {},
+    "mentorNotes": []
+  },
+  "not_found_in_remote_state": [
+    "foodAssessment",
+    "foodAssessmentSavedAt",
+    "dailyFoodCheckins"
+  ],
+  "important": "This is an exact snapshot of the remote program_state returned by Supabase on 2026-12-09. The 2026-12-08 questionnaire/check-in content visible in the mentor interface was not present in this remote row during this audit. Do not interpret missing remote fields as proof that the participant never answered. The answers may still exist in local browser storage on the device used to complete the questionnaire. Do not clear that device's browser/app storage before recovery. No missing answers have been fabricated or inferred."
+}
