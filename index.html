@@ -684,14 +684,18 @@ function mergeParticipantDelta(remote,base,local){
 function getSyncBase(id){const checkpoint=JSON.parse(localStorage.getItem(KEY+'_syncmeta')||'null');return checkpoint&&checkpoint.participantId===id&&checkpoint.baseData?checkpoint.baseData:{}}
 function readParticipantLocalCache(id){
  if(!id)return null;
- try{const value=JSON.parse(localStorage.getItem(KEY+'_participant_'+id)||'null');return value&&value.data&&typeof value.data==='object'?value:null}catch(e){return null}
+ try{
+  const value=JSON.parse(localStorage.getItem(KEY+'_participant_'+id)||'null');
+  // Caches legados não comprovam a titularidade do estado e são ignorados.
+  return value&&value.cacheVersion===2&&value.participantId===id&&value.data&&typeof value.data==='object'?value:null;
+ }catch(e){return null}
 }
 function saveParticipantLocalCache(id,value=db,checkpoint=null){
  if(!id||!value||typeof value!=='object')return;
  let meta=checkpoint;
  if(meta===null){try{meta=JSON.parse(localStorage.getItem(KEY+'_syncmeta')||'null')}catch(e){meta=null}}
  if(meta&&meta.participantId!==id)meta=null;
- try{localStorage.setItem(KEY+'_participant_'+id,JSON.stringify({data:value,syncmeta:meta,savedAt:new Date().toISOString()}))}catch(e){console.warn('Não foi possível salvar o cache isolado do participante',id,e)}
+ try{localStorage.setItem(KEY+'_participant_'+id,JSON.stringify({cacheVersion:2,participantId:id,data:value,syncmeta:meta,savedAt:new Date().toISOString()}))}catch(e){console.warn('Não foi possível salvar o cache isolado do participante',id,e)}
 }
 function hasUnsyncedLocalState(id,value,checkpointOverride){
  let checkpoint=checkpointOverride;
@@ -759,16 +763,12 @@ function normalizeParticipantState(value){
  return state;
 }
 async function loadParticipantState(id,remoteValue){
- const savedConnection=JSON.parse(localStorage.getItem(KEY+'_connection')||'null');
  const cache=readParticipantLocalCache(id);
- const globalSnapshot=JSON.parse(localStorage.getItem(KEY)||'{}');
- let globalCheckpoint=null;try{globalCheckpoint=JSON.parse(localStorage.getItem(KEY+'_syncmeta')||'null')}catch(e){}
- // Never reuse the previous participant's global snapshot for a different participant.
- const localSnapshot=cache?cache.data:(savedConnection&&savedConnection.participantId===id?globalSnapshot:{});
- const checkpoint=cache?cache.syncmeta:(globalCheckpoint&&globalCheckpoint.participantId===id?globalCheckpoint:null);
- const localPending=checkpoint
-  ?hasUnsyncedLocalState(id,localSnapshot,checkpoint)
-  :!!((cache||savedConnection&&savedConnection.participantId===id)&&Object.keys(localSnapshot).length>0);
+ // KEY é compartilhada pelo aparelho e nunca é fonte de recuperação entre perfis.
+ // Somente cache versionado e vinculado explicitamente ao ID pode restaurar edições locais.
+ const localSnapshot=cache?cache.data:{};
+ const checkpoint=cache&&cache.syncmeta&&cache.syncmeta.participantId===id?cache.syncmeta:null;
+ const localPending=checkpoint?hasUnsyncedLocalState(id,localSnapshot,checkpoint):false;
  const remoteData=remoteValue&&typeof remoteValue==='object'?remoteValue:{days:{},foods:{},workouts:{},cardios:{},recovery:{},baseline:{},mentorNotes:[]};
  let nextState=remoteData;
  if(localPending){
